@@ -203,6 +203,7 @@ internal sealed class WindowsSecretClipboard : ClearingSecretClipboard
     private static void Open()
     {
         // Another application may hold the clipboard for a moment.
+        var error = 0;
         for (var attempt = 0; attempt < 20; attempt++)
         {
             if (OpenClipboard(IntPtr.Zero))
@@ -210,10 +211,37 @@ internal sealed class WindowsSecretClipboard : ClearingSecretClipboard
                 return;
             }
 
+            error = Marshal.GetLastWin32Error();
             Thread.Sleep(50);
         }
 
-        throw new InvalidOperationException("The clipboard is in use by another application.");
+        throw new InvalidOperationException(SecretClipboard.DescribeOpenFailure(error, ClipboardHolder()));
+    }
+
+    /// <summary>The process whose window currently holds the clipboard open, as «name (pid n)», or null if none or unknown.</summary>
+    private static string? ClipboardHolder()
+    {
+        var window = GetOpenClipboardWindow();
+        if (window == IntPtr.Zero)
+        {
+            return null;
+        }
+
+        _ = GetWindowThreadProcessId(window, out var processId);
+        if (processId == 0)
+        {
+            return "another window";
+        }
+
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById((int)processId);
+            return $"{process.ProcessName} (pid {processId})";
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return $"process {processId}";
+        }
     }
 
     private static string? ReadText()
@@ -280,6 +308,12 @@ internal sealed class WindowsSecretClipboard : ClearingSecretClipboard
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool CloseClipboard();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetOpenClipboardWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool EmptyClipboard();
@@ -393,6 +427,22 @@ internal sealed class NoSecretClipboard : ISecretClipboard
 
 internal static class SecretClipboard
 {
+    /// <summary>
+    /// Why the clipboard could not be opened, in words the assistant can pass on. «In use» is only true when a window
+    /// actually holds it; access denied with no holding window means the whole session is shut out (observed 19.11.2026:
+    /// every process got error 5 while a windowless process kept it open), and saying «in use» there sent
+    /// the user looking for an application that did not exist.
+    /// </summary>
+    internal static string DescribeOpenFailure(int win32Error, string? holder) => (win32Error, holder) switch
+    {
+        (_, not null) => $"The clipboard is held by {holder} (Win32 error {win32Error}). Close or switch away from it, then try again.",
+        (ErrorAccessDenied, null) => "The clipboard is blocked for this whole session (Win32 error 5, access denied) and no window holds it — other programs cannot copy either. A background process without a window may have it open, or the desktop is locked or disconnected. Try again later; signing out and in frees it.",
+        (0, null) => "The clipboard could not be opened, and Windows gave no reason.",
+        _ => $"The clipboard could not be opened (Win32 error {win32Error}).",
+    };
+
+    private const int ErrorAccessDenied = 5;
+
     /// <summary>The clipboard of this computer, or none.</summary>
     public static ISecretClipboard ForThisComputer() =>
         OperatingSystem.IsWindows() ? new WindowsSecretClipboard()

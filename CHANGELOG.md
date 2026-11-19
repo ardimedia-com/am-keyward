@@ -5,6 +5,13 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- **MCP reveal: the clipboard error now says what is actually wrong.** It used to report «in use by another
+  application» even when Windows denied the clipboard to the whole session and no application held it. The message
+  now names the holding process when there is one, says «blocked for this whole session» on access denied without a
+  holder, and always carries the Win32 error code (decision T1144 A).
+
 ## [0.39.1-preview] - 2026-11-11
 
 ### Fixed
