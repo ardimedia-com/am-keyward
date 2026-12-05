@@ -5,6 +5,21 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- **Link to one application key.** `/amkeyward/applications?app={id}&key={key}` opens that key on the «Data» tab and
+  scrolls it into view; `&env={environment}` also puts the cursor into that environment's «new value» field. The key
+  is URL-encoded (`Bexio%3AApiToken`); `key` implies `tab=data`. An unknown key or environment opens the tab with a
+  short notice instead of an error. The link is not a credential: without access to the application nothing opens,
+  a read-only member sees the environments only, and no value is ever revealed by a link. `?app=` / `&tab=` links work
+  as before. Build links with `KeywardApiDefaults.ApplicationLink(applicationId, tab, key, environment)`.
+- **Everything that knows the key links to it:** the agent API (`create_secret_key`, `set_secret_value`,
+  `set_rotation`, per key in `list_applications`, SecretValue entries of `list_expiring`) and every value line of the
+  rotation notice (30/20/10 days, then daily). `KeywardSecretExpiryLine` carries the `ApplicationId` for hosts with
+  their own presenter; `BrandedEmailContent.ParagraphLinks` renders a paragraph as a link.
+- **«Copy link»** in the key's header and per environment on the «Data» tab. The address bar follows the selection
+  (application, tab, key), so a copied address always shows what is on screen.
+
 ### Fixed
 
 - **MCP reveal: the clipboard error now says what is actually wrong.** It used to report «in use by another

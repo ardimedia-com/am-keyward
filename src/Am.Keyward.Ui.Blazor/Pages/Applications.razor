@@ -10,6 +10,7 @@
 @using Am.Keyward.Ui.Blazor.Software
 @inject KeywardUiOptions KeywardOptions
 @inject ILogger<Applications> Logger
+@inject NavigationManager Nav
 
 <PageTitle>@KeywardOptions.ProductName</PageTitle>
 
@@ -215,7 +216,7 @@
 
                     if (canManage)
                     {
-                        <KeywardTabBar Tabs="@AppTabs" Active="@appTab" ActiveChanged="@(t => appTab = t)">
+                        <KeywardTabBar Tabs="@AppTabs" Active="@appTab" ActiveChanged="OnTabChanged">
                             <TitleContent>
                                 <KeywardIcon Name="package" Size="18" />
                                 <span class="kw-tab-area-name">@selected.Name</span>
@@ -255,7 +256,8 @@
                             else if (appTab == "data")
                             {
                                 <SecretsPanel TenantId="@tenantId" ProjectId="@selectedAppId.Value" ActorUserId="@actorUserId"
-                                              FocusKey="@focusKey" FocusRequest="@focusRequest" />
+                                              FocusKey="@focusKey" FocusEnvironment="@focusEnvironment" FocusRequest="@focusRequest"
+                                              OnKeySelected="OnKeySelected" />
                             }
                             else if (appTab == "tokens")
                             {
@@ -337,6 +339,7 @@
     private IReadOnlyList<ApplicationSearchHit>? searchHits;
     private CancellationTokenSource? searchCts;
     private string? focusKey;
+    private string? focusEnvironment; // only from a link (&env=): the cursor goes into that environment's «new value» field
     private Guid? focusTokenId;
     private int focusRequest;
 
@@ -412,6 +415,7 @@
             ApplicationSearchField.Token => "tokens",
             _ => "application",
         };
+        SyncUrl(appTab == ApplicationLinkTarget.DataTab ? focusKey : null);
     }, true);
 
     private static string HitIcon(ApplicationSearchField field) => field switch
@@ -432,14 +436,25 @@
         _ => Loc["App.Search.Field.Application"],
     };
 
-    // Deep link (e.g. handed out by the agent API): ?app={id} opens that application, &tab=data|tokens|… a tab.
+    // Deep link (handed out by the agent API, the rotation notices and «Link kopieren»): ?app={id} opens that application,
+    // &tab=data|tokens|… a tab, &key={key} one key on the «Daten» tab, &env={environment} the cursor in that environment's
+    // «new value» field (KeywardApiDefaults.ApplicationsPath). The address bar follows the selection (SyncUrl), so a copied
+    // address always shows what is on screen.
     [SupplyParameterFromQuery(Name = "app")]
     public Guid? LinkedAppId { get; set; }
 
     [SupplyParameterFromQuery(Name = "tab")]
     public string? LinkedTab { get; set; }
 
-    private (Guid? App, string? Tab)? appliedLink;
+    [SupplyParameterFromQuery(Name = "key")]
+    public string? LinkedKey { get; set; }
+
+    [SupplyParameterFromQuery(Name = "env")]
+    public string? LinkedEnvironment { get; set; }
+
+    // The link applied last — also set by SyncUrl before it rewrites the address, so the page's own navigation is not
+    // applied a second time.
+    private ApplicationLinkTarget? appliedLink;
 
     protected override async Task OnInitializedAsync()
     {
@@ -470,19 +485,71 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (apps is null || appliedLink == (LinkedAppId, LinkedTab))
+        var link = ApplicationLinkTarget.From(LinkedAppId, LinkedTab, LinkedKey, LinkedEnvironment);
+        if (apps is null || appliedLink == link)
         {
             return;
         }
 
-        appliedLink = (LinkedAppId, LinkedTab);
-        if (LinkedAppId is { } appId && apps.Any(a => a.Id == appId))
+        appliedLink = link;
+
+        // An application out of reach (not in the tenant's list) is ignored exactly like before the key links: the page
+        // opens without a selection and says nothing about whether it exists.
+        // Read-only users get the application only (they see its environments); a tab or key does not widen that.
+        if (link.Within(apps.Select(a => a.Id), canManage, AppTabs.Select(t => t.Key)) is { ApplicationId: { } appId } applied)
         {
             await SelectAppAsync(appId);
-            if (canManage && AppTabs.Any(t => t.Key == LinkedTab))
+            if (applied.Tab is { } tab)
             {
-                appTab = LinkedTab!;
+                appTab = tab;
             }
+
+            if (applied.Key is not null)
+            {
+                // SecretsPanel opens the key (or says it is not there) and focuses the environment's input.
+                focusKey = applied.Key;
+                focusEnvironment = applied.Environment;
+                focusRequest++;
+            }
+        }
+        else if (selectedAppId is not null)
+        {
+            // No (reachable) application in the link, but one is on screen (remembered or the only one): the address
+            // follows it, so a copied address bar shows the same.
+            SyncUrl();
+        }
+    }
+
+    private void OnTabChanged(string tab)
+    {
+        appTab = tab;
+        // A key opened by a link or search hit belongs to that visit of the «Daten» tab; coming back starts fresh.
+        focusKey = null;
+        focusEnvironment = null;
+        SyncUrl();
+    }
+
+    /// <summary>The «Daten» tab reports the key on screen (null: none); the address bar follows.</summary>
+    private void OnKeySelected(string? key)
+    {
+        focusEnvironment = null;
+        SyncUrl(key);
+    }
+
+    /// <summary>
+    /// Rewrites the address bar to what is on screen (application, tab, key), replacing the history entry so «back» does
+    /// not step through every click. Remembered as the applied link first, so the navigation it causes is a no-op.
+    /// </summary>
+    private void SyncUrl(string? key = null)
+    {
+        var target = selectedAppId is { } id
+            ? ApplicationLinkTarget.From(id, canManage ? appTab : null, canManage && appTab == ApplicationLinkTarget.DataTab ? key : null, null)
+            : ApplicationLinkTarget.From(null, null, null, null);
+        appliedLink = target;
+        var url = target.ToRelativeUrl();
+        if (!string.Equals(Nav.ToBaseRelativePath(Nav.Uri), url.TrimStart('/'), StringComparison.Ordinal))
+        {
+            Nav.NavigateTo(url, forceLoad: false, replace: true);
         }
     }
 
@@ -506,7 +573,11 @@
         }
     }
 
-    private Task OnAppClickAsync(Guid appId) => RunAsync(() => SelectAppAsync(appId), true);
+    private Task OnAppClickAsync(Guid appId) => RunAsync(async () =>
+    {
+        await SelectAppAsync(appId);
+        SyncUrl();
+    }, true);
 
     /// <summary>Selects an application and loads its environments. Unguarded: callers run it inside
     /// <see cref="RunAsync"/> (a click, a search hit, a create) or during initialization.</summary>
@@ -515,7 +586,8 @@
         importing = false;
         selectedAppId = appId;
         UiState.SelectedProjectId = appId;
-        focusKey = null; // a search hit sets its focus after this; a plain click must not reopen an old hit
+        focusKey = null; // a search hit or link sets its focus after this; a plain click must not reopen an old hit
+        focusEnvironment = null;
         focusTokenId = null;
         confirmDelete = false;
         renameValue = SelectedApp?.Name ?? "";
@@ -530,6 +602,7 @@
         newAppName = "";
         await ReloadAppsAsync();
         await SelectAppAsync(id);
+        SyncUrl();
         status = (Loc["App.Msg.Created"], false);
     }, !string.IsNullOrWhiteSpace(newAppName));
 
@@ -547,6 +620,7 @@
         UiState.SelectedProjectId = null;
         environments = null;
         confirmDelete = false;
+        SyncUrl();
         await ReloadAppsAsync();
         status = (Loc["App.Msg.Deleted"], false);
     }, selectedAppId is not null);

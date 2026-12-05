@@ -237,11 +237,12 @@ public sealed class BrandedMailAlertPresenter(
         try
         {
             // The rotation note is appended as its own line only where one exists — it is what turns the
-            // notice into something actionable ("this is where a new value comes from").
+            // notice into something actionable ("this is where a new value comes from"). Each value's line links
+            // straight to that key with the cursor in the environment's «new value» field (KeywardApiDefaults.ApplicationLink).
             var lines = due
                 .SelectMany(x => string.IsNullOrWhiteSpace(x.Note)
-                    ? (string[]) [SecretExpiryLine(x)]
-                    : [SecretExpiryLine(x), loc["Email.SecretExpiry.LineNote", x.Note].Value])
+                    ? (IEnumerable<(string Text, string? Link)>) [(SecretExpiryLine(x), SecretKeyUrl(x))]
+                    : [(SecretExpiryLine(x), SecretKeyUrl(x)), (loc["Email.SecretExpiry.LineNote", x.Note].Value, null)])
                 .ToList();
 
             return (loc["Email.SecretExpiry.Subject", uiOptions.ProductName].Value, new BrandedEmailContent
@@ -251,9 +252,10 @@ public sealed class BrandedMailAlertPresenter(
                 Paragraphs =
                 [
                     loc["Email.SecretExpiry.Intro"].Value,
-                    .. lines,
+                    .. lines.Select(l => l.Text),
                     loc["Email.SecretExpiry.Outro"].Value,
                 ],
+                ParagraphLinks = [null, .. lines.Select(l => l.Link)],
                 ButtonText = dataUrl is null ? null : loc["Email.SecretExpiry.Button"].Value,
                 ActionUrl = dataUrl,
                 FooterNote = loc["Email.SecretExpiry.Footer"].Value,
@@ -264,6 +266,13 @@ public sealed class BrandedMailAlertPresenter(
             CultureInfo.CurrentUICulture = previous;
         }
     }
+
+    /// <summary>The absolute link to the line's key in its environment; null without a public base URL or application.</summary>
+    private string? SecretKeyUrl(KeywardSecretExpiryLine x) =>
+        string.IsNullOrWhiteSpace(uiOptions.PublicBaseUrl) || x.ApplicationId == Guid.Empty
+            ? null
+            : uiOptions.PublicBaseUrl.TrimEnd('/')
+              + Am.Keyward.Contracts.KeywardApiDefaults.ApplicationLink(x.ApplicationId, "data", x.SecretKey, x.EnvironmentName);
 
     // A secret past its date is «expired», not «due in 0 (or -3) days».
     private string SecretExpiryLine(KeywardSecretExpiryLine x) => x.DaysLeft <= 0

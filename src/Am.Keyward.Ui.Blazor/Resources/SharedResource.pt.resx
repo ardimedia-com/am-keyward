@@ -1158,4 +1158,10 @@
   <data name="Monitor.Error.SilenceTooShort" xml:space="preserve"><value>O silêncio máximo tem de ser de pelo menos {0} minutos.</value></data>
   <data name="Admin.Users.State.Deleted" xml:space="preserve"><value>Eliminado</value></data>
   <data name="Admin.Users.RetainedUntil" xml:space="preserve"><value>Cofres pessoais guardados até</value></data>
+  <data name="App.Data.CopyLink" xml:space="preserve"><value>Copiar link</value></data>
+  <data name="App.Data.CopyLink.Title" xml:space="preserve"><value>Copiar um link que abre exatamente esta chave</value></data>
+  <data name="App.Data.CopyLink.Environment" xml:space="preserve"><value>Copiar um link para esta chave em {0} (cursor no campo do novo valor)</value></data>
+  <data name="App.Data.LinkCopied" xml:space="preserve"><value>Link copiado.</value></data>
+  <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Chave «{0}» não encontrada nesta aplicação.</value></data>
+  <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Ambiente «{0}» não encontrado para a chave «{1}».</value></data>
 </root>

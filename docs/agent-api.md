@@ -126,7 +126,12 @@ Base path `/keyward/api/v1/agent`, `Authorization: Bearer amkwa_…`. Errors are
 | DELETE | `/applications/{id}/secrets/{key}` | 204 — same condition |
 
 `link` opens the application on its keys and values (`/amkeyward/applications?app={id}&tab=data`), `tokensLink` on
-its app tokens (`&tab=tokens`). Both are paths on the KEYWARD host; the MCP server makes them absolute. Status codes:
+its app tokens (`&tab=tokens`). Each key in the list carries its own `link` straight to that key
+(`&key=Bexio%3AApiToken`); the answers of `POST …/secrets`, `PUT …/secrets/{key}` and `PUT …/rotation` and the
+SecretValue entries of `/expiring` add the environment (`&env=Production`), which puts the person's cursor into that
+environment's «new value» field. A link is never a credential: the page applies it only within what the signed-in
+person may see and never reveals a value; an unknown key or environment opens the data tab with a short notice. All
+links are paths on the KEYWARD host; the MCP server makes them absolute. Status codes:
 400 invalid name/key/environment (same message as the UI; entry names longer than 256 characters too), 403
 permission or rename/delete refused, 404 out of reach or missing, 409 name/key/environment already exists or a
 concurrent change, 412/428 as above. `/vaults/{id}/tree` works for personal vaults opened to agents as well. An

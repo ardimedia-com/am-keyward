@@ -1282,4 +1282,10 @@
   <data name="Monitor.Error.SilenceTooShort" xml:space="preserve"><value>The maximum silence must be at least {0} minutes.</value></data>
   <data name="Admin.Users.State.Deleted" xml:space="preserve"><value>Deleted</value></data>
   <data name="Admin.Users.RetainedUntil" xml:space="preserve"><value>Personal vaults kept until</value></data>
+  <data name="App.Data.CopyLink" xml:space="preserve"><value>Copy link</value></data>
+  <data name="App.Data.CopyLink.Title" xml:space="preserve"><value>Copy a link that opens exactly this key</value></data>
+  <data name="App.Data.CopyLink.Environment" xml:space="preserve"><value>Copy a link to this key in {0} (cursor in the new-value field)</value></data>
+  <data name="App.Data.LinkCopied" xml:space="preserve"><value>Link copied.</value></data>
+  <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Key «{0}» not found in this application.</value></data>
+  <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Environment «{0}» not found for key «{1}».</value></data>
 </root>

@@ -408,15 +408,21 @@ public class Review3ShellTests
         try
         {
             var presenter = scope.ServiceProvider.GetRequiredService<IKeywardAlertPresenter>();
+            var applicationId = Guid.NewGuid();
             var sent = await presenter.NotifySecretExpiryAsync(
                 Demo.TenantId,
                 [new KeywardAlertRecipient(Guid.NewGuid(), user.Id)],
-                [new KeywardSecretExpiryLine("API_KEY", "demo", "Production", 5, new DateTimeOffset(2026, 12, 31, 23, 59, 59, TimeSpan.Zero), "")]);
+                [new KeywardSecretExpiryLine("API_KEY", "demo", "Production", 5, new DateTimeOffset(2026, 12, 31, 23, 59, 59, TimeSpan.Zero), "", applicationId)]);
 
             Assert.AreEqual(1, sent);
-            var text = string.Join("\n", SentMail.Last(m => m.To == email).Content.Paragraphs);
+            var content = SentMail.Last(m => m.To == email).Content;
+            var text = string.Join("\n", content.Paragraphs);
             StringAssert.Contains(text, "2026-12-31");
             Assert.DoesNotContain("2027-01-01", text);
+
+            // The value's line links straight to the key, with the cursor in the environment's field.
+            var line = content.Paragraphs.ToList().FindIndex(p => p.Contains("API_KEY", StringComparison.Ordinal));
+            StringAssert.EndsWith(content.ParagraphLinks[line], $"/amkeyward/applications?app={applicationId}&tab=data&key=API_KEY&env=Production");
         }
         finally
         {

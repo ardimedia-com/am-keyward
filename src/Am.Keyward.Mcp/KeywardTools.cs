@@ -399,7 +399,8 @@ internal sealed class KeywardTools(KeywardAgentClient keyward, ISecretClipboard 
         var state = result.Value!;
         return $"{ToolText.Data(key)} [{ToolText.Data(state.Environment)}]: "
             + (state.RotateBy is { } due ? $"renew by {due:yyyy-MM-dd}" : "no rotation date")
-            + (string.IsNullOrWhiteSpace(state.RotationNote) ? ", no note." : $", note: {ToolText.Data(state.RotationNote)}");
+            + (string.IsNullOrWhiteSpace(state.RotationNote) ? ", no note." : $", note: {ToolText.Data(state.RotationNote)}")
+            + (state.Link is { Length: > 0 } link ? $" Link: {keyward.AbsoluteLink(link)}" : "");
     }
 
     // Names, environments and «set / not set» only — the API never sends a value, and neither does this text.
@@ -418,7 +419,8 @@ internal sealed class KeywardTools(KeywardAgentClient keyward, ISecretClipboard 
             var states = key.Values.Select(v => $"{ToolText.Data(v.Environment)}={(v.ValueSet ? "set" : "not set")}"
                 + (v.RotateBy is { } rotateBy ? $" (renew by {rotateBy:yyyy-MM-dd})" : "")
                 + (string.IsNullOrWhiteSpace(v.RotationNote) ? "" : $" note: {ToolText.Data(v.RotationNote)}"));
-            text.AppendLine($"  {ToolText.Data(key.Key)}: {string.Join(", ", states)}");
+            text.AppendLine($"  {ToolText.Data(key.Key)}: {string.Join(", ", states)}"
+                + (key.Link is { Length: > 0 } keyLink ? $"  link: {keyward.AbsoluteLink(keyLink)}" : ""));
         }
 
         text.AppendLine($"  Link (keys and values): {keyward.AbsoluteLink(application.Link)}")

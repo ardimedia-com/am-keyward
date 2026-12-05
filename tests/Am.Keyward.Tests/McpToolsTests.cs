@@ -144,7 +144,10 @@ public class McpToolsTests
         StringAssert.Contains(await Say(tools.CreateSecretKeyAsync(applicationId, "PionexOwnerBotWatch:ApiKey")), "not set yet");
 
         // The first value creates the key, the second replaces it (the tool sends the current version as If-Match).
-        StringAssert.Contains(await Say(tools.SetSecretValueAsync(applicationId, "PionexOwnerBotWatch:ApiSecret", "Production", "first-app-secret")), "set (version");
+        var firstSet = await Say(tools.SetSecretValueAsync(applicationId, "PionexOwnerBotWatch:ApiSecret", "Production", "first-app-secret"));
+        StringAssert.Contains(firstSet, "set (version");
+        // The link for the person goes to the key in that environment, still encoded after the MCP made it absolute.
+        StringAssert.Contains(firstSet, $"https://keyward.example/amkeyward/applications?app={applicationId}&tab=data&key=PionexOwnerBotWatch%3AApiSecret&env=Production");
         StringAssert.Contains(await Say(tools.SetSecretValueAsync(applicationId, "PionexOwnerBotWatch:ApiSecret", "Production", "second-app-secret")), "set (version");
         StringAssert.Contains(await Say(tools.SetSecretValueAsync(applicationId, "PionexOwnerBotWatch:ApiKey", "Production", "first-app-key")), "set (version");
         StringAssert.Contains(await Say(tools.SetSecretValueAsync(applicationId, "PionexOwnerBotWatch:ApiKey", "Nowhere", "x")), "400");

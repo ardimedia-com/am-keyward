@@ -164,7 +164,8 @@ internal static class KeywardAgentApplicationsApi
             {
                 var state = await applications.SetRotationAsync(
                     KeywardAgentApi.TokenId(principal), applicationId, key, body.Environment ?? "", body.RotateBy, body.ClearRotateBy, body.Note, ct);
-                return Results.Ok(new AgentSecretValueStateResponse(state.Environment, state.ValueSet, state.VersionId, state.RotateBy, state.RotationNote));
+                return Results.Ok(new AgentSecretValueStateResponse(
+                    state.Environment, state.ValueSet, state.VersionId, state.RotateBy, state.RotationNote, KeyLink(applicationId, key, state.Environment)));
             }));
 
         // What runs out soon. The application part needs «Manage applications»; without it the answer still lists the
@@ -187,7 +188,7 @@ internal static class KeywardAgentApplicationsApi
                     new AgentExpiringEntryResponse(
                         e.Kind.ToString(), e.DueAt, CalendarDaysLeft(now, e.DueAt), e.Name, e.ApplicationId, e.Application, e.Environment,
                         e.Kind == AgentExpiringKind.SecretValue ? e.ValueSet : null, e.Note,
-                        e.Kind == AgentExpiringKind.SecretValue ? DataLink(e.ApplicationId) : $"{ApplicationLink(e.ApplicationId)}&tab=tokens")));
+                        e.Kind == AgentExpiringKind.SecretValue ? KeyLink(e.ApplicationId, e.Name, e.Environment) : TokensLink(e.ApplicationId))));
             }
             catch (AgentApplicationsNotPermittedException)
             {
@@ -301,10 +302,13 @@ internal static class KeywardAgentApplicationsApi
             http.Response.Headers.ETag = $"\"{stored.VersionId}\"";
         }
 
+        // The link goes to the key itself and, when an environment was named, puts the cursor into its «new value» field —
+        // the place a person pastes the value an agent could not set.
+        var link = KeyLink(applicationId, key, environment);
         var response = new AgentSecretWrittenResponse(
-            applicationId, key.Trim(), stored is null ? null : environment?.Trim(), stored is not null, stored?.VersionId, DataLink(applicationId));
+            applicationId, key.Trim(), stored is null ? null : environment?.Trim(), stored is not null, stored?.VersionId, link);
         return statusCode == StatusCodes.Status201Created
-            ? Results.Created(DataLink(applicationId), response)
+            ? Results.Created(link, response)
             : Results.Ok(response);
     }
 
@@ -321,13 +325,22 @@ internal static class KeywardAgentApplicationsApi
         view.Environments,
         view.Keys.Select(k => new AgentSecretKeyResponse(
             k.Key, k.CreatedByThisToken,
-            k.Values.Select(v => new AgentSecretValueStateResponse(v.Environment, v.ValueSet, v.VersionId, v.RotateBy, v.RotationNote)).ToList())).ToList(),
+            k.Values.Select(v => new AgentSecretValueStateResponse(v.Environment, v.ValueSet, v.VersionId, v.RotateBy, v.RotationNote)).ToList(),
+            KeyLink(view.Id, k.Key))).ToList(),
         DataLink(view.Id),
-        $"{ApplicationLink(view.Id)}&tab=tokens");
+        TokensLink(view.Id));
 
-    private static string ApplicationLink(Guid applicationId) => $"{KeywardApiDefaults.ApplicationsPath}?app={applicationId}";
+    // All links of the agent API come from KeywardApiDefaults.ApplicationLink, the same builder the UI and the notices use.
+    private static string ApplicationLink(Guid applicationId) => KeywardApiDefaults.ApplicationLink(applicationId);
 
-    private static string DataLink(Guid applicationId) => $"{ApplicationLink(applicationId)}&tab=data";
+    private static string DataLink(Guid applicationId) => KeywardApiDefaults.ApplicationLink(applicationId, "data");
+
+    private static string TokensLink(Guid applicationId) => KeywardApiDefaults.ApplicationLink(applicationId, "tokens");
+
+    /// <summary>The link to one key (its values per environment); with <paramref name="environment"/> the cursor lands in
+    /// that environment's «new value» field.</summary>
+    internal static string KeyLink(Guid applicationId, string key, string? environment = null) =>
+        KeywardApiDefaults.ApplicationLink(applicationId, "data", key, environment);
 
     private static IResult BadRequest(string title) =>
         Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: title);

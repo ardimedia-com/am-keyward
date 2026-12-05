@@ -248,7 +248,8 @@ public sealed class SecretExpiryNotificationService(
                     environmentNames.GetValueOrDefault(x.Value.EnvironmentId) ?? "?",
                     x.DaysLeft,
                     x.Value.ExpiresAt!.Value,
-                    x.Value.Note);
+                    x.Value.Note,
+                    secret?.ProjectId ?? Guid.Empty);
             })
             .ToList();
     }

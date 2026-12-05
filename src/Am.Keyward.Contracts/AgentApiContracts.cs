@@ -109,14 +109,19 @@ public sealed record AgentApplicationResponse(
     string Link,
     string TokensLink);
 
-/// <summary>One key; <see cref="CreatedByThisToken"/> keys may be renamed or deleted by the token while they hold no value.</summary>
-public sealed record AgentSecretKeyResponse(string Key, bool CreatedByThisToken, IReadOnlyList<AgentSecretValueStateResponse> Values);
+/// <summary>
+/// One key; <see cref="CreatedByThisToken"/> keys may be renamed or deleted by the token while they hold no value.
+/// <see cref="Link"/> opens exactly this key in the Keyward UI (<c>&amp;key=</c>), with its value per environment.
+/// </summary>
+public sealed record AgentSecretKeyResponse(string Key, bool CreatedByThisToken, IReadOnlyList<AgentSecretValueStateResponse> Values, string? Link = null);
 
 /// <summary>
 /// Whether <see cref="Environment"/> holds a value for the key. <see cref="VersionId"/> is the ETag to send as
 /// <c>If-Match</c> when replacing it; without a value, send <c>If-None-Match: *</c>. The value itself is never returned.
+/// <see cref="Link"/> (set on the answer of <c>PUT …/rotation</c>) opens the key with the cursor in this environment's
+/// «new value» field.
 /// </summary>
-public sealed record AgentSecretValueStateResponse(string Environment, bool ValueSet, Guid? VersionId, DateTimeOffset? RotateBy = null, string RotationNote = "");
+public sealed record AgentSecretValueStateResponse(string Environment, bool ValueSet, Guid? VersionId, DateTimeOffset? RotateBy = null, string RotationNote = "", string? Link = null);
 
 /// <summary>
 /// Moves an entry (<c>POST /items/{id}/move</c>) into another folder and/or another reachable vault; the token needs
@@ -195,7 +200,8 @@ public sealed record AgentExpiringResponse(int Days, bool ApplicationsIncluded, 
 /// <summary>
 /// One date: <see cref="Kind"/> is SecretValue (<see cref="Name"/> = the key), AppToken or AgentToken
 /// (<see cref="Name"/> = the token's name). <see cref="DaysLeft"/> counts calendar days (UTC): 0 = due today, negative =
-/// overdue. <see cref="Link"/> is the page where a person renews it. Metadata only.
+/// overdue. <see cref="Link"/> is the page where a person renews it — for a SecretValue the key itself in that
+/// environment (<c>&amp;key=…&amp;env=…</c>). Metadata only.
 /// </summary>
 public sealed record AgentExpiringEntryResponse(
     string Kind,
@@ -209,5 +215,8 @@ public sealed record AgentExpiringEntryResponse(
     string Note,
     string Link);
 
-/// <summary>Result of creating a key or setting a value: never the value, only whether one is set, its version (also the ETag) and the UI link.</summary>
+/// <summary>
+/// Result of creating a key or setting a value: never the value, only whether one is set, its version (also the ETag)
+/// and the UI link — to this key, with the cursor in the environment's «new value» field when one was named.
+/// </summary>
 public sealed record AgentSecretWrittenResponse(Guid ApplicationId, string Key, string? Environment, bool ValueSet, Guid? VersionId, string Link);

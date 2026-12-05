@@ -19,10 +19,38 @@ public static class KeywardApiDefaults
     public const string EntryLinkPath = "/amkeyward/e";
 
     /// <summary>
-    /// Path of the applications page on the Keyward host. <c>?app={id}</c> opens one application, <c>&amp;tab=data</c>
-    /// its keys and values, <c>&amp;tab=tokens</c> its app tokens.
+    /// Path of the applications page on the Keyward host. Query parameters (build them with
+    /// <see cref="ApplicationLink"/>):
+    /// <list type="bullet">
+    /// <item><c>?app={id}</c> opens one application;</item>
+    /// <item><c>&amp;tab=data</c> its keys and values, <c>&amp;tab=tokens</c> its app tokens (also <c>application</c>,
+    /// <c>envs</c>, <c>monitoring</c>, <c>stats</c>);</item>
+    /// <item><c>&amp;key={configuration key}</c> (URL-encoded, e.g. <c>Bexio%3AApiToken</c>) opens that key on the data tab —
+    /// it implies <c>tab=data</c>;</item>
+    /// <item><c>&amp;env={environment}</c> together with <c>key</c> puts the cursor into that environment's «new value»
+    /// field.</item>
+    /// </list>
+    /// A link is never a credential: the page applies it only within what the signed-in person may see, and it never
+    /// reveals a value. An unknown key or environment opens the data tab with a short notice.
     /// </summary>
     public const string ApplicationsPath = "/amkeyward/applications";
+
+    /// <summary>
+    /// Builds a path on the applications page (see <see cref="ApplicationsPath"/>): the application, optionally a tab,
+    /// and optionally one key (with <c>tab=data</c>, so older pages still land on the right tab) and one of its
+    /// environments. Key and environment are URL-encoded; an environment without a key is ignored.
+    /// </summary>
+    public static string ApplicationLink(Guid applicationId, string? tab = null, string? key = null, string? environment = null)
+    {
+        var link = $"{ApplicationsPath}?app={applicationId}";
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return string.IsNullOrWhiteSpace(tab) ? link : $"{link}&tab={Uri.EscapeDataString(tab.Trim())}";
+        }
+
+        link += $"&tab=data&key={Uri.EscapeDataString(key.Trim())}";
+        return string.IsNullOrWhiteSpace(environment) ? link : $"{link}&env={Uri.EscapeDataString(environment.Trim())}";
+    }
 
     /// <summary>Path of the signed-in user's own agent tokens page on the Keyward host.</summary>
     public const string AgentTokensPath = "/amkeyward/agent-tokens";

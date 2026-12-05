@@ -74,13 +74,17 @@ public class AgentApplicationApiTests
         // One placeholder for a person to fill, one value the assistant legitimately holds.
         var placeholder = await Send(Post($"{Base}/applications/{application.Id}/secrets", new AgentCreateSecretRequest(ApiKey)));
         Assert.AreEqual(HttpStatusCode.Created, placeholder.StatusCode);
-        Assert.IsFalse((await placeholder.Content.ReadFromJsonAsync<AgentSecretWrittenResponse>())!.ValueSet);
+        var placeholderWritten = (await placeholder.Content.ReadFromJsonAsync<AgentSecretWrittenResponse>())!;
+        Assert.IsFalse(placeholderWritten.ValueSet);
+        // The link goes to the key itself (no environment named → no cursor target).
+        Assert.AreEqual($"/amkeyward/applications?app={application.Id}&tab=data&key={Uri.EscapeDataString(ApiKey)}", placeholderWritten.Link);
 
         var withValue = await Send(Post($"{Base}/applications/{application.Id}/secrets", new AgentCreateSecretRequest(ApiSecret, "Production", secretValue)));
         Assert.AreEqual(HttpStatusCode.Created, withValue.StatusCode);
         var written = (await withValue.Content.ReadFromJsonAsync<AgentSecretWrittenResponse>())!;
         Assert.IsTrue(written.ValueSet);
         Assert.AreEqual($"\"{written.VersionId}\"", withValue.Headers.ETag!.Tag);
+        Assert.AreEqual($"/amkeyward/applications?app={application.Id}&tab=data&key={Uri.EscapeDataString(ApiSecret)}&env=Production", written.Link);
 
         // The listing tells «set / not set» and the version, never the value.
         var listed = (await ListAsync(client)).Single(a => a.Id == application.Id);
@@ -88,6 +92,7 @@ public class AgentApplicationApiTests
         Assert.IsTrue(secretState.ValueSet);
         Assert.AreEqual(written.VersionId, secretState.VersionId);
         Assert.IsFalse(listed.Keys.Single(k => k.Key == ApiKey).Values.Any(v => v.ValueSet));
+        Assert.AreEqual($"/amkeyward/applications?app={application.Id}&tab=data&key={Uri.EscapeDataString(ApiKey)}", listed.Keys.Single(k => k.Key == ApiKey).Link);
 
         // Setting a value needs a precondition: none → 428; «no value yet» → 200; the same again → 412.
         var url = $"{Base}/applications/{application.Id}/secrets/{Uri.EscapeDataString(ApiKey)}";
@@ -382,7 +387,7 @@ public class AgentApplicationApiTests
         var overdue = expiring.Entries[0];
         Assert.AreEqual(-3, overdue.DaysLeft);
         Assert.IsFalse(overdue.ValueSet);
-        Assert.AreEqual($"/amkeyward/applications?app={application.Id}&tab=data", overdue.Link);
+        Assert.AreEqual($"/amkeyward/applications?app={application.Id}&tab=data&key={Uri.EscapeDataString(ApiKey)}&env=Staging", overdue.Link);
         Assert.AreEqual($"/amkeyward/applications?app={application.Id}&tab=tokens", expiring.Entries[1].Link);
         Assert.AreEqual(10, expiring.Entries[2].DaysLeft);
 

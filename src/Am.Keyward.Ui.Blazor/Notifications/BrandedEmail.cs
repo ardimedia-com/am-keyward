@@ -17,6 +17,12 @@ public sealed record BrandedEmailContent
     /// <summary>Body paragraphs before the call-to-action (each HTML-encoded on render).</summary>
     public IReadOnlyList<string> Paragraphs { get; init; } = [];
 
+    /// <summary>
+    /// Optional link per paragraph, by index: where <c>ParagraphLinks[i]</c> is set, paragraph <c>i</c> renders as a link
+    /// to it (the plain-text part puts the URL on the next line). Shorter than <see cref="Paragraphs"/> is fine.
+    /// </summary>
+    public IReadOnlyList<string?> ParagraphLinks { get; init; } = [];
+
     /// <summary>Call-to-action button label. Rendered only together with <see cref="ActionUrl"/>.</summary>
     public string? ButtonText { get; init; }
 
@@ -82,9 +88,13 @@ public static class BrandedEmail
         html.Append("<tr><td class=\"am-body\" style=\"padding:32px;\">");
         html.Append(CultureInfo.InvariantCulture, $"<h1 style=\"margin:0 0 12px;font-size:{BodyFontSize};font-weight:bold;line-height:1.3;color:#18181b;\">{Encode(content.Title)}</h1>");
 
-        foreach (var paragraph in content.Paragraphs)
+        for (var i = 0; i < content.Paragraphs.Count; i++)
         {
-            html.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:0 0 12px;font-size:{BodyFontSize};line-height:1.6;color:#3f3f46;\">{Encode(paragraph)}</p>");
+            var text = Encode(content.Paragraphs[i]);
+            var body = ParagraphLink(content, i) is { } link
+                ? $"<a href=\"{Encode(link)}\" style=\"color:#2563eb;text-decoration:underline;\">{text}</a>"
+                : text;
+            html.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:0 0 12px;font-size:{BodyFontSize};line-height:1.6;color:#3f3f46;\">{body}</p>");
         }
 
         if (!string.IsNullOrWhiteSpace(content.ButtonText) && !string.IsNullOrWhiteSpace(content.ActionUrl))
@@ -122,9 +132,15 @@ public static class BrandedEmail
         var sb = new StringBuilder();
         sb.Append(content.Title).Append("\r\n\r\n");
 
-        foreach (var paragraph in content.Paragraphs)
+        for (var i = 0; i < content.Paragraphs.Count; i++)
         {
-            sb.Append(paragraph).Append("\r\n\r\n");
+            sb.Append(content.Paragraphs[i]);
+            if (ParagraphLink(content, i) is { } link)
+            {
+                sb.Append("\r\n").Append(link);
+            }
+
+            sb.Append("\r\n\r\n");
         }
 
         if (!string.IsNullOrWhiteSpace(content.ActionUrl))
@@ -139,6 +155,11 @@ public static class BrandedEmail
 
         return sb.ToString();
     }
+
+    private static string? ParagraphLink(BrandedEmailContent content, int index) =>
+        index < content.ParagraphLinks.Count && !string.IsNullOrWhiteSpace(content.ParagraphLinks[index])
+            ? content.ParagraphLinks[index]
+            : null;
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
 }

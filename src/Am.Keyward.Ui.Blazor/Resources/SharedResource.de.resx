@@ -1282,4 +1282,10 @@
   <data name="Monitor.Error.SilenceTooShort" xml:space="preserve"><value>Die maximale Stille muss mindestens {0} Minuten betragen.</value></data>
   <data name="Admin.Users.State.Deleted" xml:space="preserve"><value>Gelöscht</value></data>
   <data name="Admin.Users.RetainedUntil" xml:space="preserve"><value>Persönliche Tresore bleiben bis</value></data>
+  <data name="App.Data.CopyLink" xml:space="preserve"><value>Link kopieren</value></data>
+  <data name="App.Data.CopyLink.Title" xml:space="preserve"><value>Link kopieren, der genau diesen Schlüssel öffnet</value></data>
+  <data name="App.Data.CopyLink.Environment" xml:space="preserve"><value>Link auf diesen Schlüssel in {0} kopieren (Cursor im Feld für den neuen Wert)</value></data>
+  <data name="App.Data.LinkCopied" xml:space="preserve"><value>Link kopiert.</value></data>
+  <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Schlüssel «{0}» in dieser Applikation nicht gefunden.</value></data>
+  <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Umgebung «{0}» beim Schlüssel «{1}» nicht gefunden.</value></data>
 </root>

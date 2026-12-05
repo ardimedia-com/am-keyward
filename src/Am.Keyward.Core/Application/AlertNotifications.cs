@@ -33,6 +33,8 @@ public sealed record KeywardTokenExpiryLine(
 /// <paramref name="Note"/> is the value's rotation note (empty when none) — it carries the "how do I get a
 /// new one" instruction into the notice, which is the moment somebody actually needs it. The SECRET ITSELF
 /// is never part of this record; a notification channel is not a place for secret material.
+/// <paramref name="ApplicationId"/> lets the notice link straight to the key in that environment
+/// (<c>KeywardApiDefaults.ApplicationLink(ApplicationId, "data", SecretKey, EnvironmentName)</c>); empty when unknown.
 /// </summary>
 public sealed record KeywardSecretExpiryLine(
     string SecretKey,
@@ -40,7 +42,8 @@ public sealed record KeywardSecretExpiryLine(
     string EnvironmentName,
     int DaysLeft,
     DateTimeOffset ExpiresAt,
-    string Note);
+    string Note,
+    Guid ApplicationId = default);
 
 /// <summary>One AI agent token nearing expiry, for the notice to its owner.</summary>
 public sealed record KeywardAgentTokenExpiryLine(Guid TokenId, string TokenName, int DaysLeft, DateTimeOffset ExpiresAt);
