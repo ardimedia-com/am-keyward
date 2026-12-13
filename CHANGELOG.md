@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.40.0-preview] - 2026-12-13
+
 ### Added
 
 - **Link to one application key.** `/amkeyward/applications?app={id}&key={key}` opens that key on the «Data» tab and
