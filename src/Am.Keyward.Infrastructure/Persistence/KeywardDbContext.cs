@@ -60,6 +60,7 @@ public sealed class KeywardDbContext(DbContextOptions<KeywardDbContext> options,
     public DbSet<AuditSubject> AuditSubjects => Set<AuditSubject>();
     public DbSet<KekCanary> KekCanaries => Set<KekCanary>();
     public DbSet<KeywardInstallation> Installations => Set<KeywardInstallation>();
+    public DbSet<Core.Domain.EmergencyCopy.EmergencyCopySetting> EmergencyCopySettings => Set<Core.Domain.EmergencyCopy.EmergencyCopySetting>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -206,6 +207,15 @@ public sealed class KeywardDbContext(DbContextOptions<KeywardDbContext> options,
             e.Property(x => x.Encrypted).HasConversion(encryptedConverter).IsRequired();
             e.HasIndex(x => new { x.SecretValueId, x.VersionNumber }).IsUnique();
             e.HasIndex(x => x.TenantId);
+            e.HasQueryFilter(x => x.TenantId == _tenant.TenantId);
+        });
+
+        // The nightly emergency copy's passphrase per tenant (T2352), encrypted under the KEK like every value.
+        model.Entity<Core.Domain.EmergencyCopy.EmergencyCopySetting>(e =>
+        {
+            e.ToTable("EmergencyCopySettings");
+            e.HasKey(x => x.TenantId);
+            e.Property(x => x.Passphrase).HasConversion(encryptedConverter).IsRequired();
             e.HasQueryFilter(x => x.TenantId == _tenant.TenantId);
         });
 

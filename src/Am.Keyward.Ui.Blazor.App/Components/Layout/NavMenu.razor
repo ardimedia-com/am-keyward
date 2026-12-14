@@ -38,6 +38,8 @@
     <AuthorizeView>
         <NavLink class="nav-link" href="@KeywardRoutes.Groups" title="@Loc["Nav.Groups"]"><KeywardIcon Name="users-round" /><span>@Loc["Nav.Groups"]</span></NavLink>
         <NavLink class="nav-link" href="@KeywardRoutes.DefaultEnvironments" title="@Loc["Nav.DefaultEnvs"]"><KeywardIcon Name="layers" /><span>@Loc["Nav.DefaultEnvs"]</span></NavLink>
+        @* The emergency copy (T2352): tenant admins only — the page itself tells everyone else so. *@
+        <NavLink class="nav-link" href="@KeywardRoutes.EmergencyCopy" title="@Loc["Nav.EmergencyCopy"]"><KeywardIcon Name="hard-drive" /><span>@Loc["Nav.EmergencyCopy"]</span></NavLink>
     </AuthorizeView>
 </nav>
 

@@ -388,6 +388,27 @@ namespace Am.Keyward.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditSubjects", "amkeyward");
                 });
 
+            modelBuilder.Entity("Am.Keyward.Core.Domain.EmergencyCopy.EmergencyCopySetting", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Passphrase")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TenantId");
+
+                    b.ToTable("EmergencyCopySettings", "amkeyward");
+                });
+
             modelBuilder.Entity("Am.Keyward.Core.Domain.Human.Folder", b =>
                 {
                     b.Property<Guid>("Id")

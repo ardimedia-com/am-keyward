@@ -55,6 +55,7 @@ public sealed class KekRewrapService(
     private const string SecretVersionKind = "SecretVersion";
     private const string VaultItemVersionKind = "VaultItemVersion";
     private const string AuditSubjectKind = "AuditSubject";
+    private const string EmergencyCopySettingKind = "EmergencyCopySetting";
 
     /// <summary>Re-wraps every data key that is not yet under <see cref="IKekProvider.KekId"/>.</summary>
     public async Task<KekRewrapReport> RewrapAsync(int batchSize = DefaultBatchSize, CancellationToken ct = default)
@@ -132,6 +133,14 @@ public sealed class KekRewrapService(
             Classify(AuditSubjectKind, row.Id, null, null, row.EncryptedPii!.KekId);
         }
 
+        var copySettings = db.EmergencyCopySettings.IgnoreQueryFilters().AsNoTracking()
+            .Select(s => new { s.TenantId, s.Passphrase })
+            .AsAsyncEnumerable();
+        await foreach (var row in copySettings.WithCancellation(ct).ConfigureAwait(false))
+        {
+            Classify(EmergencyCopySettingKind, row.TenantId, row.TenantId, null, row.Passphrase.KekId);
+        }
+
         return pending;
 
         void Classify(string kind, Guid id, Guid? tenantId, Guid? ownerUserId, string kekId)
@@ -207,6 +216,15 @@ public sealed class KekRewrapService(
                              .Where(v => ids.Contains(v.Id)).ToListAsync(ct).ConfigureAwait(false))
                 {
                     changed += await MoveAsync(row, nameof(row.Encrypted), row.Encrypted, row.Id).ConfigureAwait(false) ? 1 : 0;
+                }
+
+                break;
+
+            case EmergencyCopySettingKind:
+                foreach (var row in await db.EmergencyCopySettings
+                             .Where(s => ids.Contains(s.TenantId)).ToListAsync(ct).ConfigureAwait(false))
+                {
+                    changed += await MoveAsync(row, nameof(row.Passphrase), row.Passphrase, row.TenantId).ConfigureAwait(false) ? 1 : 0;
                 }
 
                 break;

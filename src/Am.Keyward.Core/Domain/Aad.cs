@@ -34,6 +34,14 @@ public static class Aad
         => Build("as", tenantId: null, ownerType: "-", ownerOrProjectId: pseudonymId,
                  environmentId: null, id: pseudonymId, versionId: pseudonymId, algVersion: algVersion);
 
+    /// <summary>
+    /// AAD for a tenant's stored emergency-copy passphrase (T2352): binds the ciphertext to that tenant, so it cannot
+    /// be moved to another tenant's setting.
+    /// </summary>
+    public static byte[] ForEmergencyCopyPassphrase(Guid tenantId, int algVersion)
+        => Build("ec", tenantId, ownerType: "-", ownerOrProjectId: tenantId,
+                 environmentId: null, id: tenantId, versionId: tenantId, algVersion: algVersion);
+
     private static byte[] Build(
         string slot, Guid? tenantId, string ownerType, Guid ownerOrProjectId,
         Guid? environmentId, Guid id, Guid versionId, int algVersion)

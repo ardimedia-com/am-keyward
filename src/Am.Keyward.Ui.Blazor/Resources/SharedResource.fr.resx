@@ -1283,4 +1283,62 @@
   <data name="Audit.Detail.Restored" xml:space="preserve"><value>version {0} restaurée</value></data>
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>nettoyage : {0} version(s) antérieure(s) supprimée(s)</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Historique des versions</value></data>
+  <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Copie de secours</value></data>
+  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Copie de secours</value></data>
+  <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Tous les coffres d'équipe et les valeurs des applications dans un fichier KDBX 4 protégé par sa propre phrase secrète — il s'ouvre dans KeePass ou KeePassXC sans Keyward, sa base de données ni sa clé.</value></data>
+  <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Seuls les administrateurs du tenant peuvent créer ou configurer la copie de secours.</value></data>
+  <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Télécharger maintenant</value></data>
+  <data name="EmergencyCopy.Download.Desc" xml:space="preserve"><value>Tous les coffres d'équipe (dossiers en groupes) et les valeurs des applications, chiffrés avec une phrase secrète d'au moins {0} caractères — pas avec la clé de Keyward. Les coffres personnels ne sont pas inclus. Le téléchargement est journalisé et signalé à tous les administrateurs du tenant.</value></data>
+  <data name="EmergencyCopy.Download.Submit" xml:space="preserve"><value>Créer et télécharger</value></data>
+  <data name="EmergencyCopy.Download.Paper" xml:space="preserve"><value>Notez la phrase secrète sur papier et conservez-la dans une enveloppe scellée, à l'écart du fichier. Keyward ne conserve pas la phrase secrète d'un téléchargement : sans elle, la copie ne peut pas être ouverte.</value></data>
+  <data name="EmergencyCopy.Download.Done" xml:space="preserve"><value>{0} téléchargé : {1} entrées et {2} valeurs d'application. Ouvrez-le une fois avec KeePassXC pour le vérifier.</value></data>
+  <data name="EmergencyCopy.Passphrase" xml:space="preserve"><value>Phrase secrète</value></data>
+  <data name="EmergencyCopy.PassphraseRepeat" xml:space="preserve"><value>Répéter la phrase secrète</value></data>
+  <data name="EmergencyCopy.Generate" xml:space="preserve"><value>Générer</value></data>
+  <data name="EmergencyCopy.Show" xml:space="preserve"><value>Afficher</value></data>
+  <data name="EmergencyCopy.Hide" xml:space="preserve"><value>Masquer</value></data>
+  <data name="EmergencyCopy.TooShort" xml:space="preserve"><value>Au moins {0} caractères ({1} pour l'instant).</value></data>
+  <data name="EmergencyCopy.Mismatch" xml:space="preserve"><value>Les deux phrases secrètes diffèrent.</value></data>
+  <data name="EmergencyCopy.AllEnvironments" xml:space="preserve"><value>tous les environnements</value></data>
+  <data name="EmergencyCopy.Nightly.Title" xml:space="preserve"><value>Copie nocturne</value></data>
+  <data name="EmergencyCopy.Nightly.Job" xml:space="preserve"><value>Tâche nocturne</value></data>
+  <data name="EmergencyCopy.Nightly.On" xml:space="preserve"><value>activée</value></data>
+  <data name="EmergencyCopy.Nightly.Off" xml:space="preserve"><value>désactivée</value></data>
+  <data name="EmergencyCopy.Nightly.Schedule" xml:space="preserve"><value>chaque jour à partir de {0} h (heure du serveur) ; les {1} dernières copies sont conservées</value></data>
+  <data name="EmergencyCopy.Nightly.OffHint" xml:space="preserve"><value>L'exploitant du serveur l'active et définit le répertoire (Keyward:EmergencyCopy).</value></data>
+  <data name="EmergencyCopy.Nightly.Directory" xml:space="preserve"><value>Répertoire</value></data>
+  <data name="EmergencyCopy.Nightly.Contents" xml:space="preserve"><value>Contenu</value></data>
+  <data name="EmergencyCopy.Nightly.Environments" xml:space="preserve"><value>coffres d'équipe et valeurs des applications ({0})</value></data>
+  <data name="EmergencyCopy.Nightly.Passphrase" xml:space="preserve"><value>Phrase secrète</value></data>
+  <data name="EmergencyCopy.Nightly.Stored" xml:space="preserve"><value>enregistrée</value></data>
+  <data name="EmergencyCopy.Nightly.StoredBy" xml:space="preserve"><value>par {0},</value></data>
+  <data name="EmergencyCopy.Nightly.NotStored" xml:space="preserve"><value>non enregistrée — pas de copie nocturne</value></data>
+  <data name="EmergencyCopy.Nightly.Desc" xml:space="preserve"><value>Les copies nocturnes sont chiffrées avec la phrase secrète enregistrée ici (Keyward la conserve chiffrée avec sa propre clé). Notez-la aussi sur papier : la copie est prévue pour le jour où Keyward et sa clé ne sont plus disponibles.</value></data>
+  <data name="EmergencyCopy.Nightly.NewPassphrase" xml:space="preserve"><value>Nouvelle phrase secrète</value></data>
+  <data name="EmergencyCopy.Nightly.Save" xml:space="preserve"><value>Enregistrer la phrase secrète</value></data>
+  <data name="EmergencyCopy.Nightly.Remove" xml:space="preserve"><value>Supprimer la phrase secrète…</value></data>
+  <data name="EmergencyCopy.Nightly.RemoveConfirm" xml:space="preserve"><value>Supprimer — plus de copies nocturnes</value></data>
+  <data name="EmergencyCopy.Nightly.Saved" xml:space="preserve"><value>Phrase secrète enregistrée. Les copies écrites désormais l'utilisent ; les copies plus anciennes gardent leur phrase secrète.</value></data>
+  <data name="EmergencyCopy.Nightly.Removed" xml:space="preserve"><value>Phrase secrète supprimée — plus de copies nocturnes.</value></data>
+  <data name="EmergencyCopy.Runs.Title" xml:space="preserve"><value>Copies récentes</value></data>
+  <data name="EmergencyCopy.Runs.Empty" xml:space="preserve"><value>Aucune copie pour l'instant.</value></data>
+  <data name="EmergencyCopy.Runs.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="EmergencyCopy.Runs.Nightly" xml:space="preserve"><value>Nocturne</value></data>
+  <data name="EmergencyCopy.Runs.Download" xml:space="preserve"><value>Téléchargement</value></data>
+  <data name="EmergencyCopy.Runs.Probe" xml:space="preserve"><value>Deux fois par an, ouvrez une copie sur un ordinateur sans Keyward et vérifiez quelques entrées (runbook, « Emergency copy »).</value></data>
+  <data name="EmergencyCopy.Detail.Contents" xml:space="preserve"><value>{0} entrées, {1} valeurs</value></data>
+  <data name="EmergencyCopy.Detail.PassphraseSet" xml:space="preserve"><value>Phrase secrète de la copie nocturne enregistrée</value></data>
+  <data name="EmergencyCopy.Detail.PassphraseRemoved" xml:space="preserve"><value>Phrase secrète de la copie nocturne supprimée</value></data>
+  <data name="Audit.Resource.EmergencyCopy" xml:space="preserve"><value>Copie de secours</value></data>
+  <data name="Audit.Resource.EmergencyCopySetting" xml:space="preserve"><value>Phrase secrète de la copie de secours</value></data>
+  <data name="Email.EmergencyCopy.Subject" xml:space="preserve"><value>{0} : copie de secours téléchargée</value></data>
+  <data name="Email.EmergencyCopy.Title" xml:space="preserve"><value>Copie de secours téléchargée</value></data>
+  <data name="Email.EmergencyCopy.Downloaded" xml:space="preserve"><value>{0} a téléchargé la copie de secours le {1} : {2} entrées et {3} valeurs d'application, dans un fichier KDBX protégé par sa propre phrase secrète.</value></data>
+  <data name="Email.EmergencyCopy.Outro" xml:space="preserve"><value>Si ce n'était pas convenu, consultez le journal d'audit et parlez-en immédiatement à la personne.</value></data>
+  <data name="Email.EmergencyCopy.FailedSubject" xml:space="preserve"><value>{0} : échec de la copie de secours nocturne</value></data>
+  <data name="Email.EmergencyCopy.FailedTitle" xml:space="preserve"><value>Échec de la copie de secours nocturne</value></data>
+  <data name="Email.EmergencyCopy.Failed" xml:space="preserve"><value>La copie de secours nocturne du {0} n'a pas pu être écrite. La raison :</value></data>
+  <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>La tâche réessaie lors de sa prochaine vérification (toutes les 30 minutes). Si l'échec persiste, vérifiez le répertoire et ses autorisations.</value></data>
+  <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Ouvrir la copie de secours</value></data>
+  <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Tous les administrateurs du tenant reçoivent cet e-mail.</value></data>
 </root>

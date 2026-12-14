@@ -502,6 +502,11 @@
             return Loc["Audit.Detail.Pruned", pruned.Groups["n"].Value];
         }
 
+        if (e.ResourceType is "EmergencyCopy" or "EmergencyCopySetting" && EmergencyCopyDetail.Describe(reason, Loc) is { } copy)
+        {
+            return copy;
+        }
+
         return reason;
     }
 

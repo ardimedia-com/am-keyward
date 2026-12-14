@@ -1283,4 +1283,62 @@
   <data name="Audit.Detail.Restored" xml:space="preserve"><value>versão {0} restaurada</value></data>
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>limpeza: {0} versão(ões) anterior(es) removida(s)</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Histórico de versões</value></data>
+  <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Cópia de emergência</value></data>
+  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Cópia de emergência</value></data>
+  <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Todos os cofres de equipa e os valores das aplicações num ficheiro KDBX 4 com uma frase-passe própria — abre no KeePass ou KeePassXC sem o Keyward, a sua base de dados ou a sua chave.</value></data>
+  <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Só os administradores do tenant podem criar ou configurar a cópia de emergência.</value></data>
+  <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Transferir agora</value></data>
+  <data name="EmergencyCopy.Download.Desc" xml:space="preserve"><value>Todos os cofres de equipa (pastas como grupos) e os valores das aplicações, cifrados com uma frase-passe de pelo menos {0} caracteres — não com a chave do Keyward. Os cofres pessoais não são incluídos. A transferência fica registada e é comunicada a todos os administradores do tenant.</value></data>
+  <data name="EmergencyCopy.Download.Submit" xml:space="preserve"><value>Criar e transferir</value></data>
+  <data name="EmergencyCopy.Download.Paper" xml:space="preserve"><value>Escreva a frase-passe em papel e guarde-a num envelope fechado, separada do ficheiro. O Keyward não guarda a frase-passe de uma transferência — sem ela a cópia não abre.</value></data>
+  <data name="EmergencyCopy.Download.Done" xml:space="preserve"><value>{0} transferido: {1} entradas e {2} valores de aplicação. Abra-o uma vez com o KeePassXC para o verificar.</value></data>
+  <data name="EmergencyCopy.Passphrase" xml:space="preserve"><value>Frase-passe</value></data>
+  <data name="EmergencyCopy.PassphraseRepeat" xml:space="preserve"><value>Repetir frase-passe</value></data>
+  <data name="EmergencyCopy.Generate" xml:space="preserve"><value>Gerar</value></data>
+  <data name="EmergencyCopy.Show" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="EmergencyCopy.Hide" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="EmergencyCopy.TooShort" xml:space="preserve"><value>Pelo menos {0} caracteres ({1} até agora).</value></data>
+  <data name="EmergencyCopy.Mismatch" xml:space="preserve"><value>As duas frases-passe são diferentes.</value></data>
+  <data name="EmergencyCopy.AllEnvironments" xml:space="preserve"><value>todos os ambientes</value></data>
+  <data name="EmergencyCopy.Nightly.Title" xml:space="preserve"><value>Cópia noturna</value></data>
+  <data name="EmergencyCopy.Nightly.Job" xml:space="preserve"><value>Tarefa noturna</value></data>
+  <data name="EmergencyCopy.Nightly.On" xml:space="preserve"><value>ativa</value></data>
+  <data name="EmergencyCopy.Nightly.Off" xml:space="preserve"><value>desativada</value></data>
+  <data name="EmergencyCopy.Nightly.Schedule" xml:space="preserve"><value>todos os dias a partir das {0}:00 (hora do servidor); ficam as últimas {1} cópias</value></data>
+  <data name="EmergencyCopy.Nightly.OffHint" xml:space="preserve"><value>O operador do servidor ativa-a e define a pasta (Keyward:EmergencyCopy).</value></data>
+  <data name="EmergencyCopy.Nightly.Directory" xml:space="preserve"><value>Pasta</value></data>
+  <data name="EmergencyCopy.Nightly.Contents" xml:space="preserve"><value>Conteúdo</value></data>
+  <data name="EmergencyCopy.Nightly.Environments" xml:space="preserve"><value>cofres de equipa e valores das aplicações ({0})</value></data>
+  <data name="EmergencyCopy.Nightly.Passphrase" xml:space="preserve"><value>Frase-passe</value></data>
+  <data name="EmergencyCopy.Nightly.Stored" xml:space="preserve"><value>guardada</value></data>
+  <data name="EmergencyCopy.Nightly.StoredBy" xml:space="preserve"><value>por {0},</value></data>
+  <data name="EmergencyCopy.Nightly.NotStored" xml:space="preserve"><value>não guardada — sem cópia noturna</value></data>
+  <data name="EmergencyCopy.Nightly.Desc" xml:space="preserve"><value>As cópias noturnas são cifradas com a frase-passe guardada aqui (o Keyward guarda-a cifrada com a sua própria chave). Escreva-a também em papel: a cópia destina-se ao dia em que o Keyward e a sua chave faltarem.</value></data>
+  <data name="EmergencyCopy.Nightly.NewPassphrase" xml:space="preserve"><value>Nova frase-passe</value></data>
+  <data name="EmergencyCopy.Nightly.Save" xml:space="preserve"><value>Guardar frase-passe</value></data>
+  <data name="EmergencyCopy.Nightly.Remove" xml:space="preserve"><value>Remover frase-passe…</value></data>
+  <data name="EmergencyCopy.Nightly.RemoveConfirm" xml:space="preserve"><value>Remover — sem mais cópias noturnas</value></data>
+  <data name="EmergencyCopy.Nightly.Saved" xml:space="preserve"><value>Frase-passe guardada. As cópias escritas a partir de agora usam-na; as anteriores mantêm a sua frase-passe.</value></data>
+  <data name="EmergencyCopy.Nightly.Removed" xml:space="preserve"><value>Frase-passe removida — sem mais cópias noturnas.</value></data>
+  <data name="EmergencyCopy.Runs.Title" xml:space="preserve"><value>Cópias recentes</value></data>
+  <data name="EmergencyCopy.Runs.Empty" xml:space="preserve"><value>Ainda não há cópias.</value></data>
+  <data name="EmergencyCopy.Runs.Kind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="EmergencyCopy.Runs.Nightly" xml:space="preserve"><value>Noturna</value></data>
+  <data name="EmergencyCopy.Runs.Download" xml:space="preserve"><value>Transferência</value></data>
+  <data name="EmergencyCopy.Runs.Probe" xml:space="preserve"><value>Duas vezes por ano, abra uma cópia num computador sem Keyward e verifique algumas entradas (runbook, «Emergency copy»).</value></data>
+  <data name="EmergencyCopy.Detail.Contents" xml:space="preserve"><value>{0} entradas, {1} valores</value></data>
+  <data name="EmergencyCopy.Detail.PassphraseSet" xml:space="preserve"><value>Frase-passe da cópia noturna guardada</value></data>
+  <data name="EmergencyCopy.Detail.PassphraseRemoved" xml:space="preserve"><value>Frase-passe da cópia noturna removida</value></data>
+  <data name="Audit.Resource.EmergencyCopy" xml:space="preserve"><value>Cópia de emergência</value></data>
+  <data name="Audit.Resource.EmergencyCopySetting" xml:space="preserve"><value>Frase-passe da cópia de emergência</value></data>
+  <data name="Email.EmergencyCopy.Subject" xml:space="preserve"><value>{0}: cópia de emergência transferida</value></data>
+  <data name="Email.EmergencyCopy.Title" xml:space="preserve"><value>Cópia de emergência transferida</value></data>
+  <data name="Email.EmergencyCopy.Downloaded" xml:space="preserve"><value>{0} transferiu a cópia de emergência em {1}: {2} entradas e {3} valores de aplicação, num ficheiro KDBX com frase-passe própria.</value></data>
+  <data name="Email.EmergencyCopy.Outro" xml:space="preserve"><value>Se não estava combinado, verifique o registo de auditoria e fale com a pessoa de imediato.</value></data>
+  <data name="Email.EmergencyCopy.FailedSubject" xml:space="preserve"><value>{0}: a cópia de emergência noturna falhou</value></data>
+  <data name="Email.EmergencyCopy.FailedTitle" xml:space="preserve"><value>A cópia de emergência noturna falhou</value></data>
+  <data name="Email.EmergencyCopy.Failed" xml:space="preserve"><value>Não foi possível escrever a cópia de emergência noturna de {0}. O motivo:</value></data>
+  <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>A tarefa tenta de novo na próxima verificação (a cada 30 minutos). Se continuar a falhar, verifique a pasta e as suas permissões.</value></data>
+  <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Abrir cópia de emergência</value></data>
+  <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Todos os administradores do tenant recebem este e-mail.</value></data>
 </root>

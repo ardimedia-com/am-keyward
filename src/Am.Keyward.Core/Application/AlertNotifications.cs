@@ -67,6 +67,21 @@ public sealed record KeywardRevealRequestLine(
     string? ItemNameBeforeAgentRename = null);
 
 /// <summary>
+/// An emergency copy was made (decision T2352 A+): a manual download, or a nightly copy that FAILED (a successful
+/// nightly copy is only audited). <paramref name="ActorName"/> is who downloaded it (null for the nightly job);
+/// <paramref name="FileName"/> the file written or offered; <paramref name="Error"/> why a nightly copy failed.
+/// </summary>
+public sealed record KeywardEmergencyCopyLine(
+    bool Nightly,
+    bool Succeeded,
+    string? ActorName,
+    DateTimeOffset At,
+    int Entries,
+    int Values,
+    string? FileName,
+    string? Error = null);
+
+/// <summary>
 /// Delivers administrative alerts to the administrators who opted into them. Two categories exist and are
 /// delivered separately because they have different audiences and frequencies: heartbeat monitoring
 /// (a monitored token silent past its deadline, or recovered) and access patterns (a token used from a
@@ -160,5 +175,16 @@ public interface IKeywardAlertPresenter
         Guid tenantId,
         KeywardAlertRecipient recipient,
         IReadOnlyList<KeywardAgentTokenExpiryLine> lines,
+        CancellationToken ct = default) => Task.FromResult(0);
+
+    /// <summary>
+    /// Tells the tenant admins that an emergency copy was downloaded, or that a nightly copy failed. Sent regardless
+    /// of any opt-in: a copy of every team secret leaving the server is something every tenant admin must hear about.
+    /// Returns how many recipients were reached. The default delivers nothing (the copy is still audited).
+    /// </summary>
+    Task<int> NotifyEmergencyCopyAsync(
+        Guid tenantId,
+        IReadOnlyList<KeywardAlertRecipient> recipients,
+        KeywardEmergencyCopyLine line,
         CancellationToken ct = default) => Task.FromResult(0);
 }

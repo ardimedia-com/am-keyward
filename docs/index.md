@@ -18,6 +18,8 @@ the implementation).
   chain check and CSV export.
 - [Version history](version-history.md) — earlier versions of entries and application values: what changed, view
   (audited), restore as a new version; the cleanup rule.
+- [Emergency copy (KDBX)](emergency-copy.md) — every team vault and the application values as a KeePass file
+  under a passphrase of its own: download, nightly copy, opening it without Keyward, the probe twice a year.
 - [Database logins](database-logins.md) — the optional least-privilege runtime login: what the split does and
   does not buy, and when it is worth its operational cost.
 

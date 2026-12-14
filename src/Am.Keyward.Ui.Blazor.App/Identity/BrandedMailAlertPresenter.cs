@@ -120,6 +120,42 @@ public sealed class BrandedMailAlertPresenter(
         }
     }
 
+    // A download of the emergency copy, or a nightly copy that failed (T2352): every tenant admin is told.
+    public async Task<int> NotifyEmergencyCopyAsync(
+        Guid tenantId,
+        IReadOnlyList<KeywardAlertRecipient> recipients,
+        KeywardEmergencyCopyLine line,
+        CancellationToken ct = default)
+    {
+        var pageUrl = string.IsNullOrWhiteSpace(uiOptions.PublicBaseUrl)
+            ? null
+            : uiOptions.PublicBaseUrl.TrimEnd('/') + KeywardRoutes.EmergencyCopy;
+
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = ResolveNotificationCulture();
+        try
+        {
+            var failed = !line.Succeeded;
+            var content = new BrandedEmailContent
+            {
+                Brand = uiOptions.ProductName,
+                Title = loc[failed ? "Email.EmergencyCopy.FailedTitle" : "Email.EmergencyCopy.Title"].Value,
+                Paragraphs = failed
+                    ? [loc["Email.EmergencyCopy.Failed", FormatTimestamp(line.At)].Value, line.Error ?? string.Empty, loc["Email.EmergencyCopy.FailedOutro"].Value]
+                    : [loc["Email.EmergencyCopy.Downloaded", line.ActorName ?? "?", FormatTimestamp(line.At), line.Entries, line.Values].Value, loc["Email.EmergencyCopy.Outro"].Value],
+                ButtonText = pageUrl is null ? null : loc["Email.EmergencyCopy.Button"].Value,
+                ActionUrl = pageUrl,
+                FooterNote = loc["Email.EmergencyCopy.Footer"].Value,
+            };
+            var subject = loc[failed ? "Email.EmergencyCopy.FailedSubject" : "Email.EmergencyCopy.Subject", uiOptions.ProductName].Value;
+            return await SendAsync(recipients, subject, content, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
     // The reason is the agent's untrusted text; BrandedEmail HTML-encodes every paragraph.
     private (string Subject, BrandedEmailContent Content) BuildRevealContent(KeywardRevealRequestLine line)
     {

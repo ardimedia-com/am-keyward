@@ -1,0 +1,30 @@
+.ec-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: 1.05rem;
+    margin: 0 0 .5rem;
+}
+
+.ec-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: .25rem .75rem;
+}
+
+.ec-form input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.ec-hint { margin: .5rem 0 0; }
+
+.ec-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .35rem 1rem;
+    margin: 0 0 .75rem;
+}
+
+.ec-facts dt { font-weight: 600; }
+
+.ec-facts dd { margin: 0; }
+
+.ec-time { white-space: nowrap; }

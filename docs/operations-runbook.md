@@ -137,6 +137,45 @@ the trail non-repudiable. The file is hash-chained and written under an exclusiv
 it; deletion or edits break the chain and are detectable. A torn last line (a crash mid-append) is skipped and
 reported as Degraded — inspect the file, never delete lines.
 
+## Emergency copy (KDBX)
+
+The emergency copy (decision T2352 A+) is a KDBX 4 file of every team vault and the application values, encrypted
+with a passphrase of its own — it opens in KeePass / KeePassXC without Keyward, the database or the KEK. Tenant admins
+download it on demand (**Administration › Emergency copy**); the nightly job writes it to a directory. User guide:
+[emergency-copy.md](emergency-copy.md).
+
+**Turning on the nightly copy.**
+
+1. Create a directory on storage apart from the database backup and from the KEK store — e.g. a share on the NAS
+   (`\\svrarc01\keyward-copies`). Grant **modify** to the app's identity (the IIS app-pool account), nothing to
+   groups such as Users. The files are encrypted, but they are a complete set of passwords for anyone who learns the
+   passphrase.
+2. Configure `Keyward:EmergencyCopy`: `Enabled` = `true`, `Directory`, optionally `Hour` (2), `KeepCopies` (14),
+   `Environments` (`["Production"]`, empty = all), `AesKdfRounds` (2 000 000). Restart the app.
+3. A tenant admin stores the passphrase on the page (at least 20 characters, also on paper in a sealed envelope).
+   Without a stored passphrase nothing is written for the tenant.
+4. The next morning: the page lists the nightly copy, the directory holds
+   `keyward-<tenant>-<id>-<yyyy-MM-dd-HHmm>.kdbx`.
+
+The job checks every 30 minutes (first check 10 minutes after the start) and writes one copy per tenant and day from
+`Hour` on, so a server that was down at night catches up. Each file is written as `.tmp`, read back with the
+passphrase, then renamed; older copies beyond `KeepCopies` are deleted (only files of that tenant's prefix). A failed
+copy is logged and mailed to every tenant admin; the next check tries again. The stored passphrase is sealed by the
+KEK — KEK rotation re-wraps it and the KEK-integrity check counts it.
+
+**Restore probe (twice a year, e.g. June and December).** Take a computer **without** Keyward and without access to
+the database.
+
+1. Copy the latest nightly file from the directory and download a fresh copy on the page (paper passphrase, not
+   the stored one).
+2. Open both in KeePassXC with the passphrase from the **envelope**. If the envelope passphrase does not open the
+   nightly file, the stored passphrase and the paper differ: store the paper one again at once.
+3. Compare five entries with Keyward (user name, password, URL, 2FA code) and two application values of Production.
+4. Check the counts: the page reports entries and values per copy; KeePassXC shows the same number of entries.
+5. Note date, files and result in the operations log; delete the downloaded file and the copy on the test computer.
+6. Check that the directory holds no more than `KeepCopies` files per tenant and that the oldest is not older than
+   expected.
+
 ## Database swap / refresh under a running app
 
 AM KEYWARD migrates on startup. If the database is swapped under a running instance (e.g. a nightly
@@ -152,12 +191,13 @@ so an instance never keeps writing under a key the swapped-in database does not 
 | `ConnectionStrings:Keyward` | — | SQL Server connection (runtime login) |
 | `Keyward:BreakGlass` | `SinkFilePath` (required outside Development), `ValidityMinutes`, `AuditAnchorsEnabled`, `AuditAnchorFilePath` | Out-of-band break-glass trail, grant window, audit-chain anchors |
 | `Keyward:Retention` | `PersonalVaultRetentionDays` (90), `RevealRequestRetentionDays` (30), `VersionHistoryMaxVersions` (10), `VersionHistoryMaxAgeDays` (365) | Account-deletion grace period, reveal-request purge, version-history cleanup (current version never removed; 0 = limit off) |
+| `Keyward:EmergencyCopy` | `Enabled` (false), `Directory`, `Hour` (2), `KeepCopies` (14), `Environments` (`["Production"]`), `AesKdfRounds` (2000000) | Nightly KDBX emergency copy per tenant (needs a passphrase stored by a tenant admin); the manual download works without it |
 | `Keyward:TokenAccess` | `Enabled`, `FlushIntervalSeconds`, `RetentionDays`, `SilenceAlertDays` | Token access statistics + access-pattern alerts |
 | `Keyward:Monitoring` | `Enabled`, `CheckIntervalSeconds`, `TimeZone` | Heartbeat monitoring (dead-man's switch); `TimeZone` (Windows or IANA id, the server's local zone when unset) is the installation's zone: watch windows, statistics day buckets and notification-mail timestamps |
 | `DatabaseMigration` | `Enabled`, `CheckIntervalSeconds` | Runtime migration safety-net |
 
 **One instance per database.** The background jobs (notification mails, statistics flush, heartbeat monitoring,
-retention) are not coordinated across processes. Run exactly one instance per database — no web farm, no IIS web
+retention, emergency copy) are not coordinated across processes. Run exactly one instance per database — no web farm, no IIS web
 garden, no overlapping deployment. A second instance logs an error and `KeywardSingleInstanceHealthCheck` reports
 Unhealthy. Heartbeat monitoring can only alarm while the host itself runs: watch the host's `/health` endpoint with
 an external check to cover the watcher. The allowed silence of a monitor is at least the check plus the flush

@@ -183,6 +183,13 @@ public static class ServiceCollectionExtensions
         services.AddOptions<KeywardRetentionOptions>().BindConfiguration(KeywardRetentionOptions.SectionName);
         services.AddHostedService<KeywardRetentionBackgroundService>();
 
+        // The emergency copy (T2352): KDBX 4 under a passphrase of its own, downloaded by a tenant admin or written
+        // nightly to a directory apart from the backup. Configure via "Keyward:EmergencyCopy" (nightly off by default).
+        services.AddOptions<EmergencyCopyOptions>().BindConfiguration(EmergencyCopyOptions.SectionName);
+        services.AddScoped<EmergencyCopyService>();
+        services.AddScoped<IEmergencyCopyService>(sp => sp.GetRequiredService<EmergencyCopyService>());
+        services.AddHostedService<EmergencyCopyBackgroundService>();
+
         // ONE instance per database is the supported deployment (T1062 A): the background jobs are not coordinated
         // across instances. A session-scoped application lock detects a second instance, logs an error and turns the
         // KeywardSingleInstanceHealthCheck Unhealthy — loud and cheap, deliberately no cross-instance job locking.

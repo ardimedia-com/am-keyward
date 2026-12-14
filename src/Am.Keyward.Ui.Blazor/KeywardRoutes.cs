@@ -50,6 +50,13 @@ public static class KeywardRoutes
     /// <summary>The audit view of one vault.</summary>
     public static string AuditForVault(Guid vaultId) => $"{Audit}?vault={vaultId:D}";
 
+    /// <summary>
+    /// The emergency copy (T2352): tenant admins download every team vault and the application values as a KDBX 4 file
+    /// under a passphrase of its own, and set the passphrase of the nightly copy. Management page: like Groups it is not
+    /// in KeywardNav — the host places it in its administration section.
+    /// </summary>
+    public const string EmergencyCopy = Prefix + "/emergency-copy";
+
     /// <summary>The signed-in user's own agent tokens (AI assistants acting on their behalf).</summary>
     public const string AgentTokens = Am.Keyward.Contracts.KeywardApiDefaults.AgentTokensPath;
 }

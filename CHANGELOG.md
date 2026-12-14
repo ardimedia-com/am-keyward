@@ -27,6 +27,21 @@ All notable changes to this project are documented here, following
   whichever first; the current version is never removed (`Keyward:Retention:VersionHistoryMaxVersions`,
   `VersionHistoryMaxAgeDays`, 0 = off). One audit entry per pruned tenant / personal owner.
 - Versions record who stored them (`CreatedBy`, migration `VersionCreatedBy`; older versions show «—»).
+- **Emergency copy** (`/amkeyward/emergency-copy`, decision T2352 A+): every team vault (folders as groups) and the
+  application values (default: Production) as a **KDBX 4** file under a passphrase of its own (at least 20
+  characters; **Generate** offers one for paper). It opens in KeePass / KeePassXC without Keyward, its database or
+  the KEK. Personal vaults are never included. Tenant admins only; each download is audited (`Export`) and mailed to
+  every tenant admin. Each file is read back before it is handed out or kept. Own KDBX writer/reader (AES-256-CBC,
+  AES-KDF with 2 million rounds, HMAC blocks), checked independently with `pykeepass`. See `docs/emergency-copy.md`.
+- **Nightly emergency copy** to a directory (e.g. the NAS): `Keyward:EmergencyCopy` (`Enabled`, `Directory`, `Hour`,
+  `KeepCopies`, `Environments`, `AesKdfRounds`; off by default). Per tenant once a day after a tenant admin stored
+  the passphrase (sealed by the KEK, table `EmergencyCopySettings`, migration `EmergencyCopySettings` with RLS);
+  catches up after downtime, keeps the last 14 copies, audits each copy as a system action and mails failures.
+  KEK rewrap and the KEK-integrity check include the stored passphrase. Runbook: «Emergency copy» with the restore
+  probe twice a year.
+- `IEmergencyCopyService`; `IKeywardAlertPresenter.NotifyEmergencyCopyAsync` (default: no mail — embedding hosts
+  implement it to tell their tenant admins). The standalone shell lists the page under Administration; embedding
+  hosts add a link to `KeywardRoutes.EmergencyCopy` in their own admin navigation.
 
 ## [0.40.0-preview] - 2026-12-13
 

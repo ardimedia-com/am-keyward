@@ -71,6 +71,21 @@ public sealed class DbKekIntegrityVerifier(IDbContextFactory<KeywardDbContext> d
             }
         }
 
+        // The stored passphrase of the nightly emergency copy (T2352) is sealed by the same KEK.
+        var copySlots = db.EmergencyCopySettings
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Select(s => new { s.TenantId, s.Passphrase })
+            .AsAsyncEnumerable();
+        await foreach (var slot in copySlots.WithCancellation(ct).ConfigureAwait(false))
+        {
+            checkedCount++;
+            if (!kek.CanResolve(slot.Passphrase.KekId))
+            {
+                issues.Add(new KekIntegrityIssue("EmergencyCopySetting", slot.TenantId, slot.Passphrase.KekId));
+            }
+        }
+
         return new KekIntegrityReport(checkedCount, issues);
     }
 }
