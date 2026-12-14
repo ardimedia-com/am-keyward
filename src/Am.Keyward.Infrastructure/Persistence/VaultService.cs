@@ -336,7 +336,7 @@ public sealed class VaultService(
 
             var versionId = Guid.NewGuid();
             var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, versionId, AlgVersion);
-            item.AddVersion(versionId, await EncryptAsync(cmd.Content, aad, innerCt).ConfigureAwait(false), clock.UtcNow);
+            item.AddVersion(versionId, await EncryptAsync(cmd.Content, aad, innerCt).ConfigureAwait(false), clock.UtcNow, cmd.UserId);
 
             db.VaultItems.Add(item); // new aggregate -> whole graph Added
             await audit.AppendAsync(db, new AuditRequest(vault.TenantId, AuditAction.Create, "VaultItem", item.Id, cmd.UserId), innerCt).ConfigureAwait(false);
@@ -523,7 +523,7 @@ public sealed class VaultService(
 
                 var versionId = Guid.NewGuid();
                 var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, versionId, AlgVersion);
-                var version = item.AddVersion(versionId, await EncryptAsync(cmd.Content, aad, innerCt).ConfigureAwait(false), clock.UtcNow);
+                var version = item.AddVersion(versionId, await EncryptAsync(cmd.Content, aad, innerCt).ConfigureAwait(false), clock.UtcNow, cmd.UserId);
                 db.VaultItemVersions.Add(version); // new version of a tracked item -> mark Added explicitly
 
                 await VoidOwnPendingRevealRequestsAsync(db, item.Id, innerCt).ConfigureAwait(false);
@@ -730,7 +730,8 @@ public sealed class VaultService(
                 var newVersionId = Guid.NewGuid();
                 var targetAad = Aad.ForVaultItemVersion(targetVault.TenantId, targetVault.OwnerType, targetVault.OwnerId, moved.Id, newVersionId, AlgVersion);
                 var encrypted = await backend.ProtectAsync(plaintext, targetAad, ct).ConfigureAwait(false);
-                moved.CarryOverVersion(newVersionId, version.VersionNumber, encrypted, version.CreatedAt, isCurrent: version.Id == item.CurrentVersionId);
+                moved.CarryOverVersion(
+                    newVersionId, version.VersionNumber, encrypted, version.CreatedAt, isCurrent: version.Id == item.CurrentVersionId, version.CreatedBy);
             }
             finally
             {
@@ -941,7 +942,7 @@ public sealed class VaultService(
 
             var versionId = Guid.NewGuid();
             var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, versionId, AlgVersion);
-            var version = item.AddVersion(versionId, await EncryptAsync(content, aad, ct).ConfigureAwait(false), clock.UtcNow);
+            var version = item.AddVersion(versionId, await EncryptAsync(content, aad, ct).ConfigureAwait(false), clock.UtcNow, cmd.UserId);
             db.VaultItemVersions.Add(version); // new version of a tracked item -> mark Added explicitly
         }
 
@@ -1073,6 +1074,140 @@ public sealed class VaultService(
 
         await audit.AppendAsync(db, new AuditRequest(vault.TenantId, action, "VaultItem", itemId, userId, field), ct).ConfigureAwait(false);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
+    // --- version history (decision T2351 A+) ---
+
+    public async Task<IReadOnlyList<VersionHistoryEntry>> GetItemHistoryAsync(Guid userId, Guid itemId, CancellationToken ct = default)
+    {
+        EnsureUserScope(userId);
+        EnsureNoAgentOnHistory();
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var item = await db.VaultItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == itemId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Item {itemId} not found.");
+        var vault = await LoadAuthorizedVaultAsync(db, userId, item.VaultId, Permission.Read, ct).ConfigureAwait(false);
+        var versions = await db.VaultItemVersions.AsNoTracking()
+            .Where(v => v.VaultItemId == item.Id)
+            .OrderBy(v => v.VersionNumber)
+            .ToListAsync(ct).ConfigureAwait(false);
+        var names = await UserNamesAsync(db, versions.Select(v => v.CreatedBy), ct).ConfigureAwait(false);
+
+        // Each version is decrypted only to compare it with the one before; the list carries field names, no value.
+        var entries = new List<VersionHistoryEntry>(versions.Count);
+        string? previous = null;
+        foreach (var version in versions)
+        {
+            var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, version.Id, AlgVersion);
+            var content = await DecryptAsync(version.Encrypted, aad, ct).ConfigureAwait(false);
+            entries.Add(new VersionHistoryEntry(
+                version.VersionNumber,
+                version.CreatedAt,
+                version.CreatedBy is { } by ? names.GetValueOrDefault(by) : null,
+                version.Id == item.CurrentVersionId,
+                previous is null ? null : VersionDiff.ChangedFields(item.Type, previous, content)));
+            previous = content;
+        }
+
+        entries.Reverse();
+        return entries;
+    }
+
+    public async Task<VaultItemVersionContent> GetItemVersionAsync(Guid userId, Guid itemId, int versionNumber, CancellationToken ct = default)
+    {
+        EnsureUserScope(userId);
+        EnsureNoAgentOnHistory();
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var item = await db.VaultItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == itemId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Item {itemId} not found.");
+        var vault = await LoadAuthorizedVaultAsync(db, userId, item.VaultId, Permission.Read, ct).ConfigureAwait(false);
+        var version = await db.VaultItemVersions.AsNoTracking()
+            .FirstOrDefaultAsync(v => v.VaultItemId == item.Id && v.VersionNumber == versionNumber, ct).ConfigureAwait(false)
+            ?? throw new VersionNotFoundException(versionNumber);
+        var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, version.Id, AlgVersion);
+        var content = await DecryptAsync(version.Encrypted, aad, ct).ConfigureAwait(false);
+
+        await audit.AppendAsync(
+            db, new AuditRequest(vault.TenantId, AuditAction.Read, "VaultItemVersion", item.Id, userId, $"v{versionNumber}"), ct).ConfigureAwait(false);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return new VaultItemVersionContent(item.Id, item.Type, version.VersionNumber, version.CreatedAt, content);
+    }
+
+    public async Task RestoreItemVersionAsync(Guid userId, Guid itemId, int versionNumber, Guid? expectedRevision, CancellationToken ct = default)
+    {
+        EnsureUserScope(userId);
+        EnsureNoAgentOnHistory();
+
+        Guid baselineRevision = default;
+        try
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+            var (item, _) = await LoadItemAsync(db, i => i.Id == itemId, tracking: true, ct).ConfigureAwait(false);
+            if (item is null)
+            {
+                throw new InvalidOperationException($"Item {itemId} not found.");
+            }
+
+            baselineRevision = item.Revision;
+            if (expectedRevision is { } expected && item.Revision != expected)
+            {
+                throw new VaultItemVersionConflictException(item.Id);
+            }
+
+            var vault = await LoadAuthorizedVaultAsync(db, userId, item.VaultId, Permission.Write, ct).ConfigureAwait(false);
+            var old = await db.VaultItemVersions.AsNoTracking()
+                .FirstOrDefaultAsync(v => v.VaultItemId == item.Id && v.VersionNumber == versionNumber, ct).ConfigureAwait(false)
+                ?? throw new VersionNotFoundException(versionNumber);
+            if (old.Id == item.CurrentVersionId)
+            {
+                return; // already the current version: nothing to restore
+            }
+
+            // The old ciphertext is bound to its own version id, so the restored content is encrypted anew for the new one.
+            var content = await DecryptAsync(
+                old.Encrypted, Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, old.Id, AlgVersion), ct).ConfigureAwait(false);
+            var versionId = Guid.NewGuid();
+            var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, versionId, AlgVersion);
+            var version = item.AddVersion(versionId, await EncryptAsync(content, aad, ct).ConfigureAwait(false), clock.UtcNow, userId);
+            db.VaultItemVersions.Add(version);
+
+            await audit.AppendAsync(
+                db, new AuditRequest(vault.TenantId, AuditAction.Update, "VaultItem", item.Id, userId, $"Restored v{versionNumber}"), ct).ConfigureAwait(false);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+        catch (DbUpdateException ex) when (baselineRevision != default)
+        {
+            if (await MovedPastAsync(itemId, baselineRevision, ex, ct).ConfigureAwait(false))
+            {
+                throw new VaultItemVersionConflictException(itemId);
+            }
+
+            throw;
+        }
+    }
+
+    // Earlier versions hold values an agent may only get through a reveal request — the history is for people.
+    private void EnsureNoAgentOnHistory()
+    {
+        if (AgentTokenId is not null)
+        {
+            throw new UnauthorizedAccessException("AI agent tokens have no access to the version history.");
+        }
+    }
+
+    internal static async Task<Dictionary<Guid, string>> UserNamesAsync(KeywardDbContext db, IEnumerable<Guid?> userIds, CancellationToken ct)
+    {
+        var ids = userIds.Where(id => id is not null).Select(id => id!.Value).Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await db.Users.AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, ct)
+            .ConfigureAwait(false);
     }
 
     /// <summary>Only «show» and «copy» of a known field name are recorded this way — the Reason stays a closed vocabulary.</summary>
@@ -1264,7 +1399,7 @@ public sealed class VaultService(
             var aad = Aad.ForVaultItemVersion(vault.TenantId, vault.OwnerType, vault.OwnerId, item.Id, versionId, AlgVersion);
             var content = LoginContent.ToJson(login.Url, login.Username, login.Password, login.Note,
                 Totp.TryParse(login.Totp, out _) ? login.Totp : "");
-            item.AddVersion(versionId, await EncryptAsync(content, aad, ct).ConfigureAwait(false), clock.UtcNow);
+            item.AddVersion(versionId, await EncryptAsync(content, aad, ct).ConfigureAwait(false), clock.UtcNow, userId);
             db.VaultItems.Add(item);
             imported++;
         }

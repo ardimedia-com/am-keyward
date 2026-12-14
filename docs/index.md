@@ -16,6 +16,8 @@ the implementation).
   applications for the software-client API (write-only, never app tokens); enabling it on a host.
 - [Audit trail in the UI](audit-trail.md) — who opened, showed, copied or changed what; rights by role, filters,
   chain check and CSV export.
+- [Version history](version-history.md) — earlier versions of entries and application values: what changed, view
+  (audited), restore as a new version; the cleanup rule.
 - [Database logins](database-logins.md) — the optional least-privilege runtime login: what the split does and
   does not buy, and when it is worth its operational cost.
 

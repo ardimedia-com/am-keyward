@@ -824,6 +824,12 @@ else
                     <button class="btn-ghost btn-sm" @onclick="MoveCurrentAsync" disabled="@busy">@Loc["Vault.Move.Action"]</button>
                 </div>
             </KeywardArea>
+
+            @* Earlier versions (T2351): what changed, view one (audited), restore it as a new version. *@
+            <KeywardArea Title="@Loc["History.Title"]" Icon="history" Class="item-history" RememberKey="keyward.vaults.item-history">
+                <VersionHistoryPanel @key="detail.Id" Load="LoadItemHistoryAsync" View="ViewItemVersionAsync" Restore="RestoreItemVersionAsync"
+                                     OnRestored="ShowRestoredItemAsync" />
+            </KeywardArea>
         </div>
     };
 
@@ -1202,6 +1208,43 @@ else
         }
 
         flip();
+    }
+
+    private Task<IReadOnlyList<VersionHistoryEntry>> LoadItemHistoryAsync() =>
+        VaultService.GetItemHistoryAsync(actorUserId!.Value, detail!.Id);
+
+    // An earlier version's fields, labelled like the detail view (the service audits the view).
+    private async Task<IReadOnlyList<(string Label, string Value)>> ViewItemVersionAsync(int versionNumber)
+    {
+        var version = await VaultService.GetItemVersionAsync(actorUserId!.Value, detail!.Id, versionNumber);
+        if (version.Type != ItemType.Login)
+        {
+            return [(Loc["Vault.Field.Value"].Value, version.Content)];
+        }
+
+        var f = LoginContent.Parse(version.Content);
+        return
+        [
+            (Loc["Vault.Field.Url"].Value, f.Url),
+            (Loc["Vault.Field.Username"].Value, f.Username),
+            (Loc["Vault.Field.Password"].Value, f.Password),
+            (Loc["Vault.Field.Totp"].Value, f.Totp),
+            (Loc["Vault.Field.Note"].Value, f.Note),
+        ];
+    }
+
+    private Task RestoreItemVersionAsync(int versionNumber) =>
+        VaultService.RestoreItemVersionAsync(actorUserId!.Value, detail!.Id, versionNumber, detail.VersionId == Guid.Empty ? null : detail.VersionId);
+
+    private async Task ShowRestoredItemAsync()
+    {
+        if (detail is null || actorUserId is null) return;
+        if (await VaultService.GetItemAsync(actorUserId.Value, detail.Id) is { } current)
+        {
+            ShowItemDetail(current);
+        }
+
+        Notifier.Success(Loc["History.Msg.Restored"]);
     }
 
     private Task OnTotpCopiedAsync() =>

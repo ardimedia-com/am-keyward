@@ -1256,4 +1256,31 @@
   <data name="Audit.Erased" xml:space="preserve"><value>(personne effacée)</value></data>
   <data name="Audit.Deleted" xml:space="preserve"><value>(supprimé)</value></data>
   <data name="Audit.LoadMore" xml:space="preserve"><value>Charger plus</value></data>
+  <data name="History.Title" xml:space="preserve"><value>Historique des versions</value></data>
+  <data name="History.Show" xml:space="preserve"><value>Afficher l'historique</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>Aucune version pour l'instant.</value></data>
+  <data name="History.Col.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="History.Col.When" xml:space="preserve"><value>Enregistrée</value></data>
+  <data name="History.Col.Who" xml:space="preserve"><value>Par</value></data>
+  <data name="History.Col.Changed" xml:space="preserve"><value>Modifié</value></data>
+  <data name="History.Col.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="History.Current" xml:space="preserve"><value>actuelle</value></data>
+  <data name="History.Created" xml:space="preserve"><value>créée</value></data>
+  <data name="History.EarlierRemoved" xml:space="preserve"><value>(versions antérieures supprimées)</value></data>
+  <data name="History.NoContentChange" xml:space="preserve"><value>contenu inchangé (nom ou dossier)</value></data>
+  <data name="History.Field.Url" xml:space="preserve"><value>URL</value></data>
+  <data name="History.Field.Username" xml:space="preserve"><value>nom d'utilisateur</value></data>
+  <data name="History.Field.Password" xml:space="preserve"><value>mot de passe</value></data>
+  <data name="History.Field.Note" xml:space="preserve"><value>note</value></data>
+  <data name="History.Field.Totp" xml:space="preserve"><value>clé 2FA</value></data>
+  <data name="History.Field.Value" xml:space="preserve"><value>valeur</value></data>
+  <data name="History.View" xml:space="preserve"><value>Voir cette version</value></data>
+  <data name="History.Restore" xml:space="preserve"><value>Restaurer cette version</value></data>
+  <data name="History.ConfirmRestore" xml:space="preserve"><value>Restaurer v{0} comme nouvelle version actuelle ?</value></data>
+  <data name="History.Msg.Restored" xml:space="preserve"><value>Version restaurée comme nouvelle version actuelle.</value></data>
+  <data name="History.Msg.RestoredValue" xml:space="preserve"><value>Valeur antérieure de «{0}» restaurée dans {1}.</value></data>
+  <data name="Audit.Detail.Version" xml:space="preserve"><value>version {0}</value></data>
+  <data name="Audit.Detail.Restored" xml:space="preserve"><value>version {0} restaurée</value></data>
+  <data name="Audit.Detail.Pruned" xml:space="preserve"><value>nettoyage : {0} version(s) antérieure(s) supprimée(s)</value></data>
+  <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Historique des versions</value></data>
 </root>

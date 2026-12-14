@@ -1380,4 +1380,31 @@
   <data name="Audit.Erased" xml:space="preserve"><value>(gelöschte Person)</value></data>
   <data name="Audit.Deleted" xml:space="preserve"><value>(gelöscht)</value></data>
   <data name="Audit.LoadMore" xml:space="preserve"><value>Mehr laden</value></data>
+  <data name="History.Title" xml:space="preserve"><value>Versionsverlauf</value></data>
+  <data name="History.Show" xml:space="preserve"><value>Verlauf anzeigen</value></data>
+  <data name="History.Empty" xml:space="preserve"><value>Noch keine Versionen.</value></data>
+  <data name="History.Col.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="History.Col.When" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="History.Col.Who" xml:space="preserve"><value>Von</value></data>
+  <data name="History.Col.Changed" xml:space="preserve"><value>Geändert</value></data>
+  <data name="History.Col.Actions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="History.Current" xml:space="preserve"><value>aktuell</value></data>
+  <data name="History.Created" xml:space="preserve"><value>erstellt</value></data>
+  <data name="History.EarlierRemoved" xml:space="preserve"><value>(ältere Versionen entfernt)</value></data>
+  <data name="History.NoContentChange" xml:space="preserve"><value>Inhalt unverändert (Name oder Ordner)</value></data>
+  <data name="History.Field.Url" xml:space="preserve"><value>URL</value></data>
+  <data name="History.Field.Username" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="History.Field.Password" xml:space="preserve"><value>Passwort</value></data>
+  <data name="History.Field.Note" xml:space="preserve"><value>Notiz</value></data>
+  <data name="History.Field.Totp" xml:space="preserve"><value>2FA-Schlüssel</value></data>
+  <data name="History.Field.Value" xml:space="preserve"><value>Wert</value></data>
+  <data name="History.View" xml:space="preserve"><value>Diese Version ansehen</value></data>
+  <data name="History.Restore" xml:space="preserve"><value>Diese Version wiederherstellen</value></data>
+  <data name="History.ConfirmRestore" xml:space="preserve"><value>v{0} als neue aktuelle Version wiederherstellen?</value></data>
+  <data name="History.Msg.Restored" xml:space="preserve"><value>Version als neue aktuelle Version wiederhergestellt.</value></data>
+  <data name="History.Msg.RestoredValue" xml:space="preserve"><value>Früherer Wert von «{0}» in {1} wiederhergestellt.</value></data>
+  <data name="Audit.Detail.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Audit.Detail.Restored" xml:space="preserve"><value>Version {0} wiederhergestellt</value></data>
+  <data name="Audit.Detail.Pruned" xml:space="preserve"><value>Aufräumen: {0} ältere Version(en) entfernt</value></data>
+  <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Versionsverlauf</value></data>
 </root>

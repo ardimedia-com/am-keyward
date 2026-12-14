@@ -477,11 +477,36 @@
 
     private string ResourceLabel(string type) => LocOr($"Audit.Resource.{type}", type);
 
-    // Show/Copy carry the field name; a version view or restore carries «v<number>». Everything else is free text.
-    private string DetailLabel(AuditEntryView e) =>
-        e.Action is AuditAction.Show or AuditAction.Copy && e.Reason is { } field && AuditedField.All.Contains(field)
-            ? LocOr($"Audit.Field.{field}", field)
-            : e.Reason ?? "";
+    // Show/Copy carry the field name; a version view «[env ]v<n>», a restore «[env: ]Restored v<n>», the cleanup
+    // «Retention: <n> earlier version(s)» (stored in English, shown in the UI language). Everything else is free text.
+    private string DetailLabel(AuditEntryView e)
+    {
+        if (e.Action is AuditAction.Show or AuditAction.Copy && e.Reason is { } field && AuditedField.All.Contains(field))
+        {
+            return LocOr($"Audit.Field.{field}", field);
+        }
+
+        var reason = e.Reason ?? "";
+        if (System.Text.RegularExpressions.Regex.Match(reason, @"^(?:(?<env>.+?): )?Restored v(?<n>\d+)$") is { Success: true } restored)
+        {
+            return WithEnvironment(restored, Loc["Audit.Detail.Restored", restored.Groups["n"].Value]);
+        }
+
+        if (System.Text.RegularExpressions.Regex.Match(reason, @"^(?:(?<env>.+?) )?v(?<n>\d+)$") is { Success: true } version)
+        {
+            return WithEnvironment(version, Loc["Audit.Detail.Version", version.Groups["n"].Value]);
+        }
+
+        if (System.Text.RegularExpressions.Regex.Match(reason, @"^Retention: (?<n>\d+) earlier version") is { Success: true } pruned)
+        {
+            return Loc["Audit.Detail.Pruned", pruned.Groups["n"].Value];
+        }
+
+        return reason;
+    }
+
+    private static string WithEnvironment(System.Text.RegularExpressions.Match match, string text) =>
+        match.Groups["env"].Success ? $"{match.Groups["env"].Value}: {text}" : text;
 
     private string LocOr(string key, string fallback)
     {

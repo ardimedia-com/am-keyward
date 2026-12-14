@@ -18,6 +18,15 @@ All notable changes to this project are documented here, following
   the application «Data» tab record each show and copy. A show is written before the value appears (no record, no
   value). Hosts use `IVaultService.RecordFieldAccessAsync` / `ISoftwareSecretService.RecordValueAccessAsync`.
 - `IAuditViewService` for hosts' own audit pages.
+- **Version history** for vault entries and application values (decision T2351 A+). The list shows each version
+  with who stored it and which fields changed (URL, user name, password, 2FA key, note; «value» otherwise) — never a
+  value. **View** opens an earlier version (audited, masked again after a short time); **Restore** stores it as a
+  new current version (audited «Restored v{n}», guarded against concurrent changes). Not available to AI agent
+  tokens. See `docs/version-history.md`.
+- **Cleanup rule** in the daily retention job: keep the 10 newest versions and none replaced more than 365 days ago,
+  whichever first; the current version is never removed (`Keyward:Retention:VersionHistoryMaxVersions`,
+  `VersionHistoryMaxAgeDays`, 0 = off). One audit entry per pruned tenant / personal owner.
+- Versions record who stored them (`CreatedBy`, migration `VersionCreatedBy`; older versions show «—»).
 
 ## [0.40.0-preview] - 2026-12-13
 

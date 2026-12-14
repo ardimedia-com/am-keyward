@@ -167,6 +167,21 @@ public interface ISoftwareSecretService
     /// one environment's value in the browser (decision T2350 A+). The entry names the secret; its Reason names the
     /// environment. Same rights as a management read; decrypts nothing.
     /// </summary>
+    /// <summary>The kept versions of one environment's value, newest first, without values (decision T2351 A+). Same
+    /// rights as a management read.</summary>
+    Task<IReadOnlyList<VersionHistoryEntry>> GetValueHistoryAsync(
+        Guid tenantId, Guid projectId, string key, string environment, CancellationToken ct = default);
+
+    /// <summary>One earlier version of a value, decrypted for viewing; audited as Read of «SoftwareSecretVersion» with
+    /// «{environment} v{number}». Throws <see cref="VersionNotFoundException"/> for a pruned number.</summary>
+    Task<SecretVersionContent> GetValueVersionAsync(
+        Guid tenantId, Guid projectId, string key, string environment, int versionNumber, Guid? actorUserId, CancellationToken ct = default);
+
+    /// <summary>Restores an earlier version as a new current version; audited as Update with «{environment}: Restored
+    /// v{number}». Same rights as storing a value.</summary>
+    Task<StoredSecretValue> RestoreValueVersionAsync(
+        Guid tenantId, Guid projectId, string key, string environment, int versionNumber, Guid? actorUserId, CancellationToken ct = default);
+
     Task RecordValueAccessAsync(
         Guid tenantId, Guid projectId, string key, string environment, Domain.AuditAction action, Guid? actorUserId, CancellationToken ct = default);
 }

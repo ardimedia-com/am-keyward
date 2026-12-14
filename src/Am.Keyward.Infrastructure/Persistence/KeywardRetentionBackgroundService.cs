@@ -24,6 +24,19 @@ public sealed class KeywardRetentionOptions
 
     /// <summary>How long decided, consumed or expired reveal requests are kept (days, floored at 1).</summary>
     public int RevealRequestRetentionDays { get; set; } = 30;
+
+    /// <summary>
+    /// Version history (decision T2351 A+): how many versions of a vault entry or an application value are kept,
+    /// the current one included (default 10; 0 = no limit by count). The current version is never removed.
+    /// </summary>
+    public int VersionHistoryMaxVersions { get; set; } = 10;
+
+    /// <summary>
+    /// Version history: an earlier version is removed once it was REPLACED more than this many days ago (default 365;
+    /// 0 = no limit by age). Measured from its replacement, not its creation, so a value that stayed current for years
+    /// can still be restored right after it was overwritten. Both limits apply: whichever removes first.
+    /// </summary>
+    public int VersionHistoryMaxAgeDays { get; set; } = 365;
 }
 
 /// <summary>
@@ -35,7 +48,10 @@ public sealed class KeywardRetentionOptions
 /// disable (a disabled user may come back), and enabling the user again cancels it. Team vaults belong to the tenant
 /// and are never touched. Each removal is audited on the personal chain as a system action;</item>
 /// <item>purges reveal requests older than <see cref="KeywardRetentionOptions.RevealRequestRetentionDays"/> (they are
-/// decided or expired within minutes; the audit chain keeps their history).</item>
+/// decided or expired within minutes; the audit chain keeps their history);</item>
+/// <item>prunes the version history of vault entries and application values (see
+/// <see cref="KeywardRetentionOptions.VersionHistoryMaxVersions"/>, <see cref="KeywardRetentionOptions.VersionHistoryMaxAgeDays"/>);
+/// the current version is never removed, and each pruned scope gets one audit entry.</item>
 /// </list>
 /// Best-effort: failures are logged, never crash the host, and are retried on the next run. Runs once per
 /// installation (see <see cref="KeywardInstanceLease"/>).
@@ -84,20 +100,123 @@ public sealed class KeywardRetentionBackgroundService(
         }
     }
 
-    /// <summary>One retention run. Returns how many personal vaults and reveal requests were removed.</summary>
-    internal async Task<(int PersonalVaults, int RevealRequests)> RunOnceAsync(CancellationToken ct)
+    /// <summary>One retention run. Returns how many personal vaults, reveal requests and earlier versions were removed.</summary>
+    internal async Task<(int PersonalVaults, int RevealRequests, int Versions)> RunOnceAsync(CancellationToken ct)
     {
         var now = clock.UtcNow;
         var vaults = await PurgePersonalVaultsAsync(now, ct).ConfigureAwait(false);
         var requests = await PurgeRevealRequestsAsync(now, ct).ConfigureAwait(false);
-        if (vaults + requests > 0)
+        var versions = await PruneVersionHistoryAsync(now, ct).ConfigureAwait(false);
+        if (vaults + requests + versions > 0)
         {
             logger.LogInformation(
-                "Keyward retention removed {VaultCount} personal vault(s) of deleted accounts and {RequestCount} old reveal request(s).",
-                vaults, requests);
+                "Keyward retention removed {VaultCount} personal vault(s) of deleted accounts, {RequestCount} old reveal request(s) and {VersionCount} earlier version(s).",
+                vaults, requests, versions);
         }
 
-        return (vaults, requests);
+        return (vaults, requests, versions);
+    }
+
+    /// <summary>
+    /// Prunes earlier versions of vault entries and application values. A version goes when it is not current and
+    /// either has <see cref="KeywardRetentionOptions.VersionHistoryMaxVersions"/> or more newer versions, or a newer
+    /// version older than <see cref="KeywardRetentionOptions.VersionHistoryMaxAgeDays"/> (it was replaced that long ago).
+    /// Discovery reads across tenants under the system read bypass; each delete runs in its own tenant or owner scope.
+    /// </summary>
+    internal async Task<int> PruneVersionHistoryAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        var keep = options.Value.VersionHistoryMaxVersions > 0 ? options.Value.VersionHistoryMaxVersions : int.MaxValue;
+        var cutoff = options.Value.VersionHistoryMaxAgeDays > 0
+            ? now - TimeSpan.FromDays(options.Value.VersionHistoryMaxAgeDays)
+            : DateTimeOffset.MinValue;
+        if (keep == int.MaxValue && cutoff == DateTimeOffset.MinValue)
+        {
+            return 0;
+        }
+
+        List<Guid> tenantIds;
+        List<Guid> ownerIds;
+        using (var discovery = scopeFactory.CreateScope())
+        {
+            discovery.ServiceProvider.GetRequiredService<Tenancy.SystemReadScope>().Enabled = true;
+            var db = discovery.ServiceProvider.GetRequiredService<KeywardDbContext>();
+            var itemTenants = await db.VaultItemVersions.IgnoreQueryFilters().AsNoTracking()
+                .Where(v => v.TenantId != null).Select(v => v.TenantId!.Value).Distinct().ToListAsync(ct).ConfigureAwait(false);
+            var valueTenants = await db.SecretVersions.IgnoreQueryFilters().AsNoTracking()
+                .Select(v => v.TenantId).Distinct().ToListAsync(ct).ConfigureAwait(false);
+            tenantIds = [.. itemTenants.Union(valueTenants)];
+            ownerIds = await db.VaultItemVersions.IgnoreQueryFilters().AsNoTracking()
+                .Where(v => v.TenantId == null && v.OwnerUserId != null).Select(v => v.OwnerUserId!.Value).Distinct().ToListAsync(ct).ConfigureAwait(false);
+        }
+
+        var removed = 0;
+        foreach (var tenantId in tenantIds)
+        {
+            removed += await PruneScopeAsync(tenantId, null, keep, cutoff, ct).ConfigureAwait(false);
+        }
+
+        foreach (var ownerId in ownerIds)
+        {
+            removed += await PruneScopeAsync(null, ownerId, keep, cutoff, ct).ConfigureAwait(false);
+        }
+
+        return removed;
+    }
+
+    private async Task<int> PruneScopeAsync(Guid? tenantId, Guid? ownerUserId, int keep, DateTimeOffset cutoff, CancellationToken ct)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            if (tenantId is { } t)
+            {
+                scope.ServiceProvider.GetRequiredService<ITenantScopeSetter>().SetTenant(t);
+            }
+            else
+            {
+                scope.ServiceProvider.GetRequiredService<IUserScopeSetter>().SetUser(ownerUserId!.Value);
+            }
+
+            var db = scope.ServiceProvider.GetRequiredService<KeywardDbContext>();
+            var items = await db.VaultItemVersions
+                .Where(v => tenantId != null ? v.TenantId == tenantId : v.TenantId == null && v.OwnerUserId == ownerUserId)
+                .Where(v => !db.VaultItems.Any(i => i.Id == v.VaultItemId && i.CurrentVersionId == v.Id))
+                .Where(v => db.VaultItemVersions.Count(o => o.VaultItemId == v.VaultItemId && o.VersionNumber > v.VersionNumber) >= keep
+                    || db.VaultItemVersions.Any(o => o.VaultItemId == v.VaultItemId && o.VersionNumber > v.VersionNumber && o.CreatedAt < cutoff))
+                .ExecuteDeleteAsync(ct)
+                .ConfigureAwait(false);
+
+            var values = 0;
+            if (tenantId is not null)
+            {
+                values = await db.SecretVersions
+                    .Where(v => !db.SecretValues.Any(x => x.Id == v.SecretValueId && x.CurrentVersionId == v.Id))
+                    .Where(v => db.SecretVersions.Count(o => o.SecretValueId == v.SecretValueId && o.VersionNumber > v.VersionNumber) >= keep
+                        || db.SecretVersions.Any(o => o.SecretValueId == v.SecretValueId && o.VersionNumber > v.VersionNumber && o.CreatedAt < cutoff))
+                    .ExecuteDeleteAsync(ct)
+                    .ConfigureAwait(false);
+            }
+
+            if (items + values > 0)
+            {
+                var audit = scope.ServiceProvider.GetRequiredService<DbAuditSink>();
+                await audit.AppendAsync(
+                    db, new AuditRequest(tenantId, AuditAction.Delete, "VersionHistory", null, null, $"Retention: {items + values} earlier version(s)"), ct)
+                    .ConfigureAwait(false);
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
+
+            return items + values;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Pruning the version history of tenant {TenantId} / owner {OwnerUserId} failed; continuing with the next.", tenantId, ownerUserId);
+            return 0;
+        }
     }
 
     private async Task<int> PurgePersonalVaultsAsync(DateTimeOffset now, CancellationToken ct)

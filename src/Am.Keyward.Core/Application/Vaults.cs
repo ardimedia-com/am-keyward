@@ -258,6 +258,25 @@ public interface IVaultService
     /// nothing.
     /// </summary>
     Task RecordFieldAccessAsync(Guid userId, Guid itemId, AuditAction action, string field, CancellationToken ct = default);
+
+    /// <summary>
+    /// The entry's kept versions, newest first, with who stored each and which fields changed — never a value
+    /// (decision T2351 A+). Needs Read on the item's vault. Not for AI agent tokens.
+    /// </summary>
+    Task<IReadOnlyList<VersionHistoryEntry>> GetItemHistoryAsync(Guid userId, Guid itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// One earlier version, decrypted for viewing; audited as Read of «VaultItemVersion» with «v{number}». Needs Read
+    /// on the item's vault. Not for AI agent tokens. Throws <see cref="VersionNotFoundException"/> for a pruned number.
+    /// </summary>
+    Task<VaultItemVersionContent> GetItemVersionAsync(Guid userId, Guid itemId, int versionNumber, CancellationToken ct = default);
+
+    /// <summary>
+    /// Restores an earlier version as a NEW current version (the history stays complete); audited as Update with
+    /// «Restored v{number}». Needs Write. <paramref name="expectedRevision"/> guards against a change made meanwhile
+    /// (<see cref="VaultItemVersionConflictException"/>). Not for AI agent tokens.
+    /// </summary>
+    Task RestoreItemVersionAsync(Guid userId, Guid itemId, int versionNumber, Guid? expectedRevision, CancellationToken ct = default);
 }
 
 /// <summary>A search match across vaults; MatchedField names the field that matched ("Name", "Url",

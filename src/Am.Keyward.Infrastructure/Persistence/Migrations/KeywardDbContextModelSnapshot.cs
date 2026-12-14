@@ -551,6 +551,9 @@ namespace Am.Keyward.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Encrypted")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -986,6 +989,9 @@ namespace Am.Keyward.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Encrypted")
                         .IsRequired()

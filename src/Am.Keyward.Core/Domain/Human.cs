@@ -228,10 +228,11 @@ public sealed class VaultItem
         NameBeforeAgentRename = source.NameBeforeAgentRename;
     }
 
-    /// <summary>Stores a new value as the current version, numbered after the highest number ever assigned.</summary>
-    public VaultItemVersion AddVersion(Guid versionId, EncryptedValue encrypted, DateTimeOffset at)
+    /// <summary>Stores a new value as the current version, numbered after the highest number ever assigned.
+    /// <paramref name="createdBy"/> is the person who stored it (the user an agent acts for); null for the system.</summary>
+    public VaultItemVersion AddVersion(Guid versionId, EncryptedValue encrypted, DateTimeOffset at, Guid? createdBy = null)
     {
-        var version = new VaultItemVersion(versionId, Id, TenantId, OwnerUserId, ++LastVersionNumber, encrypted, at);
+        var version = new VaultItemVersion(versionId, Id, TenantId, OwnerUserId, ++LastVersionNumber, encrypted, at, createdBy);
         _versions.Add(version);
         CurrentVersionId = version.Id;
         Revision = version.Id;
@@ -243,14 +244,15 @@ public sealed class VaultItem
     /// move recreates the item (each version re-encrypted under the target's binding). <paramref name="isCurrent"/>
     /// marks the version that becomes <see cref="CurrentVersionId"/>.
     /// </summary>
-    public VaultItemVersion CarryOverVersion(Guid versionId, int versionNumber, EncryptedValue encrypted, DateTimeOffset createdAt, bool isCurrent)
+    public VaultItemVersion CarryOverVersion(
+        Guid versionId, int versionNumber, EncryptedValue encrypted, DateTimeOffset createdAt, bool isCurrent, Guid? createdBy = null)
     {
         if (versionNumber < 1 || _versions.Any(v => v.VersionNumber == versionNumber))
         {
             throw new ArgumentOutOfRangeException(nameof(versionNumber), "Each carried-over version needs its own positive number.");
         }
 
-        var version = new VaultItemVersion(versionId, Id, TenantId, OwnerUserId, versionNumber, encrypted, createdAt);
+        var version = new VaultItemVersion(versionId, Id, TenantId, OwnerUserId, versionNumber, encrypted, createdAt, createdBy);
         _versions.Add(version);
         LastVersionNumber = Math.Max(LastVersionNumber, versionNumber);
         if (isCurrent)
@@ -346,8 +348,15 @@ public sealed class VaultItemVersion
     public EncryptedValue Encrypted { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
-    public VaultItemVersion(Guid id, Guid vaultItemId, Guid? tenantId, Guid? ownerUserId, int versionNumber, EncryptedValue encrypted, DateTimeOffset createdAt)
+    /// <summary>Who stored this version (the user an agent acts for); null for the system and for versions stored
+    /// before 0.41 (the audit chain still names them).</summary>
+    public Guid? CreatedBy { get; private set; }
+
+    public VaultItemVersion(
+        Guid id, Guid vaultItemId, Guid? tenantId, Guid? ownerUserId, int versionNumber, EncryptedValue encrypted, DateTimeOffset createdAt,
+        Guid? createdBy = null)
     {
+        CreatedBy = createdBy;
         Id = id;
         VaultItemId = vaultItemId;
         TenantId = tenantId;

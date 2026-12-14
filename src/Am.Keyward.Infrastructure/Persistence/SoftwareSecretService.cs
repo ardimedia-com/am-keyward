@@ -148,7 +148,10 @@ public sealed class SoftwareSecretService(
         await SaveOrConflictAsync(db, $"Environment '{environmentName}' already exists in this project.", ct).ConfigureAwait(false);
     }
 
-    public async Task<StoredSecretValue> StoreAsync(StoreSoftwareSecretCommand cmd, CancellationToken ct = default)
+    public Task<StoredSecretValue> StoreAsync(StoreSoftwareSecretCommand cmd, CancellationToken ct = default) =>
+        StoreWithRetryAsync(cmd, auditReason: null, ct);
+
+    private async Task<StoredSecretValue> StoreWithRetryAsync(StoreSoftwareSecretCommand cmd, string? auditReason, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(cmd.Value, nameof(cmd.Value));
         EnsureTenantScope(cmd.TenantId);
@@ -161,7 +164,7 @@ public sealed class SoftwareSecretService(
         {
             try
             {
-                return await StoreOnceAsync(cmd, ct).ConfigureAwait(false);
+                return await StoreOnceAsync(cmd, auditReason, ct).ConfigureAwait(false);
             }
             catch (DbUpdateException ex) when (cmd.Precondition is null)
             {
@@ -174,7 +177,7 @@ public sealed class SoftwareSecretService(
         }
     }
 
-    private async Task<StoredSecretValue> StoreOnceAsync(StoreSoftwareSecretCommand cmd, CancellationToken ct)
+    private async Task<StoredSecretValue> StoreOnceAsync(StoreSoftwareSecretCommand cmd, string? auditReason, CancellationToken ct)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         await EnsureSoftwareOperatorAsync(db, cmd.TenantId, cmd.ActorUserId, ct).ConfigureAwait(false);
@@ -223,7 +226,8 @@ public sealed class SoftwareSecretService(
             CryptographicOperations.ZeroMemory(plaintext);
         }
 
-        var secretValue = secret.SetValue(valueId, environment.Id, versionId, encrypted, clock.UtcNow, nextVersionNumber);
+        var secretValue = secret.SetValue(
+            valueId, environment.Id, versionId, encrypted, clock.UtcNow, nextVersionNumber, cmd.ActorUserId ?? currentUser.UserId);
 
         // Keys are app-assigned Guids, so EF's graph state heuristic (IsKeySet) would mis-mark new
         // children as Modified -> a 0-row UPDATE. Mark the genuinely-new entities Added explicitly.
@@ -241,7 +245,7 @@ public sealed class SoftwareSecretService(
         }
 
         await audit.AppendAsync(
-            db, new AuditRequest(cmd.TenantId, AuditAction.Update, "SoftwareSecret", secret.Id, cmd.ActorUserId ?? currentUser.UserId), ct)
+            db, new AuditRequest(cmd.TenantId, AuditAction.Update, "SoftwareSecret", secret.Id, cmd.ActorUserId ?? currentUser.UserId, auditReason), ct)
             .ConfigureAwait(false);
         try
         {
@@ -549,6 +553,138 @@ public sealed class SoftwareSecretService(
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
 
         return new SoftwareSecretDetail(secret.Key.Value, values);
+    }
+
+    // --- version history (decision T2351 A+) ---
+
+    public async Task<IReadOnlyList<VersionHistoryEntry>> GetValueHistoryAsync(
+        Guid tenantId, Guid projectId, string key, string environment, CancellationToken ct = default)
+    {
+        EnsureTenantScope(tenantId);
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        await EnsureSoftwareOperatorAsync(db, tenantId, actorUserId: null, ct).ConfigureAwait(false);
+        await EnsureAuthorizedAsync(projectId, Permission.Read, ct).ConfigureAwait(false);
+
+        var slot = await ResolveValueSlotAsync(db, projectId, key, environment, ct).ConfigureAwait(false);
+        if (slot.Value is null)
+        {
+            return [];
+        }
+
+        var versions = await db.SecretVersions.AsNoTracking()
+            .Where(v => v.SecretValueId == slot.Value.Id)
+            .OrderBy(v => v.VersionNumber)
+            .ToListAsync(ct).ConfigureAwait(false);
+        var names = await VaultService.UserNamesAsync(db, versions.Select(v => v.CreatedBy), ct).ConfigureAwait(false);
+
+        var entries = new List<VersionHistoryEntry>(versions.Count);
+        string? previous = null;
+        foreach (var version in versions)
+        {
+            var value = await DecryptVersionAsync(tenantId, projectId, slot, version, ct).ConfigureAwait(false);
+            entries.Add(new VersionHistoryEntry(
+                version.VersionNumber,
+                version.CreatedAt,
+                version.CreatedBy is { } by ? names.GetValueOrDefault(by) : null,
+                version.Id == slot.Value.CurrentVersionId,
+                previous is null ? null : string.Equals(previous, value, StringComparison.Ordinal) ? [] : [VersionField.Value]));
+            previous = value;
+        }
+
+        entries.Reverse();
+        return entries;
+    }
+
+    public async Task<SecretVersionContent> GetValueVersionAsync(
+        Guid tenantId, Guid projectId, string key, string environment, int versionNumber, Guid? actorUserId, CancellationToken ct = default)
+    {
+        EnsureTenantScope(tenantId);
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        await EnsureSoftwareOperatorAsync(db, tenantId, actorUserId, ct).ConfigureAwait(false);
+        await EnsureAuthorizedAsync(projectId, Permission.Read, ct).ConfigureAwait(false);
+
+        var slot = await ResolveValueSlotAsync(db, projectId, key, environment, ct).ConfigureAwait(false);
+        var version = await FindVersionAsync(db, slot, versionNumber, ct).ConfigureAwait(false);
+        var value = await DecryptVersionAsync(tenantId, projectId, slot, version, ct).ConfigureAwait(false);
+
+        await audit.AppendAsync(
+            db,
+            new AuditRequest(tenantId, AuditAction.Read, "SoftwareSecretVersion", slot.Secret.Id, actorUserId ?? currentUser.UserId,
+                $"{slot.Environment.Name.Value} v{versionNumber}"),
+            ct).ConfigureAwait(false);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return new SecretVersionContent(slot.Secret.Key.Value, slot.Environment.Name.Value, version.VersionNumber, version.CreatedAt, value);
+    }
+
+    public async Task<StoredSecretValue> RestoreValueVersionAsync(
+        Guid tenantId, Guid projectId, string key, string environment, int versionNumber, Guid? actorUserId, CancellationToken ct = default)
+    {
+        EnsureTenantScope(tenantId);
+        string value;
+        Guid? currentVersionId;
+        string environmentName;
+        await using (var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false))
+        {
+            await EnsureSoftwareOperatorAsync(db, tenantId, actorUserId, ct).ConfigureAwait(false);
+            await EnsureAuthorizedAsync(projectId, Permission.Write, ct).ConfigureAwait(false);
+            var slot = await ResolveValueSlotAsync(db, projectId, key, environment, ct).ConfigureAwait(false);
+            var version = await FindVersionAsync(db, slot, versionNumber, ct).ConfigureAwait(false);
+            currentVersionId = slot.Value!.CurrentVersionId;
+            if (version.Id == currentVersionId)
+            {
+                return new StoredSecretValue(slot.Secret.Id, slot.Environment.Id, version.Id, version.VersionNumber); // already current
+            }
+
+            value = await DecryptVersionAsync(tenantId, projectId, slot, version, ct).ConfigureAwait(false);
+            environmentName = slot.Environment.Name.Value;
+        }
+
+        // Stored like any new value (encrypted anew for the new version), but only while nobody changed it meanwhile.
+        return await StoreWithRetryAsync(
+            new StoreSoftwareSecretCommand(tenantId, projectId, environment, key, value, actorUserId, new SecretValuePrecondition(currentVersionId)),
+            $"{environmentName}: Restored v{versionNumber}",
+            ct).ConfigureAwait(false);
+    }
+
+    private sealed record ValueSlot(SoftwareSecret Secret, RuntimeEnvironment Environment, SecretValue? Value);
+
+    private static async Task<ValueSlot> ResolveValueSlotAsync(
+        KeywardDbContext db, Guid projectId, string key, string environment, CancellationToken ct)
+    {
+        var secretKey = SecretKey.Create(key);
+        var secret = await db.SoftwareSecrets.AsNoTracking()
+            .Include(s => s.Values)
+            .FirstOrDefaultAsync(s => s.ProjectId == projectId && s.Key == secretKey, ct).ConfigureAwait(false)
+            ?? throw new SoftwareResourceNotFoundException($"Key '{key}' not found in project {projectId}.");
+        var env = await ResolveEnvironmentAsync(db, projectId, environment, ct).ConfigureAwait(false)
+            ?? throw new SoftwareResourceNotFoundException($"Environment '{environment}' not found in project {projectId}.");
+        return new ValueSlot(secret, env, secret.Values.FirstOrDefault(v => v.EnvironmentId == env.Id));
+    }
+
+    private static async Task<SecretVersion> FindVersionAsync(KeywardDbContext db, ValueSlot slot, int versionNumber, CancellationToken ct)
+    {
+        if (slot.Value is null)
+        {
+            throw new VersionNotFoundException(versionNumber);
+        }
+
+        return await db.SecretVersions.AsNoTracking()
+            .FirstOrDefaultAsync(v => v.SecretValueId == slot.Value.Id && v.VersionNumber == versionNumber, ct).ConfigureAwait(false)
+            ?? throw new VersionNotFoundException(versionNumber);
+    }
+
+    private async Task<string> DecryptVersionAsync(Guid tenantId, Guid projectId, ValueSlot slot, SecretVersion version, CancellationToken ct)
+    {
+        var aad = Aad.ForSoftwareSecretVersion(tenantId, projectId, slot.Environment.Id, slot.Secret.Id, version.Id, AlgVersion);
+        var plaintext = await backend.UnprotectAsync(version.Encrypted, aad, ct).ConfigureAwait(false);
+        try
+        {
+            return Encoding.UTF8.GetString(plaintext);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plaintext);
+        }
     }
 
     public async Task RecordValueAccessAsync(

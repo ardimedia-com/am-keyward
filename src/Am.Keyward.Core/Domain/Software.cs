@@ -193,10 +193,11 @@ public sealed class SoftwareSecret
     /// persisted MAX + 1 (see <see cref="SecretValue.AddVersion"/>); null derives it from the loaded versions.
     /// </param>
     public SecretValue SetValue(
-        Guid valueId, Guid environmentId, Guid versionId, EncryptedValue encrypted, DateTimeOffset at, int? versionNumber = null)
+        Guid valueId, Guid environmentId, Guid versionId, EncryptedValue encrypted, DateTimeOffset at, int? versionNumber = null,
+        Guid? createdBy = null)
     {
         var existing = EnsureValue(valueId, environmentId);
-        existing.AddVersion(versionId, encrypted, at, versionNumber);
+        existing.AddVersion(versionId, encrypted, at, versionNumber, createdBy);
         return existing;
     }
 
@@ -271,7 +272,7 @@ public sealed class SecretValue
     /// so a caller that loads partially passes the persisted MAX + 1 as <paramref name="versionNumber"/>. Without
     /// it the number continues from the highest loaded version.
     /// </summary>
-    public SecretVersion AddVersion(Guid versionId, EncryptedValue encrypted, DateTimeOffset at, int? versionNumber = null)
+    public SecretVersion AddVersion(Guid versionId, EncryptedValue encrypted, DateTimeOffset at, int? versionNumber = null, Guid? createdBy = null)
     {
         var number = versionNumber ?? (_versions.Count == 0 ? 1 : _versions.Max(v => v.VersionNumber) + 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(number, 1, nameof(versionNumber));
@@ -280,7 +281,7 @@ public sealed class SecretValue
             throw new InvalidOperationException($"Version number {number} is not above the loaded versions of this value.");
         }
 
-        var version = new SecretVersion(versionId, TenantId, Id, number, encrypted, at);
+        var version = new SecretVersion(versionId, TenantId, Id, number, encrypted, at, createdBy);
         _versions.Add(version);
         CurrentVersionId = version.Id;
         // A new value is a completed rotation: the notices already sent applied to the value it replaced.
@@ -343,8 +344,13 @@ public sealed class SecretVersion
     public EncryptedValue Encrypted { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
-    public SecretVersion(Guid id, Guid tenantId, Guid secretValueId, int versionNumber, EncryptedValue encrypted, DateTimeOffset createdAt)
+    /// <summary>Who stored this version (null for an application token, the system and versions stored before 0.41).</summary>
+    public Guid? CreatedBy { get; private set; }
+
+    public SecretVersion(
+        Guid id, Guid tenantId, Guid secretValueId, int versionNumber, EncryptedValue encrypted, DateTimeOffset createdAt, Guid? createdBy = null)
     {
+        CreatedBy = createdBy;
         Id = id;
         TenantId = tenantId;
         SecretValueId = secretValueId;

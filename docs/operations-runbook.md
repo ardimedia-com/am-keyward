@@ -151,7 +151,7 @@ so an instance never keeps writing under a key the swapped-in database does not 
 |---|---|---|
 | `ConnectionStrings:Keyward` | — | SQL Server connection (runtime login) |
 | `Keyward:BreakGlass` | `SinkFilePath` (required outside Development), `ValidityMinutes`, `AuditAnchorsEnabled`, `AuditAnchorFilePath` | Out-of-band break-glass trail, grant window, audit-chain anchors |
-| `Keyward:Retention` | `PersonalVaultRetentionDays` (90), `RevealRequestRetentionDays` (30) | Account-deletion grace period, reveal-request purge |
+| `Keyward:Retention` | `PersonalVaultRetentionDays` (90), `RevealRequestRetentionDays` (30), `VersionHistoryMaxVersions` (10), `VersionHistoryMaxAgeDays` (365) | Account-deletion grace period, reveal-request purge, version-history cleanup (current version never removed; 0 = limit off) |
 | `Keyward:TokenAccess` | `Enabled`, `FlushIntervalSeconds`, `RetentionDays`, `SilenceAlertDays` | Token access statistics + access-pattern alerts |
 | `Keyward:Monitoring` | `Enabled`, `CheckIntervalSeconds`, `TimeZone` | Heartbeat monitoring (dead-man's switch); `TimeZone` (Windows or IANA id, the server's local zone when unset) is the installation's zone: watch windows, statistics day buckets and notification-mail timestamps |
 | `DatabaseMigration` | `Enabled`, `CheckIntervalSeconds` | Runtime migration safety-net |

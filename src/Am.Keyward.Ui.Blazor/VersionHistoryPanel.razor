@@ -1,0 +1,171 @@
+@* The version history of a vault entry or an application value (decision T2351 A+): which version changed which
+   fields, by whom and when — never a value in the list. «View» opens one earlier version (audited by the service,
+   masked again after a short time); «Restore» stores it as a NEW current version. The host passes the three
+   operations, so the same panel serves vault entries and application values. Loads only when asked: the service
+   decrypts every kept version to compare them. *@
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> Loc
+@inject ILogger<VersionHistoryPanel> Logger
+
+<div class="version-history">
+    @if (entries is null)
+    {
+        <button class="btn-ghost btn-sm" @onclick="LoadAsync" disabled="@busy"><KeywardIcon Name="history" Size="14" /> @Loc["History.Show"]</button>
+    }
+    else if (entries.Count == 0)
+    {
+        <p class="muted">@Loc["History.Empty"]</p>
+    }
+    else
+    {
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>@Loc["History.Col.Version"]</th>
+                    <th>@Loc["History.Col.When"]</th>
+                    <th>@Loc["History.Col.Who"]</th>
+                    <th>@Loc["History.Col.Changed"]</th>
+                    <th><span class="kw-visually-hidden">@Loc["History.Col.Actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in entries)
+                {
+                    <tr class="@(e.IsCurrent ? "current" : null)">
+                        <td class="history-version">
+                            v@(e.VersionNumber)
+                            @if (e.IsCurrent)
+                            {
+                                <span class="badge badge-success">@Loc["History.Current"]</span>
+                            }
+                        </td>
+                        <td class="history-when"><LocalTime Utc="e.CreatedAt" Format="yyyy-MM-dd HH:mm" /></td>
+                        <td>@(e.CreatedByName ?? "—")</td>
+                        <td>@ChangedText(e)</td>
+                        <td class="history-actions">
+                            @if (!e.IsCurrent)
+                            {
+                                @if (confirmRestore == e.VersionNumber)
+                                {
+                                    <span>@Loc["History.ConfirmRestore", e.VersionNumber]</span>
+                                    <button class="btn-sm" @onclick="() => RestoreAsync(e.VersionNumber)" disabled="@busy">@Loc["Common.Yes"]</button>
+                                    <button class="btn-ghost btn-sm" @onclick="() => confirmRestore = null">@Loc["Common.Cancel"]</button>
+                                }
+                                else
+                                {
+                                    var shown = viewing?.Number == e.VersionNumber;
+                                    <button class="icon-btn" title="@(shown ? Loc["Common.Hide"] : Loc["History.View"])" aria-label="@(shown ? Loc["Common.Hide"] : Loc["History.View"])"
+                                            @onclick="() => ToggleViewAsync(e.VersionNumber)" disabled="@busy"><KeywardIcon Name="@(shown ? "eye-off" : "eye")" Size="15" /></button>
+                                    @if (CanRestore)
+                                    {
+                                        <button class="icon-btn" title="@Loc["History.Restore"]" aria-label="@Loc["History.Restore"]"
+                                                @onclick="() => confirmRestore = e.VersionNumber" disabled="@busy"><KeywardIcon Name="rotate-ccw" Size="15" /></button>
+                                    }
+                                }
+                            }
+                        </td>
+                    </tr>
+                    @if (viewing is { } v && v.Number == e.VersionNumber)
+                    {
+                        <tr class="history-view">
+                            <td colspan="5">
+                                <dl>
+                                    @foreach (var (label, value) in v.Fields)
+                                    {
+                                        <dt>@label</dt>
+                                        <dd><code>@(string.IsNullOrEmpty(value) ? "—" : value)</code></dd>
+                                    }
+                                </dl>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    }
+    @if (error is not null)
+    {
+        <div class="notice notice-error" role="alert">@error</div>
+    }
+</div>
+
+@code {
+    /// <summary>Loads the history, newest first.</summary>
+    [Parameter, EditorRequired] public Func<Task<IReadOnlyList<VersionHistoryEntry>>> Load { get; set; } = default!;
+
+    /// <summary>Opens one version: its fields as (label, value) pairs. The service audits it.</summary>
+    [Parameter, EditorRequired] public Func<int, Task<IReadOnlyList<(string Label, string Value)>>> View { get; set; } = default!;
+
+    /// <summary>Restores one version as a new current version.</summary>
+    [Parameter] public Func<int, Task>? Restore { get; set; }
+
+    /// <summary>Raised after a restore, so the host shows the new current content.</summary>
+    [Parameter] public EventCallback OnRestored { get; set; }
+
+    /// <summary>Loads right away instead of behind a «show history» button (when opening the panel was the request).</summary>
+    [Parameter] public bool AutoLoad { get; set; }
+
+    private IReadOnlyList<VersionHistoryEntry>? entries;
+    private (int Number, IReadOnlyList<(string Label, string Value)> Fields)? viewing;
+    private int? confirmRestore;
+    private bool busy;
+    private string? error;
+    private readonly DelayedAction autoHide = new();
+
+    private bool CanRestore => Restore is not null;
+
+    private string ChangedText(VersionHistoryEntry e) => e.ChangedFields switch
+    {
+        null => e.VersionNumber == 1 ? Loc["History.Created"] : Loc["History.EarlierRemoved"],
+        { Count: 0 } => Loc["History.NoContentChange"],
+        var fields => string.Join(", ", fields.Select(f => Loc[$"History.Field.{f}"].Value)),
+    };
+
+    protected override Task OnInitializedAsync() => AutoLoad ? LoadAsync() : Task.CompletedTask;
+
+    private Task LoadAsync() => RunAsync(async () => entries = await Load());
+
+    private Task ToggleViewAsync(int number) => RunAsync(async () =>
+    {
+        if (viewing?.Number == number)
+        {
+            HideVersion();
+            return;
+        }
+
+        viewing = (number, await View(number));
+        // An opened version is masked again after the same short time as a revealed secret.
+        autoHide.Schedule(SecretExposure.RevealVisible, () => InvokeAsync(() =>
+        {
+            HideVersion();
+            StateHasChanged();
+        }));
+    });
+
+    private Task RestoreAsync(int number) => RunAsync(async () =>
+    {
+        await Restore!(number);
+        confirmRestore = null;
+        HideVersion();
+        entries = await Load();
+        await OnRestored.InvokeAsync();
+    });
+
+    private void HideVersion()
+    {
+        viewing = null;
+        autoHide.Cancel();
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy) return;
+        busy = true;
+        error = null;
+        try { await action(); }
+        catch (Exception ex) { error = UserFacingError.Describe(ex, Loc, Logger); }
+        finally { busy = false; }
+    }
+
+    public void Dispose() => autoHide.Dispose();
+}

@@ -1,0 +1,29 @@
+.version-history { margin-top: .25rem; }
+
+.history-table { width: 100%; border-collapse: collapse; }
+
+.history-table th,
+.history-table td {
+    text-align: left;
+    padding: .3rem .5rem;
+    border-bottom: 1px solid var(--kw-border, #e0e0e0);
+    vertical-align: middle;
+}
+
+.history-table tr.current td { font-weight: 600; }
+
+.history-version,
+.history-when { white-space: nowrap; }
+
+.history-actions { white-space: nowrap; text-align: right; }
+
+.history-view dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .2rem .75rem;
+    margin: .25rem 0;
+}
+
+.history-view dt { color: var(--kw-muted-text, #666); }
+
+.history-view dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
