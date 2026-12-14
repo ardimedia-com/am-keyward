@@ -362,8 +362,9 @@ public class Review3ApiTests
             Assert.AreEqual("v3", await secrets.ReadAsync(new ReadSoftwareSecretQuery(tenantId, appId, "Production", "Api:Key", admin)));
         }
 
-        // Concurrent stores without a precondition («last write wins») all land instead of failing on the unique index.
-        var writers = Enumerable.Range(0, 4).Select(async i =>
+        // Concurrent stores without a precondition («last write wins») all land instead of failing on the unique index —
+        // also a burst of six that start together (each round has one winner, so the last one needs six attempts).
+        var writers = Enumerable.Range(0, 6).Select(async i =>
         {
             using var scope = ScopeFor(provider, tenantId, admin);
             await scope.ServiceProvider.GetRequiredService<ISoftwareSecretService>()
@@ -379,7 +380,7 @@ public class Review3ApiTests
                     && db.SoftwareSecrets.Any(s => s.Id == x.SoftwareSecretId && s.ProjectId == appId && s.Key == SecretKeyOf("Race:Key"))))
                 .Select(v => v.VersionNumber)
                 .ToListAsync();
-            CollectionAssert.AreEquivalent(new[] { 1, 2, 3, 4 }, numbers);
+            CollectionAssert.AreEquivalent(new[] { 1, 2, 3, 4, 5, 6 }, numbers);
         }
     }
 

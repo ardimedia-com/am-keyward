@@ -159,7 +159,10 @@ public sealed class SoftwareSecretService(
         // Without a precondition a store is "last write wins": a concurrent writer that took the same version number,
         // or created the same key first, is no reason to fail — the store is simply repeated on the new state. With a
         // precondition the race is the caller's conflict (SecretValueVersionConflictException).
-        const int attempts = 3;
+        //
+        // Each round of a race has one winner, so N writers that start together need up to N attempts — and retrying at
+        // once only lines the losers up for the next collision. The budget therefore covers a burst of writers, and each
+        // retry waits a short, growing, random time so the losers no longer arrive together.
         for (var attempt = 1; ; attempt++)
         {
             try
@@ -168,13 +171,26 @@ public sealed class SoftwareSecretService(
             }
             catch (DbUpdateException ex) when (cmd.Precondition is null)
             {
-                if (attempt >= attempts)
+                if (attempt >= StoreAttempts)
                 {
                     throw new SoftwareConflictException(
                         $"The value of '{cmd.Key}' in '{cmd.Environment}' is being changed concurrently; try again.", ex);
                 }
+
+                await Task.Delay(StoreRetryDelay(attempt), ct).ConfigureAwait(false);
             }
         }
+    }
+
+    /// <summary>How often a store without a precondition is tried before a race is reported (see StoreWithRetryAsync).</summary>
+    internal const int StoreAttempts = 8;
+
+    /// <summary>The wait after failed attempt <paramref name="attempt"/>: between one and two windows, the window doubling
+    /// per attempt from 10 ms up to 320 ms (10–20 ms, 20–40 ms, … 320–640 ms) — under 2 s over all retries.</summary>
+    internal static TimeSpan StoreRetryDelay(int attempt)
+    {
+        var window = 10 << Math.Min(attempt - 1, 5);
+        return TimeSpan.FromMilliseconds(window + Random.Shared.Next(window));
     }
 
     private async Task<StoredSecretValue> StoreOnceAsync(StoreSoftwareSecretCommand cmd, string? auditReason, CancellationToken ct)

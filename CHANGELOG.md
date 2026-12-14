@@ -5,6 +5,13 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- **Concurrent stores of one application value no longer fail with «is being changed concurrently».** A store without
+  a precondition («last write wins») now retries up to 8 times with a short, growing, random wait (10 ms up to 640 ms,
+  under 2 s in all) instead of 3 times at once: each round of a race has one winner, so four writers starting together
+  could exhaust 3 immediate attempts. Also the cause of the intermittently red integration test since 05.12.
+
 ## [0.41.0-preview] - 2026-12-14
 
 ### Added
