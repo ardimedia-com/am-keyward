@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.41.0-preview] - 2026-12-14
+
 ### Added
 
 - **Audit trail page** (`/amkeyward/audit`, decision T2350 A+). Shows the hash-chained audit log: «my actions», «my
