@@ -161,4 +161,12 @@ public interface ISoftwareSecretService
     /// nothing is changed then.
     /// </summary>
     Task<bool> CreateSecretAsync(Guid tenantId, Guid projectId, string key, Guid? actorUserId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Records that a person showed (<see cref="Domain.AuditAction.Show"/>) or copied (<see cref="Domain.AuditAction.Copy"/>)
+    /// one environment's value in the browser (decision T2350 A+). The entry names the secret; its Reason names the
+    /// environment. Same rights as a management read; decrypts nothing.
+    /// </summary>
+    Task RecordValueAccessAsync(
+        Guid tenantId, Guid projectId, string key, string environment, Domain.AuditAction action, Guid? actorUserId, CancellationToken ct = default);
 }

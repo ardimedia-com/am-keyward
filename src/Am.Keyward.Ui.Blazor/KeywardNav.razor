@@ -20,6 +20,8 @@
         <div class="nav-group-label">@Loc["Nav.Group.Vaults"]</div>
         <NavLink class="nav-link" href="@KeywardRoutes.Vaults" title="@Loc["Nav.Vaults"]"><KeywardIcon Name="lock" /><span>@Loc["Nav.Vaults"]</span></NavLink>
         <NavLink class="nav-link" href="@KeywardRoutes.AgentTokens" title="@Loc["Nav.AgentTokens"]"><KeywardIcon Name="key" /><span>@Loc["Nav.AgentTokens"]</span></NavLink>
+        @* The audit view: everyone reads their own trail; managers and admins more (rights by role, T2350). *@
+        <NavLink class="nav-link" href="@KeywardRoutes.Audit" title="@Loc["Nav.Audit"]"><KeywardIcon Name="scroll-text" /><span>@Loc["Nav.Audit"]</span></NavLink>
 
         <div class="nav-group-label">@Loc["Nav.Group.Software"]</div>
         @* Applications now hold their own data (secrets) and client tokens as tabs — one nav entry. *@

@@ -250,6 +250,14 @@ public interface IVaultService
     /// <see cref="ArgumentException"/> when it is no Login or has no 2FA key.
     /// </summary>
     Task<TotpCode?> GenerateTotpCodeAsync(Guid userId, Guid itemId, string reason, CancellationToken ct = default);
+
+    /// <summary>
+    /// Records that the person showed (<see cref="AuditAction.Show"/>) or copied (<see cref="AuditAction.Copy"/>) one field
+    /// of an item in the browser — decision T2350 A+: opening an entry is one Read, every reveal and copy is an entry of
+    /// its own. <paramref name="field"/> is one of <see cref="AuditedField.All"/>. Needs Read on the item's vault; decrypts
+    /// nothing.
+    /// </summary>
+    Task RecordFieldAccessAsync(Guid userId, Guid itemId, AuditAction action, string field, CancellationToken ct = default);
 }
 
 /// <summary>A search match across vaults; MatchedField names the field that matched ("Name", "Url",

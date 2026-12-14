@@ -1058,6 +1058,37 @@ public sealed class VaultService(
         return code;
     }
 
+    public async Task RecordFieldAccessAsync(Guid userId, Guid itemId, AuditAction action, string field, CancellationToken ct = default)
+    {
+        EnsureUserScope(userId);
+        EnsureFieldAccess(action, field);
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var vaultId = await db.VaultItems.AsNoTracking()
+            .Where(i => i.Id == itemId)
+            .Select(i => (Guid?)i.VaultId)
+            .FirstOrDefaultAsync(ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Item {itemId} not found.");
+        var vault = await LoadAuthorizedVaultAsync(db, userId, vaultId, Permission.Read, ct).ConfigureAwait(false);
+
+        await audit.AppendAsync(db, new AuditRequest(vault.TenantId, action, "VaultItem", itemId, userId, field), ct).ConfigureAwait(false);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Only «show» and «copy» of a known field name are recorded this way — the Reason stays a closed vocabulary.</summary>
+    internal static void EnsureFieldAccess(AuditAction action, string field)
+    {
+        if (action is not (AuditAction.Show or AuditAction.Copy))
+        {
+            throw new ArgumentException("Only Show and Copy are recorded as a field access.", nameof(action));
+        }
+
+        if (field is null || !AuditedField.All.Contains(field))
+        {
+            throw new ArgumentException($"Unknown field '{field}'.", nameof(field));
+        }
+    }
+
     // The code of a Login's 2FA key at this moment; the key itself never leaves the service.
     private TotpCode CurrentCode(string loginContent) =>
         LoginContent.Parse(loginContent).Totp is { Length: > 0 } key

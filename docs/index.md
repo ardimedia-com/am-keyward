@@ -14,6 +14,8 @@ the implementation).
   file into Keyward without the values passing through an AI agent.
 - [Agent API and MCP server](agent-api.md) — AI assistants working as a user: vault entries, and setting up
   applications for the software-client API (write-only, never app tokens); enabling it on a host.
+- [Audit trail in the UI](audit-trail.md) — who opened, showed, copied or changed what; rights by role, filters,
+  chain check and CSV export.
 - [Database logins](database-logins.md) — the optional least-privilege runtime login: what the split does and
   does not buy, and when it is worth its operational cost.
 

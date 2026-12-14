@@ -5,6 +5,7 @@
      · folder selected -> the folder's areas (properties, import, add entry) followed by its items
    Opening an item shows a two-column detail grid with copy/reveal; a global search spans all vaults. *@
 @inject IVaultService VaultService
+@inject IAuditViewService AuditView
 @inject IGroupService GroupService
 @inject ICurrentUser CurrentUser
 @inject IKeywardWorkspaceContext Workspace
@@ -204,6 +205,10 @@ else
                                     </span>
                                 </label>
                             </div>
+                        }
+                        @if (selectedVaultId is { } auditVaultId && CanViewAudit(auditVaultId))
+                        {
+                            <p><a class="btn-ghost btn-sm" href="@KeywardRoutes.AuditForVault(auditVaultId)"><KeywardIcon Name="scroll-text" Size="14" /> @Loc["Vault.AuditTrail"]</a></p>
                         }
                         <div class="danger-zone">
                             @if (confirmDeleteVault)
@@ -505,6 +510,7 @@ else
 
     private string itemMode = "list";
     private VaultItemDetail? detail;
+    private AuditAccess? auditAccess; // which vaults' audit trails the user may read (links to the audit page)
     private bool reveal;
     private bool confirmDeleteItem;
     private string? copiedKey;
@@ -699,6 +705,11 @@ else
                 <div class="row">
                     <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
                     <button class="icon-btn" title="@Loc["Vault.CopyLink"]" aria-label="@Loc["Vault.CopyLink"]" @onclick="CopyItemLinkAsync"><KeywardIcon Name="@(copiedKey == "link" ? "check" : "link")" Size="15" /></button>
+                    @if (CanViewAudit(detail.VaultId))
+                    {
+                        @* Who opened, showed or copied this entry (T2350): the audit page, filtered to it. *@
+                        <a class="icon-btn" href="@ItemAuditLink(detail)" title="@Loc["Vault.AuditTrail"]" aria-label="@Loc["Vault.AuditTrail"]"><KeywardIcon Name="scroll-text" Size="15" /></a>
+                    }
                     <button class="btn-ghost btn-sm" @onclick="() => EditItemAsync(detail.Id)" disabled="@busy">@Loc["Common.Edit"]</button>
                     <button class="btn-danger btn-sm" @onclick="() => confirmDeleteItem = true" disabled="@busy">@Loc["Common.DeleteEllipsis"]</button>
                 </div>
@@ -761,7 +772,7 @@ else
                             @* 2FA (decision T15 A): the current one-time code, refreshed every second; the key itself stays hidden. *@
                             <div class="detail-field" role="group" aria-labelledby="kw-detail-totp">
                                 <span class="detail-label" id="kw-detail-totp">@Loc["Vault.Field.TotpCode"]</span>
-                                <TotpCodeView Key="@f.Totp" />
+                                <TotpCodeView Key="@f.Totp" OnCopied="OnTotpCopiedAsync" />
                             </div>
                         }
                         @* The note runs below the password across the full width and wraps, so all of it can be read. *@
@@ -867,7 +878,7 @@ else
                 <label for="kw-item-pwd">@Loc["Vault.Field.Password"]</label>
                 <div class="input-with-action">
                     <input id="kw-item-pwd" type="@(showPwd ? "text" : "password")" @bind="fPwd" autocomplete="new-password" spellcheck="false" />
-                    @RevealToggle(showPwd, () => showPwd = !showPwd)
+                    @RevealToggle(showPwd, () => ToggleFormSecretAsync(showPwd, AuditedField.Password, () => showPwd = !showPwd))
                     @* Replaces the field with a fresh strong password (shown, so it can be checked and copied). *@
                     <button type="button" class="icon-btn" title="@Loc["Vault.Field.GeneratePassword"]" aria-label="@Loc["Vault.Field.GeneratePassword"]"
                             @onclick="GeneratePassword"><KeywardIcon Name="dices" Size="15" /></button>
@@ -880,7 +891,7 @@ else
                 <label for="kw-item-totp">@Loc["Vault.Field.Totp"]</label>
                 <div class="input-with-action">
                     <input id="kw-item-totp" type="@(showTotp ? "text" : "password")" @bind="fTotp" @bind:event="oninput" autocomplete="new-password" spellcheck="false" placeholder="@(Loc["Vault.Totp.Placeholder"])" />
-                    @RevealToggle(showTotp, () => showTotp = !showTotp)
+                    @RevealToggle(showTotp, () => ToggleFormSecretAsync(showTotp, AuditedField.Totp, () => showTotp = !showTotp))
                     <input id="kw-item-totp-image" type="file" accept="image/*" data-kw-qr-file class="kw-visually-hidden" aria-label="@Loc["Vault.Totp.FromImage"]" />
                     <label for="kw-item-totp-image" class="icon-btn qr-pick" title="@Loc["Vault.Totp.FromImage"]">
                         <KeywardIcon Name="upload" Size="15" />
@@ -897,7 +908,7 @@ else
                 <label for="kw-item-content">@Loc["Vault.Field.ValueNote"]</label>
                 <div class="input-with-action">
                     <textarea id="kw-item-content" class="@(showContent ? null : "kw-masked")" rows="4" @bind="fContent" autocomplete="off" spellcheck="false" placeholder="@(Loc["Vault.Field.ValuePlaceholder"])"></textarea>
-                    @RevealToggle(showContent, () => showContent = !showContent)
+                    @RevealToggle(showContent, () => ToggleFormSecretAsync(showContent, AuditedField.Value, () => showContent = !showContent))
                 </div>
             </div>
         }
@@ -1018,6 +1029,7 @@ else
         teamVaults = await VaultService.ListSharedVaultsAsync(actorUserId.Value, tenantId);
         teamVaultIds = [.. teamVaults.Select(v => v.Id)];
         vaults = [.. personalVaults, .. teamVaults];
+        auditAccess = await AuditView.GetAccessAsync(actorUserId.Value, tenantId);
     }
 
     private Task OnVaultClickAsync(Guid vaultId) => RunAsync(() => SelectVaultAsync(vaultId), true);
@@ -1174,18 +1186,60 @@ else
     }
 
     // The eye beside a masked form field.
-    private RenderFragment RevealToggle(bool shown, Action toggle) => __builder =>
+    private RenderFragment RevealToggle(bool shown, Func<Task> toggle) => __builder =>
     {
         <button type="button" class="icon-btn" title="@(shown ? Loc["Common.Hide"] : Loc["Common.Reveal"])" aria-label="@(shown ? Loc["Common.Hide"] : Loc["Common.Reveal"])"
                 @onclick="toggle"><KeywardIcon Name="@(shown ? "eye-off" : "eye")" Size="15" /></button>
     };
 
-    /// <summary>Shows or masks the secret in the detail view; a shown one is masked again after a short time.</summary>
-    private void ToggleReveal()
+    /// <summary>Shows or masks a secret in the edit form. Showing the stored secret of an existing entry is recorded
+    /// like in the detail view; a new entry has nothing stored yet.</summary>
+    private async Task ToggleFormSecretAsync(bool shown, string field, Action flip)
+    {
+        if (!shown && itemMode == "edit" && detail is not null && !await RecordFieldAccessAsync(detail.Id, AuditAction.Show, field))
+        {
+            return;
+        }
+
+        flip();
+    }
+
+    private Task OnTotpCopiedAsync() =>
+        detail is null ? Task.CompletedTask : RecordFieldAccessAsync(detail.Id, AuditAction.Copy, AuditedField.TotpCode);
+
+    /// <summary>Records one shown or copied field in the audit trail (T2350). A failure is shown, not swallowed.</summary>
+    private async Task<bool> RecordFieldAccessAsync(Guid itemId, AuditAction action, string field)
+    {
+        if (actorUserId is null) return false;
+        try
+        {
+            await VaultService.RecordFieldAccessAsync(actorUserId.Value, itemId, action, field);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            status = (UserFacingError.Describe(ex, Loc, Logger), true);
+            return false;
+        }
+    }
+
+    private bool CanViewAudit(Guid vaultId) => auditAccess?.CanViewVault(vaultId) == true;
+
+    private static string ItemAuditLink(VaultItemDetail item) =>
+        $"{KeywardRoutes.AuditForItem(item.Id)}&name={Uri.EscapeDataString(item.Name)}";
+
+    /// <summary>Shows or masks the secret in the detail view; a shown one is masked again after a short time.
+    /// Showing is recorded in the audit trail first (T2350); if that fails, the secret stays masked.</summary>
+    private async Task ToggleReveal()
     {
         if (reveal)
         {
             HideSecrets();
+            return;
+        }
+
+        if (detail is null || !await RecordFieldAccessAsync(detail.Id, AuditAction.Show, detail.Type == ItemType.Login ? AuditedField.Password : AuditedField.Value))
+        {
             return;
         }
 
@@ -1486,11 +1540,17 @@ else
     private static int ValueRows(string? value) => Math.Clamp((value ?? string.Empty).Split('\n').Length, 2, 16);
 
     /// <summary>Copies a field to the clipboard and shows a short "copied" check on that field's button. A secret
-    /// (password, value) is cleared from the clipboard again after a short time.</summary>
+    /// (password, value) is cleared from the clipboard again after a short time, and its copy is recorded in the
+    /// audit trail — after the copy, because the browser allows the clipboard only right after the click.</summary>
     private async Task CopyAsync(string key, string value, bool secret)
     {
         var copied = secret ? await JS.TryCopySecretToClipboardAsync(value) : await JS.TryCopyToClipboardAsync(value);
         if (!copied) return;
+        if (detail is not null && key is "pwd" or "value")
+        {
+            await RecordFieldAccessAsync(detail.Id, AuditAction.Copy, key == "pwd" ? AuditedField.Password : AuditedField.Value);
+        }
+
         copiedKey = key;
         StateHasChanged();
         await Task.Delay(1500);

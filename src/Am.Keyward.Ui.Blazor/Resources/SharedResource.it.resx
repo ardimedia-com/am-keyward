@@ -1164,4 +1164,96 @@
   <data name="App.Data.LinkCopied" xml:space="preserve"><value>Link copiato.</value></data>
   <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Chiave «{0}» non trovata in questa applicazione.</value></data>
   <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Ambiente «{0}» non trovato per la chiave «{1}».</value></data>
+  <data name="Nav.Audit" xml:space="preserve"><value>Registro di audit</value></data>
+  <data name="Page.Audit.Title" xml:space="preserve"><value>Registro di audit</value></data>
+  <data name="Page.Audit.Desc" xml:space="preserve"><value>Chi ha aperto, mostrato, copiato o modificato cosa, e quando. Ogni voce è concatenata alla precedente, quindi una modifica al registro viene rilevata. Vedi le tue azioni e le casseforti che gestisci; gli amministratori del tenant vedono l'intero tenant.</value></data>
+  <data name="Vault.AuditTrail" xml:space="preserve"><value>Registro accessi</value></data>
+  <data name="Audit.Scope" xml:space="preserve"><value>Mostra</value></data>
+  <data name="Audit.Scope.Own" xml:space="preserve"><value>Le mie azioni</value></data>
+  <data name="Audit.Scope.Personal" xml:space="preserve"><value>Le mie casseforti personali</value></data>
+  <data name="Audit.Scope.Tenant" xml:space="preserve"><value>Intero tenant</value></data>
+  <data name="Audit.Scope.Person" xml:space="preserve"><value>Cosa ha aperto una persona</value></data>
+  <data name="Audit.Scope.Vault" xml:space="preserve"><value>Cassaforte: {0}</value></data>
+  <data name="Audit.Scope.Item" xml:space="preserve"><value>Chi ha aperto: {0}</value></data>
+  <data name="Audit.Person" xml:space="preserve"><value>Persona</value></data>
+  <data name="Audit.ChoosePerson" xml:space="preserve"><value>Scegli una persona</value></data>
+  <data name="Audit.From" xml:space="preserve"><value>Dal</value></data>
+  <data name="Audit.To" xml:space="preserve"><value>Al</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>Azione</value></data>
+  <data name="Audit.ActorKind" xml:space="preserve"><value>Eseguito da</value></data>
+  <data name="Audit.Category" xml:space="preserve"><value>Area</value></data>
+  <data name="Audit.All" xml:space="preserve"><value>Tutti</value></data>
+  <data name="Audit.Category.Vaults" xml:space="preserve"><value>Casseforti</value></data>
+  <data name="Audit.Category.Applications" xml:space="preserve"><value>Applicazioni</value></data>
+  <data name="Audit.Category.Agents" xml:space="preserve"><value>Agenti IA</value></data>
+  <data name="Audit.Category.Administration" xml:space="preserve"><value>Amministrazione</value></data>
+  <data name="Audit.Action.Create" xml:space="preserve"><value>Creato</value></data>
+  <data name="Audit.Action.Read" xml:space="preserve"><value>Aperto</value></data>
+  <data name="Audit.Action.Update" xml:space="preserve"><value>Modificato</value></data>
+  <data name="Audit.Action.Delete" xml:space="preserve"><value>Eliminato</value></data>
+  <data name="Audit.Action.Grant" xml:space="preserve"><value>Accesso concesso</value></data>
+  <data name="Audit.Action.Revoke" xml:space="preserve"><value>Accesso revocato</value></data>
+  <data name="Audit.Action.Login" xml:space="preserve"><value>Accesso effettuato</value></data>
+  <data name="Audit.Action.BreakGlass" xml:space="preserve"><value>Accesso di emergenza</value></data>
+  <data name="Audit.Action.Reveal" xml:space="preserve"><value>Valore consegnato</value></data>
+  <data name="Audit.Action.RevealRequested" xml:space="preserve"><value>Autorizzazione richiesta</value></data>
+  <data name="Audit.Action.RevealApproved" xml:space="preserve"><value>Autorizzazione concessa</value></data>
+  <data name="Audit.Action.RevealRejected" xml:space="preserve"><value>Autorizzazione rifiutata</value></data>
+  <data name="Audit.Action.Show" xml:space="preserve"><value>Mostrato</value></data>
+  <data name="Audit.Action.Copy" xml:space="preserve"><value>Copiato</value></data>
+  <data name="Audit.Action.Export" xml:space="preserve"><value>Esportato</value></data>
+  <data name="Audit.ActorKind.User" xml:space="preserve"><value>Persona</value></data>
+  <data name="Audit.ActorKind.SoftwareClient" xml:space="preserve"><value>Token applicazione</value></data>
+  <data name="Audit.ActorKind.Agent" xml:space="preserve"><value>Agente IA</value></data>
+  <data name="Audit.ActorKind.System" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Audit.Resource.Vault" xml:space="preserve"><value>Cassaforte</value></data>
+  <data name="Audit.Resource.VaultItem" xml:space="preserve"><value>Voce</value></data>
+  <data name="Audit.Resource.VaultItemTotp" xml:space="preserve"><value>Codice 2FA</value></data>
+  <data name="Audit.Resource.VaultItemMetadata" xml:space="preserve"><value>Dettagli voce</value></data>
+  <data name="Audit.Resource.VaultItemVersion" xml:space="preserve"><value>Versione voce</value></data>
+  <data name="Audit.Resource.VaultList" xml:space="preserve"><value>Elenco casseforti</value></data>
+  <data name="Audit.Resource.VaultSearch" xml:space="preserve"><value>Ricerca</value></data>
+  <data name="Audit.Resource.VaultExport" xml:space="preserve"><value>Esportazione cassaforte</value></data>
+  <data name="Audit.Resource.VaultAgentAccess" xml:space="preserve"><value>Accesso agenti IA</value></data>
+  <data name="Audit.Resource.Folder" xml:space="preserve"><value>Cartella</value></data>
+  <data name="Audit.Resource.Group" xml:space="preserve"><value>Gruppo</value></data>
+  <data name="Audit.Resource.UserAccount" xml:space="preserve"><value>Account utente</value></data>
+  <data name="Audit.Resource.BreakGlassGrant" xml:space="preserve"><value>Accesso di emergenza</value></data>
+  <data name="Audit.Resource.Project" xml:space="preserve"><value>Applicazione</value></data>
+  <data name="Audit.Resource.ApplicationList" xml:space="preserve"><value>Elenco applicazioni</value></data>
+  <data name="Audit.Resource.ApplicationTokens" xml:space="preserve"><value>Token applicazione</value></data>
+  <data name="Audit.Resource.ApplicationStatistics" xml:space="preserve"><value>Statistiche applicazione</value></data>
+  <data name="Audit.Resource.ExpiringList" xml:space="preserve"><value>Valori in scadenza</value></data>
+  <data name="Audit.Resource.Environment" xml:space="preserve"><value>Ambiente</value></data>
+  <data name="Audit.Resource.SoftwareSecret" xml:space="preserve"><value>Chiave applicazione</value></data>
+  <data name="Audit.Resource.SoftwareSecretVersion" xml:space="preserve"><value>Versione chiave applicazione</value></data>
+  <data name="Audit.Resource.SecretValueRotation" xml:space="preserve"><value>Scadenza e rotazione</value></data>
+  <data name="Audit.Resource.SoftwareClientToken" xml:space="preserve"><value>Token applicazione</value></data>
+  <data name="Audit.Resource.TokenAccessMonitor" xml:space="preserve"><value>Monitoraggio token</value></data>
+  <data name="Audit.Resource.DefaultEnvironment" xml:space="preserve"><value>Ambiente predefinito</value></data>
+  <data name="Audit.Resource.AgentToken" xml:space="preserve"><value>Token agente IA</value></data>
+  <data name="Audit.Resource.RevealRequest" xml:space="preserve"><value>Richiesta di autorizzazione</value></data>
+  <data name="Audit.Resource.AuditExport" xml:space="preserve"><value>Esportazione registro</value></data>
+  <data name="Audit.Resource.KekRewrap" xml:space="preserve"><value>Cambio chiave</value></data>
+  <data name="Audit.Field.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Audit.Field.Value" xml:space="preserve"><value>Valore</value></data>
+  <data name="Audit.Field.Note" xml:space="preserve"><value>Nota</value></data>
+  <data name="Audit.Field.Totp" xml:space="preserve"><value>Chiave 2FA</value></data>
+  <data name="Audit.Field.TotpCode" xml:space="preserve"><value>Codice 2FA</value></data>
+  <data name="Audit.Field.Username" xml:space="preserve"><value>Nome utente</value></data>
+  <data name="Audit.Export" xml:space="preserve"><value>Esporta CSV</value></data>
+  <data name="Audit.Export.Ready" xml:space="preserve"><value>{0} righe esportate. L'esportazione stessa è registrata.</value></data>
+  <data name="Audit.Verify" xml:space="preserve"><value>Verifica catena</value></data>
+  <data name="Audit.VerifyPersonal" xml:space="preserve"><value>Verifica catena personale</value></data>
+  <data name="Audit.Verify.Ok" xml:space="preserve"><value>Catena integra: {0} voci verificate.</value></data>
+  <data name="Audit.Verify.Broken" xml:space="preserve"><value>Catena interrotta alla voce {0}: {1}</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>Nessuna voce per questa selezione.</value></data>
+  <data name="Audit.Col.Time" xml:space="preserve"><value>Ora</value></data>
+  <data name="Audit.Col.Who" xml:space="preserve"><value>Chi</value></data>
+  <data name="Audit.Col.Action" xml:space="preserve"><value>Azione</value></data>
+  <data name="Audit.Col.Object" xml:space="preserve"><value>Oggetto</value></data>
+  <data name="Audit.Col.Detail" xml:space="preserve"><value>Dettaglio</value></data>
+  <data name="Audit.Erased" xml:space="preserve"><value>(persona cancellata)</value></data>
+  <data name="Audit.Deleted" xml:space="preserve"><value>(eliminato)</value></data>
+  <data name="Audit.LoadMore" xml:space="preserve"><value>Carica altro</value></data>
 </root>

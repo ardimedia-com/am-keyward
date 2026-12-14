@@ -551,6 +551,34 @@ public sealed class SoftwareSecretService(
         return new SoftwareSecretDetail(secret.Key.Value, values);
     }
 
+    public async Task RecordValueAccessAsync(
+        Guid tenantId, Guid projectId, string key, string environment, AuditAction action, Guid? actorUserId, CancellationToken ct = default)
+    {
+        if (action is not (AuditAction.Show or AuditAction.Copy))
+        {
+            throw new ArgumentException("Only Show and Copy are recorded as a value access.", nameof(action));
+        }
+
+        EnsureTenantScope(tenantId);
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        await EnsureSoftwareOperatorAsync(db, tenantId, actorUserId, ct).ConfigureAwait(false);
+        await EnsureAuthorizedAsync(projectId, Permission.Read, ct).ConfigureAwait(false);
+
+        var secretKey = SecretKey.Create(key);
+        var secretId = await db.SoftwareSecrets.AsNoTracking()
+            .Where(s => s.ProjectId == projectId && s.Key == secretKey)
+            .Select(s => (Guid?)s.Id)
+            .FirstOrDefaultAsync(ct).ConfigureAwait(false)
+            ?? throw new SoftwareResourceNotFoundException($"Key '{key}' not found in project {projectId}.");
+        var env = await ResolveEnvironmentAsync(db, projectId, environment, ct).ConfigureAwait(false)
+            ?? throw new SoftwareResourceNotFoundException($"Environment '{environment}' not found in project {projectId}.");
+
+        await audit.AppendAsync(
+            db, new AuditRequest(tenantId, action, "SoftwareSecret", secretId, actorUserId ?? currentUser.UserId, env.Name.Value), ct)
+            .ConfigureAwait(false);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
     public async Task RenameSecretAsync(
         Guid tenantId, Guid projectId, string key, string newKey, Guid? actorUserId, CancellationToken ct = default)
     {

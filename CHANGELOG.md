@@ -5,6 +5,20 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- **Audit trail page** (`/amkeyward/audit`, decision T2350 A+). Shows the hash-chained audit log: «my actions», «my
+  personal vaults», and — for tenant admins — the whole tenant and «what a person opened»; vault managers see their
+  vaults and each entry («who opened this entry»). Filters for period, action, actor kind and area; paging; names
+  resolved at read time (erased persons and deleted objects marked). **Check chain** for tenant admins (the
+  personal chain for system admins). **Export CSV** of the selection (formula-safe cells), itself recorded in the
+  log. Links from the entry detail and the vault's «Manage» area. See `docs/audit-trail.md`.
+- **Showing and copying are recorded one by one**: new audit actions `Show`, `Copy` (field in the detail: password,
+  value, 2FA key, 2FA code) and `Export`. The vault detail view, the edit form of an existing entry, the 2FA code and
+  the application «Data» tab record each show and copy. A show is written before the value appears (no record, no
+  value). Hosts use `IVaultService.RecordFieldAccessAsync` / `ISoftwareSecretService.RecordValueAccessAsync`.
+- `IAuditViewService` for hosts' own audit pages.
+
 ## [0.40.0-preview] - 2026-12-13
 
 ### Added

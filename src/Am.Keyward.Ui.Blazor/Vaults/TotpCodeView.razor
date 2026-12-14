@@ -23,6 +23,9 @@
     /// <summary>The stored 2FA key (an <c>otpauth://totp/…</c> link).</summary>
     [Parameter, EditorRequired] public string Key { get; set; } = "";
 
+    /// <summary>Raised after a code was copied (the host records it in the audit trail).</summary>
+    [Parameter] public EventCallback OnCopied { get; set; }
+
     private Timer? timer;
     private bool copied;
 
@@ -40,6 +43,7 @@
     private async Task CopyAsync(string code)
     {
         if (!await JS.TryCopyToClipboardAsync(code)) return;
+        await OnCopied.InvokeAsync();
         copied = true;
         StateHasChanged();
         await Task.Delay(1500);

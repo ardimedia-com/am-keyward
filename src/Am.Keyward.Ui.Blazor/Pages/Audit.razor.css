@@ -1,0 +1,15 @@
+.audit-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: .25rem .75rem;
+}
+
+.audit-actions { margin-top: .25rem; }
+
+.audit-more { justify-content: center; margin-top: .75rem; }
+
+.audit-table td { vertical-align: top; }
+
+.audit-time { white-space: nowrap; }
+
+.audit-detail { word-break: break-word; max-width: 28rem; }

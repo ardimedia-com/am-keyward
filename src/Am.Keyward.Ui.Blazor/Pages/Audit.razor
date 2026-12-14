@@ -1,0 +1,514 @@
+@page "/amkeyward/audit"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize]
+@inject IAuditViewService AuditView
+@inject ICurrentUser CurrentUser
+@inject IKeywardWorkspaceContext Workspace
+@inject IStringLocalizer<SharedResource> Loc
+@inject ILogger<Audit> Logger
+@inject BrowserTimeService Time
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject KeywardUiOptions KeywardOptions
+@implements IAsyncDisposable
+
+<PageTitle>@KeywardOptions.ProductName</PageTitle>
+
+@* The audit view (decision T2350 A+): the tamper-evident audit chains made readable. Rights by role — everyone sees
+   what they did themselves and what happened in their personal vaults; whoever manages a team vault sees that vault and
+   its entries («who opened this entry?»); tenant admins see the whole organization, a person's trail («what did this
+   person open?») and verify the chain. Every check is repeated by IAuditViewService. Deep links: ?item=, ?vault=,
+   ?person=, ?scope=tenant|personal. *@
+<KeywardUi>
+    <div class="page-header">
+        <h1>@Loc["Page.Audit.Title"]</h1>
+        <p>@Loc["Page.Audit.Desc"]</p>
+    </div>
+
+    @if (noAccount)
+    {
+        <KeywardNoAccount />
+    }
+    else if (access is null)
+    {
+        <p class="muted">@Loc["Common.Loading"]</p>
+    }
+    else
+    {
+        <div class="card">
+            <div class="audit-filters">
+                <div class="field">
+                    <label for="kw-audit-scope">@Loc["Audit.Scope"]</label>
+                    <select id="kw-audit-scope" value="@scopeKey" @onchange="OnScopeChangedAsync">
+                        <option value="own">@Loc["Audit.Scope.Own"]</option>
+                        <option value="personal">@Loc["Audit.Scope.Personal"]</option>
+                        @if (access.IsTenantAdmin)
+                        {
+                            <option value="tenant">@Loc["Audit.Scope.Tenant"]</option>
+                            <option value="person">@Loc["Audit.Scope.Person"]</option>
+                        }
+                        @foreach (var v in access.Vaults)
+                        {
+                            <option value="@($"vault:{v.VaultId}")">@Loc["Audit.Scope.Vault", v.Name]</option>
+                        }
+                        @if (itemId is not null)
+                        {
+                            <option value="item">@Loc["Audit.Scope.Item", itemName ?? "…"]</option>
+                        }
+                    </select>
+                </div>
+                @if (scopeKey == "person")
+                {
+                    <div class="field">
+                        <label for="kw-audit-person">@Loc["Audit.Person"]</label>
+                        <select id="kw-audit-person" value="@(personId?.ToString() ?? "")" @onchange="OnPersonChangedAsync">
+                            <option value="">—</option>
+                            @foreach (var p in people)
+                            {
+                                <option value="@p.UserId">@p.DisplayName</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="field">
+                    <label for="kw-audit-from">@Loc["Audit.From"]</label>
+                    <input id="kw-audit-from" type="date" value="@(fromDate?.ToString("yyyy-MM-dd") ?? "")" @onchange="e => OnDateChangedAsync(e, isFrom: true)" />
+                </div>
+                <div class="field">
+                    <label for="kw-audit-to">@Loc["Audit.To"]</label>
+                    <input id="kw-audit-to" type="date" value="@(toDate?.ToString("yyyy-MM-dd") ?? "")" @onchange="e => OnDateChangedAsync(e, isFrom: false)" />
+                </div>
+                <div class="field">
+                    <label for="kw-audit-action">@Loc["Audit.Action"]</label>
+                    <select id="kw-audit-action" value="@(action?.ToString() ?? "")" @onchange="OnActionChangedAsync">
+                        <option value="">@Loc["Audit.All"]</option>
+                        @foreach (var a in Enum.GetValues<AuditAction>())
+                        {
+                            <option value="@a">@ActionLabel(a)</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="kw-audit-kind">@Loc["Audit.ActorKind"]</label>
+                    <select id="kw-audit-kind" value="@(actorKind?.ToString() ?? "")" @onchange="OnKindChangedAsync">
+                        <option value="">@Loc["Audit.All"]</option>
+                        @foreach (var k in Enum.GetValues<ActorKind>())
+                        {
+                            <option value="@k">@KindLabel(k)</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="kw-audit-category">@Loc["Audit.Category"]</label>
+                    <select id="kw-audit-category" value="@(category?.ToString() ?? "")" @onchange="OnCategoryChangedAsync">
+                        <option value="">@Loc["Audit.All"]</option>
+                        @foreach (var c in Enum.GetValues<AuditResourceCategory>())
+                        {
+                            <option value="@c">@Loc[$"Audit.Category.{c}"]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row audit-actions">
+                <button class="btn-ghost btn-sm" @onclick="ExportAsync" disabled="@(busy || !CanQuery)"><KeywardIcon Name="download" />@Loc["Audit.Export"]</button>
+                @if (access.IsTenantAdmin)
+                {
+                    <button class="btn-ghost btn-sm" @onclick="() => VerifyAsync(personalChain: false)" disabled="@busy"><KeywardIcon Name="shield" />@Loc["Audit.Verify"]</button>
+                }
+                @if (access.IsSystemAdmin)
+                {
+                    <button class="btn-ghost btn-sm" @onclick="() => VerifyAsync(personalChain: true)" disabled="@busy"><KeywardIcon Name="shield" />@Loc["Audit.VerifyPersonal"]</button>
+                }
+            </div>
+            @if (chainStatus is { } chain)
+            {
+                <div class="notice @(chain.IsIntact ? "" : "notice-error")" role="@(chain.IsIntact ? "status" : "alert")">
+                    @(chain.IsIntact ? Loc["Audit.Verify.Ok", chain.EntriesChecked] : Loc["Audit.Verify.Broken", chain.FirstBrokenSequence ?? 0, chain.Detail ?? ""])
+                </div>
+            }
+            @if (status is not null)
+            {
+                <div class="notice @(status.Value.IsError ? "notice-error" : "")" role="@(status.Value.IsError ? "alert" : "status")">@status.Value.Text</div>
+            }
+        </div>
+
+        <div class="card">
+            @if (!CanQuery)
+            {
+                <p class="muted">@Loc["Audit.ChoosePerson"]</p>
+            }
+            else if (entries.Count == 0)
+            {
+                <div class="empty-state">
+                    <KeywardIcon Name="shield" Size="28" />
+                    <p>@(loading ? Loc["Common.Loading"] : Loc["Audit.Empty"])</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-scroll">
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th>@Loc["Audit.Col.Time"]</th>
+                                <th>@Loc["Audit.Col.Who"]</th>
+                                <th>@Loc["Audit.Col.Action"]</th>
+                                <th>@Loc["Audit.Col.Object"]</th>
+                                <th>@Loc["Audit.Col.Detail"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in entries)
+                            {
+                                <tr>
+                                    <td class="audit-time"><LocalTime Utc="e.OccurredAt" /></td>
+                                    <td>
+                                        <span>@ActorLabel(e)</span>
+                                        @if (e.ActorKind is ActorKind.Agent or ActorKind.SoftwareClient)
+                                        {
+                                            <span class="badge @(e.ActorKind == ActorKind.Agent ? "badge-warning" : "badge-info")" title="@(e.ActorTokenName ?? e.ActorTokenId?.ToString())">
+                                                @KindLabel(e.ActorKind.Value)@(e.ActorTokenName is { } token ? $": {token}" : "")
+                                            </span>
+                                        }
+                                    </td>
+                                    <td><span class="badge @ActionBadge(e.Action)">@ActionLabel(e.Action)</span></td>
+                                    <td>
+                                        <span class="muted">@ResourceLabel(e.ResourceType)</span>
+                                        @if (e.ResourceName is { } name)
+                                        {
+                                            <span> @name</span>
+                                        }
+                                        else if (e.ResourceId is not null)
+                                        {
+                                            <span class="muted" title="@e.ResourceId"> @Loc["Audit.Deleted"]</span>
+                                        }
+                                        @if (e.ContainerName is { } container)
+                                        {
+                                            <span class="muted"> · @container</span>
+                                        }
+                                    </td>
+                                    @* The reason is free text (an agent may have written it): plain text only, never markup. *@
+                                    <td class="audit-detail">@DetailLabel(e)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (nextBefore is not null)
+                {
+                    <div class="row audit-more">
+                        <button class="btn-ghost btn-sm" @onclick="LoadMoreAsync" disabled="@busy">@Loc["Audit.LoadMore"]</button>
+                    </div>
+                }
+            }
+        </div>
+    }
+</KeywardUi>
+
+@code {
+    private Guid? actorUserId;
+    private Guid tenantId;
+    private bool noAccount;
+    private bool busy;
+    private bool loading;
+
+    private AuditAccess? access;
+    private IReadOnlyList<AuditPersonOption> people = [];
+
+    // The scope selector: "own", "personal", "tenant", "person", "vault:<id>", "item".
+    private string scopeKey = "own";
+    private Guid? personId;
+    private Guid? itemId;
+    private string? itemName;
+    private DateOnly? fromDate;
+    private DateOnly? toDate;
+    private AuditAction? action;
+    private ActorKind? actorKind;
+    private AuditResourceCategory? category;
+
+    private readonly List<AuditEntryView> entries = [];
+    private long? nextBefore;
+    private AuditChainStatus? chainStatus;
+    private (string Text, bool IsError)? status;
+    private IJSObjectReference? module;
+
+    private bool CanQuery => scopeKey != "person" || personId is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        actorUserId = CurrentUser.UserId;
+        if (actorUserId is null)
+        {
+            noAccount = true;
+            return;
+        }
+
+        tenantId = Workspace.TenantId;
+        try
+        {
+            access = await AuditView.GetAccessAsync(actorUserId.Value, tenantId);
+            if (access.IsTenantAdmin)
+            {
+                people = await AuditView.ListPeopleAsync(actorUserId.Value, tenantId);
+            }
+        }
+        catch (Exception ex)
+        {
+            access = new AuditAccess(false, false, []);
+            status = (UserFacingError.Describe(ex, Loc, Logger), true);
+            return;
+        }
+
+        ApplyLink();
+        await ReloadAsync();
+    }
+
+    // ?item= / ?vault= / ?person= / ?scope= pick the scope a link points at (the service decides whether it may be read).
+    private void ApplyLink()
+    {
+        if (Guid.TryParse(QueryValue("item"), out var i))
+        {
+            itemId = i;
+            itemName = QueryValue("name");
+            scopeKey = "item";
+        }
+        else if (Guid.TryParse(QueryValue("vault"), out var v))
+        {
+            scopeKey = $"vault:{v}";
+        }
+        else if (Guid.TryParse(QueryValue("person"), out var p) && access!.IsTenantAdmin)
+        {
+            scopeKey = "person";
+            personId = p;
+        }
+        else
+        {
+            scopeKey = QueryValue("scope") switch
+            {
+                "tenant" when access!.IsTenantAdmin => "tenant",
+                "personal" => "personal",
+                _ => "own",
+            };
+        }
+    }
+
+    private string? QueryValue(string key)
+    {
+        foreach (var pair in new Uri(Nav.Uri).Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eq = pair.IndexOf('=');
+            if (eq > 0 && string.Equals(Uri.UnescapeDataString(pair[..eq]), key, StringComparison.Ordinal))
+            {
+                return Uri.UnescapeDataString(pair[(eq + 1)..].Replace('+', ' '));
+            }
+        }
+
+        return null;
+    }
+
+    private AuditQuery BuildQuery(long? before) => new(
+        scopeKey switch
+        {
+            "personal" => AuditViewScope.Personal,
+            "tenant" => AuditViewScope.Tenant,
+            "person" => AuditViewScope.Person,
+            "item" => AuditViewScope.Item,
+            _ when scopeKey.StartsWith("vault:", StringComparison.Ordinal) => AuditViewScope.Vault,
+            _ => AuditViewScope.Own,
+        },
+        scopeKey switch
+        {
+            "person" => personId,
+            "item" => itemId,
+            _ when scopeKey.StartsWith("vault:", StringComparison.Ordinal) && Guid.TryParse(scopeKey[6..], out var vaultId) => vaultId,
+            _ => null,
+        },
+        fromDate is { } from ? Time.ToUtc(from.ToDateTime(TimeOnly.MinValue)) : null,
+        toDate is { } to ? Time.ToUtc(to.AddDays(1).ToDateTime(TimeOnly.MinValue)) : null,
+        action,
+        actorKind,
+        category,
+        before,
+        Take: 100);
+
+    private async Task ReloadAsync()
+    {
+        entries.Clear();
+        nextBefore = null;
+        if (!CanQuery)
+        {
+            return;
+        }
+
+        await LoadPageAsync(before: null);
+    }
+
+    private Task LoadMoreAsync() => LoadPageAsync(nextBefore);
+
+    private async Task LoadPageAsync(long? before)
+    {
+        if (busy || actorUserId is null)
+        {
+            return;
+        }
+
+        busy = true;
+        loading = true;
+        status = null;
+        try
+        {
+            var page = await AuditView.QueryAsync(actorUserId.Value, tenantId, BuildQuery(before));
+            entries.AddRange(page.Entries);
+            nextBefore = page.NextBefore;
+            if (scopeKey == "item" && itemName is null && page.Entries.FirstOrDefault(e => e.ResourceName is not null) is { } named)
+            {
+                itemName = named.ResourceName;
+            }
+        }
+        catch (Exception ex)
+        {
+            status = (UserFacingError.Describe(ex, Loc, Logger), true);
+        }
+        finally
+        {
+            busy = false;
+            loading = false;
+        }
+    }
+
+    private async Task OnScopeChangedAsync(ChangeEventArgs e)
+    {
+        scopeKey = e.Value?.ToString() ?? "own";
+        await ReloadAsync();
+    }
+
+    private async Task OnPersonChangedAsync(ChangeEventArgs e)
+    {
+        personId = Guid.TryParse(e.Value?.ToString(), out var id) ? id : null;
+        await ReloadAsync();
+    }
+
+    private async Task OnDateChangedAsync(ChangeEventArgs e, bool isFrom)
+    {
+        DateOnly? value = DateOnly.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+        if (isFrom) { fromDate = value; } else { toDate = value; }
+        await ReloadAsync();
+    }
+
+    private async Task OnActionChangedAsync(ChangeEventArgs e)
+    {
+        action = Enum.TryParse<AuditAction>(e.Value?.ToString(), out var a) ? a : null;
+        await ReloadAsync();
+    }
+
+    private async Task OnKindChangedAsync(ChangeEventArgs e)
+    {
+        actorKind = Enum.TryParse<ActorKind>(e.Value?.ToString(), out var k) ? k : null;
+        await ReloadAsync();
+    }
+
+    private async Task OnCategoryChangedAsync(ChangeEventArgs e)
+    {
+        category = Enum.TryParse<AuditResourceCategory>(e.Value?.ToString(), out var c) ? c : null;
+        await ReloadAsync();
+    }
+
+    private async Task VerifyAsync(bool personalChain)
+    {
+        if (busy || actorUserId is null)
+        {
+            return;
+        }
+
+        busy = true;
+        chainStatus = null;
+        status = null;
+        try
+        {
+            chainStatus = await AuditView.VerifyChainAsync(actorUserId.Value, tenantId, personalChain);
+        }
+        catch (Exception ex)
+        {
+            status = (UserFacingError.Describe(ex, Loc, Logger), true);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    // The CSV goes to the browser as a download at once (a Blob whose object URL is revoked right after the click).
+    private async Task ExportAsync()
+    {
+        if (busy || actorUserId is null || !CanQuery)
+        {
+            return;
+        }
+
+        busy = true;
+        status = null;
+        try
+        {
+            var csv = await AuditView.ExportCsvAsync(actorUserId.Value, tenantId, BuildQuery(before: null));
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Am.Keyward.Ui.Blazor/Pages/Audit.razor.js");
+            await module.InvokeVoidAsync("downloadText", $"keyward-audit-{DateTime.UtcNow:yyyyMMdd-HHmm}.csv", "﻿" + csv, "text/csv;charset=utf-8");
+            var rows = Math.Max(0, csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length - 1);
+            status = (Loc["Audit.Export.Ready", rows], false);
+        }
+        catch (Exception ex)
+        {
+            status = (UserFacingError.Describe(ex, Loc, Logger), true);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private string ActorLabel(AuditEntryView e) =>
+        e.ActorErased ? Loc["Audit.Erased"]
+        : e.ActorName.Length > 0 ? e.ActorName
+        : e.ActorKind == ActorKind.System || e.ActorKind is null ? Loc["Audit.ActorKind.System"]
+        : "—";
+
+    private string ActionLabel(AuditAction a) => LocOr($"Audit.Action.{a}", a.ToString());
+
+    private string KindLabel(ActorKind k) => LocOr($"Audit.ActorKind.{k}", k.ToString());
+
+    private string ResourceLabel(string type) => LocOr($"Audit.Resource.{type}", type);
+
+    // Show/Copy carry the field name; a version view or restore carries «v<number>». Everything else is free text.
+    private string DetailLabel(AuditEntryView e) =>
+        e.Action is AuditAction.Show or AuditAction.Copy && e.Reason is { } field && AuditedField.All.Contains(field)
+            ? LocOr($"Audit.Field.{field}", field)
+            : e.Reason ?? "";
+
+    private string LocOr(string key, string fallback)
+    {
+        var text = Loc[key];
+        return text.ResourceNotFound ? fallback : text.Value;
+    }
+
+    private static string ActionBadge(AuditAction a) => a switch
+    {
+        AuditAction.Delete or AuditAction.Revoke or AuditAction.BreakGlass or AuditAction.RevealRejected => "badge-danger",
+        AuditAction.Show or AuditAction.Copy or AuditAction.Reveal or AuditAction.Export => "badge-warning",
+        AuditAction.Create or AuditAction.Grant or AuditAction.RevealApproved => "badge-success",
+        _ => "",
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is gone.
+            }
+        }
+    }
+}

@@ -38,6 +38,18 @@ public static class KeywardRoutes
     public const string DefaultEnvironments = Prefix + "/default-environments";
     public const string BreakGlass = Prefix + "/breakglass";
 
+    /// <summary>
+    /// The audit view (T2350): who opened, showed, copied or changed what. Deep links: <c>?item={id}</c> («who opened this
+    /// entry»), <c>?vault={id}</c>, <c>?person={userId}</c> (tenant admins), <c>?scope=tenant|personal</c>.
+    /// </summary>
+    public const string Audit = Prefix + "/audit";
+
+    /// <summary>The audit view of one vault entry («who opened this entry?»).</summary>
+    public static string AuditForItem(Guid itemId) => $"{Audit}?item={itemId:D}";
+
+    /// <summary>The audit view of one vault.</summary>
+    public static string AuditForVault(Guid vaultId) => $"{Audit}?vault={vaultId:D}";
+
     /// <summary>The signed-in user's own agent tokens (AI assistants acting on their behalf).</summary>
     public const string AgentTokens = Am.Keyward.Contracts.KeywardApiDefaults.AgentTokensPath;
 }

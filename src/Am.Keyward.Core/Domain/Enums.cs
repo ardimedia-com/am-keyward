@@ -89,6 +89,18 @@ public enum AuditAction
     RevealRequested,
     RevealApproved,
     RevealRejected,
+
+    /// <summary>
+    /// A person made a secret field visible in the browser (eye button). The field is the entry's
+    /// <see cref="Audit.AuditEntry.Reason"/> (e.g. «Password»); opening the entry itself stays a <see cref="Read"/>.
+    /// </summary>
+    Show,
+
+    /// <summary>A person copied a secret field to the clipboard. The field is the entry's <see cref="Audit.AuditEntry.Reason"/>.</summary>
+    Copy,
+
+    /// <summary>A whole-tenant offline copy (emergency copy, KDBX) was written — by hand or by the nightly job.</summary>
+    Export,
 }
 
 /// <summary>

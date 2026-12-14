@@ -120,6 +120,62 @@ public sealed class DbAuditSubjectDirectory(
         }
     }
 
+    /// <summary>
+    /// The PII of several pseudonyms at once, read on <paramref name="target"/> (the audit view's per-operation context).
+    /// A pseudonym that is unknown is missing from the result; an erased one maps to null.
+    /// </summary>
+    internal async Task<IReadOnlyDictionary<Guid, AuditSubjectPii?>> ReadPiiAsync(
+        KeywardDbContext target, IReadOnlyCollection<Guid> pseudonymIds, CancellationToken ct = default)
+    {
+        var result = new Dictionary<Guid, AuditSubjectPii?>();
+        if (pseudonymIds.Count == 0)
+        {
+            return result;
+        }
+
+        var ids = pseudonymIds.Distinct().ToList();
+        var rows = await target.AuditSubjects.AsNoTracking()
+            .Where(s => ids.Contains(s.Id))
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        foreach (var subject in rows)
+        {
+            if (subject.EncryptedPii is null)
+            {
+                result[subject.Id] = null;
+                continue;
+            }
+
+            var aad = Aad.ForAuditSubjectPii(subject.Id, subject.EncryptedPii.AlgVersion);
+            var plaintext = await backend.UnprotectAsync(subject.EncryptedPii, aad, ct).ConfigureAwait(false);
+            try
+            {
+                result[subject.Id] = JsonSerializer.Deserialize<AuditSubjectPii>(plaintext, Json);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(plaintext);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Every pseudonym <paramref name="userId"/> acts under — the live one, erased ones, and duplicates set aside by the
+    /// Review3DataIntegrity migration («&lt;reference&gt;#&lt;id&gt;»). Read on <paramref name="target"/>.
+    /// </summary>
+    internal static async Task<List<Guid>> PseudonymsOfAsync(KeywardDbContext target, Guid userId, CancellationToken ct = default)
+    {
+        var reference = userId.ToString("D");
+        var setAside = reference + "#";
+        return await target.AuditSubjects.AsNoTracking()
+            .Where(s => s.SubjectReference == reference || s.SubjectReference.StartsWith(setAside))
+            .Select(s => s.Id)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+    }
+
     public async Task<int> EraseAsync(string subjectReference, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(subjectReference))
