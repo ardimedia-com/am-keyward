@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.41.1-preview] - 2026-12-15
+
 ### Fixed
 
 - **The nightly emergency copy is written once a day again, not every half hour.** The job recognised today's copy by
