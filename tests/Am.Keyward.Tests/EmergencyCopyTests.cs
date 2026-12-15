@@ -242,14 +242,14 @@ public class EmergencyCopyTests
             {
                 night.ServiceProvider.GetRequiredService<ITenantScopeSetter>().SetTenant(w.TenantId);
                 var service = night.ServiceProvider.GetRequiredService<EmergencyCopyService>();
-                Assert.IsFalse(service.HasCopyOfToday(w.Directory, prefix, DateTimeOffset.UtcNow));
+                Assert.IsFalse(service.HasCopyOfToday(w.Directory, w.TenantId, DateTimeOffset.UtcNow));
 
                 var result = await service.WriteNightlyAsync(w.TenantId, CancellationToken.None);
                 Assert.IsTrue(result.Written, result.Error);
                 Assert.AreEqual(2, result.Entries);
                 Assert.AreEqual(1, result.Values);
                 Assert.AreEqual(2, result.Deleted);
-                Assert.IsTrue(service.HasCopyOfToday(w.Directory, prefix, DateTimeOffset.UtcNow));
+                Assert.IsTrue(service.HasCopyOfToday(w.Directory, w.TenantId, DateTimeOffset.UtcNow));
 
                 var document = KdbxReader.Read(await File.ReadAllBytesAsync(Path.Combine(w.Directory, result.FileName!)), Passphrase);
                 Assert.AreEqual("fw-secret", document.Root.AllEntries().Single(e => e.Title == "Firewall HQ").Password);
@@ -353,6 +353,20 @@ public class EmergencyCopyTests
 
             await job.RunOnceAsync(CancellationToken.None, ignoreHour: true);
             Assert.HasCount(1, Directory.GetFiles(w.Directory, $"{prefix}*.kdbx"), "one copy per day: the next check skips the tenant");
+
+            // Even with the file gone (or the directory unlistable), the same process writes no second copy that day.
+            foreach (var file in Directory.GetFiles(w.Directory))
+            {
+                File.Delete(file);
+            }
+
+            Assert.AreEqual(0, await job.RunOnceAsync(CancellationToken.None, ignoreHour: true), "the job remembers today's copy");
+
+            // A fresh process (restart) finds today's copy by the tenant id, whatever name the file carries.
+            var local = DateTime.Now; // the test host has no other time zone configured
+            await File.WriteAllBytesAsync(Path.Combine(w.Directory, $"keyward-renamed-tenant-{w.TenantId.ToString("N")[..8]}-{local:yyyy-MM-dd}-0100.kdbx"), [1]);
+            var restarted = ActivatorUtilities.CreateInstance<EmergencyCopyBackgroundService>(w.Provider);
+            Assert.AreEqual(0, await restarted.RunOnceAsync(CancellationToken.None, ignoreHour: true), "today's copy under another name counts");
         }
         finally
         {

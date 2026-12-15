@@ -23,6 +23,9 @@ public sealed class EmergencyCopyBackgroundService(
     private static readonly TimeSpan StartupDelay = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(30);
 
+    // Tenant → local day of the last copy this process wrote. Only the timer loop touches it, one check at a time.
+    private readonly Dictionary<Guid, DateOnly> writtenOn = [];
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Value.Enabled)
@@ -75,24 +78,25 @@ public sealed class EmergencyCopyBackgroundService(
         }
 
         // Discovery across tenants under the trusted read bypass: which tenants stored a passphrase.
-        List<(Guid TenantId, string Name)> tenants;
+        List<Guid> tenants;
         using (var discovery = scopeFactory.CreateScope())
         {
             discovery.ServiceProvider.GetRequiredService<Tenancy.SystemReadScope>().Enabled = true;
             var db = discovery.ServiceProvider.GetRequiredService<KeywardDbContext>();
-            var ids = await db.EmergencyCopySettings.IgnoreQueryFilters().AsNoTracking().Select(s => s.TenantId).ToListAsync(ct).ConfigureAwait(false);
-            var names = await db.Tenants.IgnoreQueryFilters().AsNoTracking().Where(t => ids.Contains(t.Id)).ToDictionaryAsync(t => t.Id, t => t.Name, ct).ConfigureAwait(false);
-            tenants = [.. ids.Select(id => (id, names.GetValueOrDefault(id, "tenant")))];
+            tenants = await db.EmergencyCopySettings.IgnoreQueryFilters().AsNoTracking().Select(s => s.TenantId).ToListAsync(ct).ConfigureAwait(false);
         }
 
         var written = 0;
-        foreach (var (tenantId, name) in tenants)
+        foreach (var tenantId in tenants)
         {
             using var scope = scopeFactory.CreateScope();
             scope.ServiceProvider.GetRequiredService<ITenantScopeSetter>().SetTenant(tenantId);
             var service = scope.ServiceProvider.GetRequiredService<EmergencyCopyService>();
 
-            if (service.HasCopyOfToday(directory, EmergencyCopyService.FilePrefix(name, tenantId), now))
+            // Two guards: the file on the disk (survives a restart) and this process's own memory (holds even if the
+            // directory cannot be listed) — never more than one copy per tenant and day.
+            var today = DateOnly.FromDateTime(service.LocalTime(now));
+            if ((writtenOn.TryGetValue(tenantId, out var day) && day == today) || service.HasCopyOfToday(directory, tenantId, now))
             {
                 continue;
             }
@@ -100,6 +104,7 @@ public sealed class EmergencyCopyBackgroundService(
             var result = await service.WriteNightlyAsync(tenantId, ct).ConfigureAwait(false);
             if (result.Written)
             {
+                writtenOn[tenantId] = today;
                 written++;
                 logger.LogInformation(
                     "Emergency copy of tenant {TenantId} written: {File} ({Entries} entries, {Values} values; {Deleted} old copies deleted).",

@@ -7,6 +7,12 @@ All notable changes to this project are documented here, following
 
 ### Fixed
 
+- **The nightly emergency copy is written once a day again, not every half hour.** The job recognised today's copy by
+  the tenant's name in the file name, and the name it read across tenants did not match the one written (seen on both
+  hosts on 15.12.2026): every check wrote a new copy, and keeping 14 copies then deleted the older days within hours.
+  A copy is now recognised by the tenant id alone (`keyward-*-{id8}-{date}`), old copies are pruned by the time stamp
+  in the name (so a renamed tenant's copies sort right), and the job also remembers per tenant which day it last
+  wrote, so it never writes twice a day even when the directory cannot be listed.
 - **Concurrent stores of one application value no longer fail with «is being changed concurrently».** A store without
   a precondition («last write wins») now retries up to 8 times with a short, growing, random wait (10 ms up to 640 ms,
   under 2 s in all) instead of 3 times at once: each round of a race has one winner, so four writers starting together

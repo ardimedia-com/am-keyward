@@ -201,7 +201,7 @@ public sealed class EmergencyCopyService(
 
             File.Move(temporary, target, overwrite: true);
             temporary = null;
-            var deleted = PruneOldCopies(directory, FilePrefix(await TenantNameAsync(db, tenantId, ct).ConfigureAwait(false), tenantId));
+            var deleted = PruneOldCopies(directory, tenantId);
 
             await audit.AppendAsync(
                 db, new AuditRequest(tenantId, AuditAction.Export, AuditResourceType, null, null,
@@ -235,20 +235,32 @@ public sealed class EmergencyCopyService(
         return $"keyward-{(name.Length == 0 ? "tenant" : name[..Math.Min(name.Length, 40)])}-{tenantId.ToString("N")[..8]}-";
     }
 
-    /// <summary>Whether a copy of today (installation time zone) already exists.</summary>
-    internal bool HasCopyOfToday(string directory, string prefix, DateTimeOffset now) =>
+    /// <summary>
+    /// The search pattern of a tenant's copies, by its id alone (<c>keyward-*-{id8}-</c>): the tenant's name is only
+    /// decoration in the file name. Matching on the name made the nightly job miss its own copy whenever the name it
+    /// read differed from the one written — it then wrote a copy every half hour and pruned the older days away.
+    /// </summary>
+    internal static string TenantPattern(Guid tenantId) => $"keyward-*-{tenantId.ToString("N")[..8]}-";
+
+    /// <summary>Whether a copy of today (installation time zone) of the tenant already exists.</summary>
+    internal bool HasCopyOfToday(string directory, Guid tenantId, DateTimeOffset now) =>
         System.IO.Directory.Exists(directory)
-        && System.IO.Directory.EnumerateFiles(directory, $"{prefix}{LocalTime(now):yyyy-MM-dd}*.kdbx").Any();
+        && System.IO.Directory.EnumerateFiles(directory, $"{TenantPattern(tenantId)}{LocalTime(now):yyyy-MM-dd}-*.kdbx").Any();
 
     internal DateTime LocalTime(DateTimeOffset now) =>
         TimeZoneInfo.ConvertTime(now, monitoringOptions.Value.ResolveTimeZone(logger)).DateTime;
 
-    private int PruneOldCopies(string directory, string prefix)
+    // Newest first by the time stamp at the end of the name (yyyy-MM-dd-HHmm), so a renamed tenant's copies sort right.
+    private int PruneOldCopies(string directory, Guid tenantId)
     {
+        const int StampLength = 15; // yyyy-MM-dd-HHmm
         var keep = Math.Max(options.Value.KeepCopies, 1);
         var deleted = 0;
-        foreach (var old in System.IO.Directory.EnumerateFiles(directory, $"{prefix}*.kdbx")
-                     .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal)
+        foreach (var old in System.IO.Directory.EnumerateFiles(directory, $"{TenantPattern(tenantId)}*.kdbx")
+                     .Select(f => (Path: f, Name: Path.GetFileNameWithoutExtension(f)))
+                     .OrderByDescending(f => f.Name.Length >= StampLength ? f.Name[^StampLength..] : f.Name, StringComparer.Ordinal)
+                     .ThenByDescending(f => f.Name, StringComparer.Ordinal)
+                     .Select(f => f.Path)
                      .Skip(keep))
         {
             File.Delete(old);
