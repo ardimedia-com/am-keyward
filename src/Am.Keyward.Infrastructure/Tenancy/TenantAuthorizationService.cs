@@ -48,9 +48,18 @@ public sealed class TenantAuthorizationService(IDbContextFactory<KeywardDbContex
     internal static async Task<IReadOnlySet<Guid>> VaultsWithGrantAsync(
         KeywardDbContext db, Guid userId, IReadOnlyCollection<Guid> vaultIds, Permission action, CancellationToken ct)
     {
+        var permissions = await VaultPermissionsAsync(db, userId, vaultIds, ct).ConfigureAwait(false);
+        return permissions.Where(p => p.Value >= action).Select(p => p.Key).ToHashSet();
+    }
+
+    /// <summary>The highest permission <paramref name="userId"/> holds on each of <paramref name="vaultIds"/>; a vault
+    /// without a grant is not in the result.</summary>
+    internal static async Task<IReadOnlyDictionary<Guid, Permission>> VaultPermissionsAsync(
+        KeywardDbContext db, Guid userId, IReadOnlyCollection<Guid> vaultIds, CancellationToken ct)
+    {
         if (vaultIds.Count == 0)
         {
-            return new HashSet<Guid>();
+            return new Dictionary<Guid, Permission>();
         }
 
         var groupIds = await db.GroupMemberships
@@ -69,7 +78,7 @@ public sealed class TenantAuthorizationService(IDbContextFactory<KeywardDbContex
             .ToListAsync(ct)
             .ConfigureAwait(false);
 
-        return grants.Where(g => g.Permission >= action).Select(g => g.TargetId).ToHashSet();
+        return grants.GroupBy(g => g.TargetId).ToDictionary(g => g.Key, g => g.Max(x => x.Permission));
     }
 
     private static async Task<Guid?> ResolveResourceTenantAsync(KeywardDbContext db, GrantScope resource, CancellationToken ct) =>

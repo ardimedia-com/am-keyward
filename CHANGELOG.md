@@ -5,6 +5,18 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **Who may only read a team vault is no longer offered what would be refused.** Adding, editing, moving and deleting
+  entries, folders, the import and restoring an earlier version are shown to who may write only (`VaultSummary.CanWrite`);
+  a reader without anything to set sees no settings tab, and the move targets are the vaults one may write to.
+
+### Fixed
+
+- **A link to an entry that is gone, or that one may not read, says so.** `/amkeyward/e/{code}` ended silently in the list
+  of vaults, and `/amkeyward/vaults?item={code}` showed the refusal of the service, which told that the entry exists. Both
+  now show the same notice for «does not exist» and «no access».
+
 ## [0.41.2-preview] - 2026-12-28
 
 ### Fixed

@@ -119,14 +119,16 @@ public sealed class VaultService(
             .ToListAsync(ct)
             .ConfigureAwait(false);
 
-        var manageable = await TenantAuthorizationService.VaultsWithGrantAsync(db, userId, grantedVaultIds, Permission.Manage, ct).ConfigureAwait(false);
+        var permissions = await TenantAuthorizationService.VaultPermissionsAsync(db, userId, grantedVaultIds, ct).ConfigureAwait(false);
         var vaults = await db.Vaults
             .Where(v => v.TenantId == tenantId && grantedVaultIds.Contains(v.Id))
             .OrderBy(v => v.Name)
             .Select(v => new { v.Id, v.Name, v.ProtectionMode, v.CreatedAt, v.AgentAccessAllowed })
             .ToListAsync(ct)
             .ConfigureAwait(false);
-        return [.. vaults.Select(v => new VaultSummary(v.Id, v.Name, v.ProtectionMode, v.CreatedAt, v.AgentAccessAllowed, manageable.Contains(v.Id)))];
+        return [.. vaults.Select(v => new VaultSummary(
+            v.Id, v.Name, v.ProtectionMode, v.CreatedAt, v.AgentAccessAllowed,
+            CanManage: permissions[v.Id] >= Permission.Manage, CanWrite: permissions[v.Id] >= Permission.Write))];
     }
 
     public async Task SetAgentAccessAsync(Guid userId, Guid vaultId, bool allowed, CancellationToken ct = default)

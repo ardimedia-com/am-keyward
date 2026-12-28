@@ -26,6 +26,12 @@ else if (vaults is null)
 }
 else
 {
+    @* On top, not in the status line below the entries: on a phone, or with a vault open, that one is out of sight. *@
+    @if (linkNotAvailable)
+    {
+        <div class="notice notice-error" role="alert">@Loc["Vault.Link.NotAvailable"]</div>
+    }
+
     @* Global search across ALL vaults of the user (personal and team): matches the item name and the
        decrypted content fields (URL, username, note, value) — not login passwords. *@
     <div class="ws-search">
@@ -130,14 +136,14 @@ else
                 @* ---------- Vault/folder selected: TABBED — «Einträge» (two-pane: list left, entry detail /
                    add form right) / «Tresor-Einstellungen» (the work areas). Bar + content render as ONE
                    bordered tab area (KeywardTabBar's ChildContent mode). ---------- *@
-                <KeywardTabBar Tabs="@VaultTabs" Active="@vaultTab" ActiveChanged="@(t => vaultTab = t)" Fill="true">
+                <KeywardTabBar Tabs="@VaultTabs" Active="@ActiveTab" ActiveChanged="@(t => vaultTab = t)" Fill="true">
                 <TitleContent>
                     <KeywardIcon Name="@(SelectedFolder is not null ? "folder" : SelectedIsTeam ? "users" : "lock")" Size="18" />
                     <span class="kw-tab-area-name">@ContentTitle</span>
                 </TitleContent>
                 <ChildContent>
 
-                @if (vaultTab == "entries")
+                @if (ActiveTab == "entries")
                 {
                     @* Two panes, stacked (owner 2026-10-14; before: side by side): the entry list on top, below it
                        the selected entry's detail (edit/delete, no close), the add form, or a pick-one hint. They
@@ -171,9 +177,12 @@ else
                             else
                             {
                                 <div class="card">
-                                    <div class="row add-row">
-                                        <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
-                                    </div>
+                                    @if (SelectedCanWrite)
+                                    {
+                                        <div class="row add-row">
+                                            <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
+                                        </div>
+                                    }
                                     <div class="empty-state">
                                         <KeywardIcon Name="key" Size="28" />
                                         <p>@Loc["Vault.Items.SelectHint"]</p>
@@ -318,68 +327,72 @@ else
 
                 }
 
-                <KeywardArea Title="@FoldersTitle" Icon="folder" RememberKey="keyward.vaults.folders">
-                    @if (SelectedFolder is { } current)
-                    {
-                        @* Only the folder the user is on: rename it, add a subfolder, or delete it. *@
-                        <div class="field folder-field">
-                            <label for="kw-folder-rename">@Loc["Common.Name"]</label>
-                            <span class="row">
-                                <input id="kw-folder-rename" @bind="folderRenameValue" />
-                                <button class="btn-ghost btn-sm" @onclick="() => RenameFolderAsync(current.Id)" disabled="@(busy || string.IsNullOrWhiteSpace(folderRenameValue))">@Loc["Common.Rename"]</button>
-                            </span>
-                        </div>
-                        <div class="field folder-field">
-                            <label for="kw-folder-sub">@Loc["Vault.Folders.NewSub"]</label>
-                            <span class="row">
-                                <input id="kw-folder-sub" @bind="newFolderName" />
+                @* Folders and import change the vault: for who may write to it. *@
+                @if (SelectedCanWrite)
+                {
+                    <KeywardArea Title="@FoldersTitle" Icon="folder" RememberKey="keyward.vaults.folders">
+                        @if (SelectedFolder is { } current)
+                        {
+                            @* Only the folder the user is on: rename it, add a subfolder, or delete it. *@
+                            <div class="field folder-field">
+                                <label for="kw-folder-rename">@Loc["Common.Name"]</label>
+                                <span class="row">
+                                    <input id="kw-folder-rename" @bind="folderRenameValue" />
+                                    <button class="btn-ghost btn-sm" @onclick="() => RenameFolderAsync(current.Id)" disabled="@(busy || string.IsNullOrWhiteSpace(folderRenameValue))">@Loc["Common.Rename"]</button>
+                                </span>
+                            </div>
+                            <div class="field folder-field">
+                                <label for="kw-folder-sub">@Loc["Vault.Folders.NewSub"]</label>
+                                <span class="row">
+                                    <input id="kw-folder-sub" @bind="newFolderName" />
+                                    <button class="btn-ghost btn-sm" @onclick="AddFolderAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newFolderName))">@Loc["Vault.Folders.Add"]</button>
+                                </span>
+                            </div>
+                            <div class="danger-zone">
+                                @if (confirmDeleteFolderId == current.Id)
+                                {
+                                    <span>@Loc["Vault.Folders.ConfirmDelete"]</span>
+                                    <div class="row confirm-actions">
+                                        <button class="btn-danger btn-sm" @onclick="() => DeleteFolderAsync(current.Id)" disabled="@busy">@Loc["Common.Yes"]</button>
+                                        <button class="btn-ghost btn-sm" @onclick="() => confirmDeleteFolderId = null">@Loc["Common.Cancel"]</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button class="btn-danger btn-sm" @onclick="() => confirmDeleteFolderId = current.Id" disabled="@busy">@Loc["Common.DeleteEllipsis"]</button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="muted">@Loc["Vault.Folders.Desc"]</p>
+                            <div class="row">
+                                <input @bind="newFolderName" placeholder="@(Loc["Vault.Folders.NewName"])" aria-label="@(Loc["Vault.Folders.NewName"])" class="input-narrow" />
                                 <button class="btn-ghost btn-sm" @onclick="AddFolderAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newFolderName))">@Loc["Vault.Folders.Add"]</button>
-                            </span>
-                        </div>
-                        <div class="danger-zone">
-                            @if (confirmDeleteFolderId == current.Id)
-                            {
-                                <span>@Loc["Vault.Folders.ConfirmDelete"]</span>
-                                <div class="row confirm-actions">
-                                    <button class="btn-danger btn-sm" @onclick="() => DeleteFolderAsync(current.Id)" disabled="@busy">@Loc["Common.Yes"]</button>
-                                    <button class="btn-ghost btn-sm" @onclick="() => confirmDeleteFolderId = null">@Loc["Common.Cancel"]</button>
-                                </div>
-                            }
-                            else
-                            {
-                                <button class="btn-danger btn-sm" @onclick="() => confirmDeleteFolderId = current.Id" disabled="@busy">@Loc["Common.DeleteEllipsis"]</button>
-                            }
-                        </div>
-                    }
-                    else
-                    {
-                        <p class="muted">@Loc["Vault.Folders.Desc"]</p>
-                        <div class="row">
-                            <input @bind="newFolderName" placeholder="@(Loc["Vault.Folders.NewName"])" aria-label="@(Loc["Vault.Folders.NewName"])" class="input-narrow" />
-                            <button class="btn-ghost btn-sm" @onclick="AddFolderAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newFolderName))">@Loc["Vault.Folders.Add"]</button>
-                        </div>
-                    }
-                </KeywardArea>
+                            </div>
+                        }
+                    </KeywardArea>
 
-                <KeywardArea Title="@Loc["Vault.Import.Title"]" Icon="upload" RememberKey="keyward.vaults.import">
-                    <p class="muted">@Loc["Vault.Import.Desc"]</p>
-                    @* A bare <InputFile> renders the BROWSER's own control — «Choose File / No file
-                       chosen» in the browser's language, unstyleable, and no hint that a file can be
-                       dropped. The real input is stretched transparently over the zone instead, so a
-                       click AND a drop both hit it natively — no JavaScript. It stays a real, focusable
-                       form control (transparent, never display:none), so the accessibility semantics
-                       are unchanged.
-                       This is deliberately Keyward's OWN control rather than am.ui's AmFileDrop: this
-                       package ships to nuget.org, and pulling in an am-private UI library would make it
-                       unrestorable for anyone outside. *@
-                    <label class="kw-file-drop">
-                        <InputFile class="kw-file-drop-input" OnChange="OnImportFileAsync"
-                                   accept=".csv" disabled="@busy"
-                                   aria-label="@Loc["Vault.Import.Drop"]" title="" />
-                        <KeywardIcon Name="upload" />
-                        <span>@Loc["Vault.Import.Drop"]</span>
-                    </label>
-                </KeywardArea>
+                    <KeywardArea Title="@Loc["Vault.Import.Title"]" Icon="upload" RememberKey="keyward.vaults.import">
+                        <p class="muted">@Loc["Vault.Import.Desc"]</p>
+                        @* A bare <InputFile> renders the BROWSER's own control — «Choose File / No file
+                           chosen» in the browser's language, unstyleable, and no hint that a file can be
+                           dropped. The real input is stretched transparently over the zone instead, so a
+                           click AND a drop both hit it natively — no JavaScript. It stays a real, focusable
+                           form control (transparent, never display:none), so the accessibility semantics
+                           are unchanged.
+                           This is deliberately Keyward's OWN control rather than am.ui's AmFileDrop: this
+                           package ships to nuget.org, and pulling in an am-private UI library would make it
+                           unrestorable for anyone outside. *@
+                        <label class="kw-file-drop">
+                            <InputFile class="kw-file-drop-input" OnChange="OnImportFileAsync"
+                                       accept=".csv" disabled="@busy"
+                                       aria-label="@Loc["Vault.Import.Drop"]" title="" />
+                            <KeywardIcon Name="upload" />
+                            <span>@Loc["Vault.Import.Drop"]</span>
+                        </label>
+                    </KeywardArea>
+                }
 
                 @if (treeSel == "vault" && canExport)
                 {
@@ -468,19 +481,19 @@ else
         </div>
     };
 
-    // Move targets grouped by owner, so moving into or out of a personal vault is never a surprise.
+    // Move targets — the vaults the user may write to — grouped by owner, so moving into or out of a personal vault is never a surprise.
     private RenderFragment MoveVaultOptions => __builder =>
     {
         <optgroup label="@Loc["Vault.Group.Personal"]">
-            @foreach (var v in personalVaults)
+            @foreach (var v in personalVaults.Where(v => v.CanWrite))
             {
                 <option value="@v.Id">@v.Name</option>
             }
         </optgroup>
-        @if (teamVaults.Count > 0)
+        @if (teamVaults.Any(v => v.CanWrite))
         {
             <optgroup label="@Loc["Vault.Group.Team"]">
-                @foreach (var v in teamVaults)
+                @foreach (var v in teamVaults.Where(v => v.CanWrite))
                 {
                     <option value="@v.Id">@v.Name</option>
                 }
@@ -491,11 +504,20 @@ else
     // Detail-pane tabs: «Einträge» (add + item list) vs «Tresor-Einstellungen» (the work areas). The item
     // list stays on the left; this only tabs the right detail pane.
     private string vaultTab = "entries";
-    private IReadOnlyList<KeywardTab> VaultTabs =>
-    [
-        new("entries", Loc["Vault.Items.Title"], "key"),
-        new("settings", Loc["Vault.Manage.Title"], "settings"),
-    ];
+
+    // Who may only read finds nothing to set (unless they may export): then there is no settings tab, and the entries show.
+    private bool HasSettings => SelectedCanWrite || (treeSel == "vault" && canExport);
+
+    private string ActiveTab => HasSettings ? vaultTab : "entries";
+
+    private IReadOnlyList<KeywardTab> VaultTabs
+    {
+        get
+        {
+            KeywardTab entries = new("entries", Loc["Vault.Items.Title"], "key");
+            return HasSettings ? [entries, new("settings", Loc["Vault.Manage.Title"], "settings")] : [entries];
+        }
+    }
 
     private Guid? actorUserId;
     private Guid tenantId;
@@ -588,6 +610,9 @@ else
     // always true when status is set; the field keeps its shape so the few error sites stay unchanged.
     private (string Text, bool IsError)? status;
 
+    // The page was opened with a link to an entry that is gone or may not be read; shown until the next action.
+    private bool linkNotAvailable;
+
     /// <summary>Success feedback: a transient toast (via the notifier). Clears any lingering inline error.</summary>
     private void Ok(string text)
     {
@@ -601,6 +626,9 @@ else
     private bool SelectedCanManage => selectedVaultId is { } id && CanManage(id);
 
     private bool CanManage(Guid vaultId) => vaults?.FirstOrDefault(v => v.Id == vaultId)?.CanManage == true;
+
+    // Adding, changing, moving and deleting entries and folders; who may only read is not offered any of it.
+    private bool SelectedCanWrite => vaults?.FirstOrDefault(v => v.Id == selectedVaultId)?.CanWrite == true;
 
     private bool SelectedVaultAgentAccess => vaults?.FirstOrDefault(v => v.Id == selectedVaultId)?.AgentAccessAllowed ?? false;
 
@@ -623,7 +651,7 @@ else
         {
             var padding = $"{1.7 + (depth - 1) * 1.1:0.0#}rem".Replace(',', '.');
             <button class="tree-node tree-child @(treeSel == f.Id.ToString() ? "active" : "") @(dragOverKey == f.Id.ToString() ? "drag-over" : "")" style="padding-left:@padding"
-                    draggable="true" @onclick="() => SelectFolder(f.Id.ToString())"
+                    draggable="@(SelectedCanWrite ? "true" : "false")" @onclick="() => SelectFolder(f.Id.ToString())"
                     @ondragstart="() => dragFolderId = f.Id" @ondragend="() => { dragFolderId = null; dragOverKey = null; }"
                     @ondragover:preventDefault="true" @ondragenter="() => dragOverKey = f.Id.ToString()" @ondragleave="() => dragOverKey = null"
                     @ondrop="() => DropOnFolderAsync(f.Id)">
@@ -683,7 +711,7 @@ else
                 <div class="list-rows">
                     @foreach (var item in FilteredItems)
                     {
-                        <button class="list-row @(selectedItemIds.Contains(item.Id) ? "selected" : "")" draggable="true"
+                        <button class="list-row @(selectedItemIds.Contains(item.Id) ? "selected" : "")" draggable="@(SelectedCanWrite ? "true" : "false")"
                                 @onclick="e => RowClickAsync(e, item)" disabled="@busy"
                                 @ondragstart="() => dragItemId = item.Id" @ondragend="() => { dragItemId = null; dragOverKey = null; }">
                             <KeywardIcon Name="@TypeIcon(item.Type)" Size="17" />
@@ -708,15 +736,21 @@ else
             <div class="row item-detail-head">
                 <h3 class="item-detail-title"><KeywardIcon Name="@TypeIcon(detail!.Type)" Size="18" />@detail.Name</h3>
                 <div class="row">
-                    <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
+                    @if (SelectedCanWrite)
+                    {
+                        <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
+                    }
                     <button class="icon-btn" title="@Loc["Vault.CopyLink"]" aria-label="@Loc["Vault.CopyLink"]" @onclick="CopyItemLinkAsync"><KeywardIcon Name="@(copiedKey == "link" ? "check" : "link")" Size="15" /></button>
                     @if (CanViewAudit(detail.VaultId))
                     {
                         @* Who opened, showed or copied this entry (T2350): the audit page, filtered to it. *@
                         <a class="icon-btn" href="@ItemAuditLink(detail)" title="@Loc["Vault.AuditTrail"]" aria-label="@Loc["Vault.AuditTrail"]"><KeywardIcon Name="scroll-text" Size="15" /></a>
                     }
-                    <button class="btn-ghost btn-sm" @onclick="() => EditItemAsync(detail.Id)" disabled="@busy">@Loc["Common.Edit"]</button>
-                    <button class="btn-danger btn-sm" @onclick="() => confirmDeleteItem = true" disabled="@busy">@Loc["Common.DeleteEllipsis"]</button>
+                    @if (SelectedCanWrite)
+                    {
+                        <button class="btn-ghost btn-sm" @onclick="() => EditItemAsync(detail.Id)" disabled="@busy">@Loc["Common.Edit"]</button>
+                        <button class="btn-danger btn-sm" @onclick="() => confirmDeleteItem = true" disabled="@busy">@Loc["Common.DeleteEllipsis"]</button>
+                    }
                 </div>
             </div>
             @if (confirmDeleteItem)
@@ -812,27 +846,30 @@ else
                 }
             </div>
 
-            @* Move to another folder — or another vault (re-encrypted there by the service). *@
-            <KeywardArea Title="@Loc["Vault.Move.Action"]" Icon="folder" Class="item-move" RememberKey="keyward.vaults.item-move">
-                <div class="move-panel">
-                    <span class="muted small-label">@Loc["Vault.Move.Label"]</span>
-                    <select @bind="moveVaultId" @bind:after="LoadMoveFoldersAsync" aria-label="@(Loc["Vault.Move.Label"])" class="move-select" disabled="@busy">
-                        @MoveVaultOptions
-                    </select>
-                    <select @bind="moveFolderId" aria-label="@(Loc["Vault.Field.Folder"])" class="move-select">
-                        <option value="">@Loc["Vault.Field.NoFolder"]</option>
-                        @foreach (var (folder, depth) in FlattenedMoveFolders())
-                        {
-                            <option value="@folder.Id">@(new string(' ', depth * 3))@folder.Name</option>
-                        }
-                    </select>
-                    <button class="btn-ghost btn-sm" @onclick="MoveCurrentAsync" disabled="@busy">@Loc["Vault.Move.Action"]</button>
-                </div>
-            </KeywardArea>
+            @if (SelectedCanWrite)
+            {
+                @* Move to another folder — or another vault (re-encrypted there by the service). *@
+                <KeywardArea Title="@Loc["Vault.Move.Action"]" Icon="folder" Class="item-move" RememberKey="keyward.vaults.item-move">
+                    <div class="move-panel">
+                        <span class="muted small-label">@Loc["Vault.Move.Label"]</span>
+                        <select @bind="moveVaultId" @bind:after="LoadMoveFoldersAsync" aria-label="@(Loc["Vault.Move.Label"])" class="move-select" disabled="@busy">
+                            @MoveVaultOptions
+                        </select>
+                        <select @bind="moveFolderId" aria-label="@(Loc["Vault.Field.Folder"])" class="move-select">
+                            <option value="">@Loc["Vault.Field.NoFolder"]</option>
+                            @foreach (var (folder, depth) in FlattenedMoveFolders())
+                            {
+                                <option value="@folder.Id">@(new string(' ', depth * 3))@folder.Name</option>
+                            }
+                        </select>
+                        <button class="btn-ghost btn-sm" @onclick="MoveCurrentAsync" disabled="@busy">@Loc["Vault.Move.Action"]</button>
+                    </div>
+                </KeywardArea>
+            }
 
             @* Earlier versions (T2351): what changed, view one (audited), restore it as a new version. *@
             <KeywardArea Title="@Loc["History.Title"]" Icon="history" Class="item-history" RememberKey="keyward.vaults.item-history">
-                <VersionHistoryPanel @key="detail.Id" Load="LoadItemHistoryAsync" View="ViewItemVersionAsync" Restore="RestoreItemVersionAsync"
+                <VersionHistoryPanel @key="detail.Id" Load="LoadItemHistoryAsync" View="ViewItemVersionAsync" Restore="@(SelectedCanWrite ? RestoreItemVersionAsync : null)"
                                      OnRestored="ShowRestoredItemAsync" />
             </KeywardArea>
         </div>
@@ -1013,18 +1050,23 @@ else
     }
 
     /// <summary>Opens the item named by the <c>?item=</c> query parameter (a Base62 public id), selecting its
-    /// vault first. Returns false when there is no such parameter or it doesn't resolve to a readable item.</summary>
+    /// vault first. Returns false when there is no such parameter or it doesn't resolve to a readable item; the latter is
+    /// said on the page. «Does not exist» and «no access» read the same on purpose (no existence leak).</summary>
     private async Task<bool> TryOpenLinkedItemAsync()
     {
         var code = QueryValue(Nav.Uri, KeywardRoutes.ItemQueryParam);
-        if (string.IsNullOrEmpty(code) || !Base62Guid.TryDecode(code, out var publicId))
+        if (string.IsNullOrEmpty(code))
         {
             return false;
         }
 
-        var d = await VaultService.GetItemByPublicIdAsync(actorUserId!.Value, publicId);
+        // Resolved first: opening an entry the user may not read is refused with an exception, which would tell that it exists.
+        var d = Base62Guid.TryDecode(code, out var publicId) && await VaultService.ResolveItemLinkAsync(actorUserId!.Value, publicId) is not null
+            ? await VaultService.GetItemByPublicIdAsync(actorUserId!.Value, publicId)
+            : null;
         if (d is null)
         {
+            linkNotAvailable = true;
             return false;
         }
 
@@ -1617,6 +1659,7 @@ else
         if (busy || actorUserId is null || !precondition) return;
         busy = true;
         status = null;
+        linkNotAvailable = false;
         try { await action(); }
         catch (Exception ex) { status = (UserFacingError.Describe(ex, Loc, Logger), true); }
         finally { busy = false; }
@@ -1724,6 +1767,13 @@ else
     /// range from the last toggled row within the currently visible order.</summary>
     private async Task RowClickAsync(MouseEventArgs e, VaultItemSummary item)
     {
+        // Selecting several entries serves moving them, so who may only read just opens the entry.
+        if (!SelectedCanWrite)
+        {
+            await ViewItemAsync(item.Id);
+            return;
+        }
+
         if (e.CtrlKey || e.MetaKey)
         {
             ToggleSelect(item.Id);

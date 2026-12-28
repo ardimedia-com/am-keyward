@@ -27,6 +27,9 @@ public class VaultSharingTests
     // The row of a person or group that has access, in the area «Share».
     private const string ShareRow = "share-principal";
 
+    // The notice for a link that opens nothing (the English default text).
+    private const string NotAvailable = "This entry no longer exists, or you have no access to it.";
+
     private static readonly string ConnectionString = TestConfig.ConnectionString;
 
     [TestMethod, TestCategory("Integration")]
@@ -155,6 +158,8 @@ public class VaultSharingTests
         var tenantId = Guid.NewGuid();
         var creator = Guid.NewGuid();
         var reader = Guid.NewGuid();
+        var writer = Guid.NewGuid();
+        var outsider = Guid.NewGuid();
         await using var provider = BuildProvider(services =>
         {
             services.AddLogging();
@@ -175,7 +180,7 @@ public class VaultSharingTests
         {
             var db = seed.ServiceProvider.GetRequiredService<KeywardDbContext>();
             db.Tenants.Add(new Am.Keyward.Core.Domain.Identity.Tenant(tenantId, "readers", isSystemTenant: true, DateTimeOffset.UtcNow));
-            foreach (var member in new[] { creator, reader })
+            foreach (var member in new[] { creator, reader, writer, outsider })
             {
                 db.TenantMemberships.Add(new Am.Keyward.Core.Domain.Identity.TenantMembership(Guid.NewGuid(), tenantId, member, TenantRole.Member, DateTimeOffset.UtcNow));
             }
@@ -191,10 +196,29 @@ public class VaultSharingTests
             var itemId = await vaults.AddItemAsync(new AddVaultItemCommand(creator, vaultId, null, ItemType.Generic, "Parcel portal", "team-secret"));
             publicId = (await vaults.GetItemAsync(creator, itemId))!.PublicId;
             await vaults.ShareWithUserAsync(new ShareVaultWithUserCommand(creator, tenantId, vaultId, reader, Permission.Read));
+            await vaults.ShareWithUserAsync(new ShareVaultWithUserCommand(creator, tenantId, vaultId, writer, Permission.Write));
         }
 
-        Assert.Contains("Parcel portal", await RenderAsync<VaultWorkspace>(reader));
-        if (!byLink)
+        var page = await RenderAsync<VaultWorkspace>(reader);
+        Assert.Contains("Parcel portal", page);
+
+        // What changes entries is offered to who may write, not to a reader.
+        string[] changes = byLink ? ["item-move", "btn-danger", "draggable=\"true\""] : ["add-row", "draggable=\"true\""];
+        var asWriter = await RenderAsync<VaultWorkspace>(writer);
+        foreach (var change in changes)
+        {
+            Assert.Contains(change, asWriter);
+            Assert.DoesNotContain(change, page);
+        }
+
+        if (byLink)
+        {
+            // No access and no such entry read the same: a notice, never whether the entry exists.
+            Assert.Contains(NotAvailable, await RenderAsync<VaultWorkspace>(outsider));
+            publicId = Guid.NewGuid();
+            Assert.Contains(NotAvailable, await RenderAsync<VaultWorkspace>(reader));
+        }
+        else
         {
             // Sharing, renaming and deleting are for who manages the vault; the page of a reader does not offer them.
             var asManager = await RenderAsync<VaultSettings>(creator);
@@ -203,13 +227,19 @@ public class VaultSharingTests
             Assert.DoesNotContain(ShareRow, asReader);
             Assert.Contains("danger-zone", asManager);
             Assert.DoesNotContain("danger-zone", asReader);
+
+            // Folders and import need Write; a reader has no settings at all and gets the entries.
+            Assert.Contains("kw-file-drop", await RenderAsync<VaultSettings>(writer));
+            Assert.DoesNotContain("kw-file-drop", asReader);
+            Assert.Contains("entries-list", asReader);
         }
 
         async Task<string> RenderAsync<TPage>(Guid userId) where TPage : VaultWorkspace
         {
             await using var scope = (AsyncServiceScope)ScopeFor(provider, tenantId, userId);
             var shared = await scope.ServiceProvider.GetRequiredService<IVaultService>().ListSharedVaultsAsync(userId, tenantId);
-            Assert.AreEqual(userId == creator, shared.Single().CanManage);
+            Assert.AreEqual(userId == outsider ? 0 : 1, shared.Count);
+            Assert.IsTrue(shared.All(v => v.CanManage == (userId == creator) && v.CanWrite == (userId != reader)));
             ((FixedNavigation)scope.ServiceProvider.GetRequiredService<NavigationManager>())
                 .Open(byLink ? $"vaults?{KeywardRoutes.ItemQueryParam}={Base62Guid.Encode(publicId)}" : "vaults");
             await using var renderer = new HtmlRenderer(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<ILoggerFactory>());

@@ -36,8 +36,9 @@ public sealed record AddVaultItemCommand(Guid UserId, Guid VaultId, Guid? Folder
 public sealed record UpdateVaultItemCommand(Guid UserId, Guid ItemId, string Name, Guid? FolderId, string Content, Guid? ExpectedVersionId = null);
 
 /// <summary>A vault as a list shows it. <paramref name="CanManage"/>: the user the list is for may rename, share and delete
-/// it (always true for a personal vault, which is its owner's).</summary>
-public sealed record VaultSummary(Guid Id, string Name, ProtectionMode ProtectionMode, DateTimeOffset CreatedAt, bool AgentAccessAllowed = false, bool CanManage = true);
+/// it; <paramref name="CanWrite"/>: they may add, change, move and delete its entries and folders (both always true for a
+/// personal vault, which is its owner's).</summary>
+public sealed record VaultSummary(Guid Id, string Name, ProtectionMode ProtectionMode, DateTimeOffset CreatedAt, bool AgentAccessAllowed = false, bool CanManage = true, bool CanWrite = true);
 
 public sealed record VaultItemSummary(Guid Id, Guid? FolderId, ItemType Type, string Name, DateTimeOffset CreatedAt);
 
