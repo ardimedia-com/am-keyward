@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.41.3-preview] - 2026-12-28
+
 ### Changed
 
 - **Who may only read a team vault is no longer offered what would be refused.** Adding, editing, moving and deleting
