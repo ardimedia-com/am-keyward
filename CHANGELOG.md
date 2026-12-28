@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.41.2-preview] - 2026-12-28
+
 ### Fixed
 
 - **The vault page opens for users who may only read or write a team vault.** Opening such a vault, or an entry by its link,
