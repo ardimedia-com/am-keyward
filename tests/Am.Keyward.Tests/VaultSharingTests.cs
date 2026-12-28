@@ -4,8 +4,16 @@ using Am.Keyward.Core.Application;
 using Am.Keyward.Core.Domain;
 using Am.Keyward.Infrastructure;
 using Am.Keyward.Infrastructure.Persistence;
+using Am.Keyward.Core.Support;
+using Am.Keyward.Ui.Blazor;
+using Am.Keyward.Ui.Blazor.Vaults;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
+using NSubstitute;
 
 namespace Am.Keyward.Tests;
 
@@ -16,6 +24,9 @@ namespace Am.Keyward.Tests;
 [TestClass]
 public class VaultSharingTests
 {
+    // The row of a person or group that has access, in the area «Share».
+    private const string ShareRow = "share-principal";
+
     private static readonly string ConnectionString = TestConfig.ConnectionString;
 
     [TestMethod, TestCategory("Integration")]
@@ -135,10 +146,82 @@ public class VaultSharingTests
             vaults.UpdateItemAsync(new UpdateVaultItemCommand(creator, itemId, "x", folderInB, "y")));
     }
 
-    private static ServiceProvider BuildProvider()
+    /// <summary>The vault page of a user who may only read the shared vault: opening an entry by its link, and the vault itself.</summary>
+    [TestMethod, TestCategory("Integration")]
+    [DataRow(true, DisplayName = "by the link of an entry")]
+    [DataRow(false, DisplayName = "the only vault opens by itself")]
+    public async Task Vault_page_opens_for_a_user_who_may_only_read(bool byLink)
+    {
+        var tenantId = Guid.NewGuid();
+        var creator = Guid.NewGuid();
+        var reader = Guid.NewGuid();
+        await using var provider = BuildProvider(services =>
+        {
+            services.AddLogging();
+            services.AddKeywardUi();
+            var workspace = Substitute.For<IKeywardWorkspaceContext>();
+            workspace.TenantId.Returns(tenantId);
+            services.AddScoped(_ => workspace);
+            services.AddScoped<NavigationManager, FixedNavigation>();
+            services.AddScoped(_ => Substitute.For<IJSRuntime>());
+        });
+        if (!await CanConnectAsync(provider))
+        {
+            Assert.Inconclusive("SQL Server not reachable — skipping integration test.");
+            return;
+        }
+
+        using (var seed = ScopeFor(provider, tenantId, creator))
+        {
+            var db = seed.ServiceProvider.GetRequiredService<KeywardDbContext>();
+            db.Tenants.Add(new Am.Keyward.Core.Domain.Identity.Tenant(tenantId, "readers", isSystemTenant: true, DateTimeOffset.UtcNow));
+            foreach (var member in new[] { creator, reader })
+            {
+                db.TenantMemberships.Add(new Am.Keyward.Core.Domain.Identity.TenantMembership(Guid.NewGuid(), tenantId, member, TenantRole.Member, DateTimeOffset.UtcNow));
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        Guid publicId;
+        using (var scope = ScopeFor(provider, tenantId, creator))
+        {
+            var vaults = scope.ServiceProvider.GetRequiredService<IVaultService>();
+            var vaultId = await vaults.CreateTenantVaultAsync(new CreateTenantVaultCommand(creator, tenantId, "Team Vault"));
+            var itemId = await vaults.AddItemAsync(new AddVaultItemCommand(creator, vaultId, null, ItemType.Generic, "Parcel portal", "team-secret"));
+            publicId = (await vaults.GetItemAsync(creator, itemId))!.PublicId;
+            await vaults.ShareWithUserAsync(new ShareVaultWithUserCommand(creator, tenantId, vaultId, reader, Permission.Read));
+        }
+
+        Assert.Contains("Parcel portal", await RenderAsync<VaultWorkspace>(reader));
+        if (!byLink)
+        {
+            // Sharing, renaming and deleting are for who manages the vault; the page of a reader does not offer them.
+            var asManager = await RenderAsync<VaultSettings>(creator);
+            var asReader = await RenderAsync<VaultSettings>(reader);
+            Assert.Contains(ShareRow, asManager);
+            Assert.DoesNotContain(ShareRow, asReader);
+            Assert.Contains("danger-zone", asManager);
+            Assert.DoesNotContain("danger-zone", asReader);
+        }
+
+        async Task<string> RenderAsync<TPage>(Guid userId) where TPage : VaultWorkspace
+        {
+            await using var scope = (AsyncServiceScope)ScopeFor(provider, tenantId, userId);
+            var shared = await scope.ServiceProvider.GetRequiredService<IVaultService>().ListSharedVaultsAsync(userId, tenantId);
+            Assert.AreEqual(userId == creator, shared.Single().CanManage);
+            ((FixedNavigation)scope.ServiceProvider.GetRequiredService<NavigationManager>())
+                .Open(byLink ? $"vaults?{KeywardRoutes.ItemQueryParam}={Base62Guid.Encode(publicId)}" : "vaults");
+            await using var renderer = new HtmlRenderer(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<ILoggerFactory>());
+            return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<TPage>()).ToHtmlString());
+        }
+    }
+
+    private static ServiceProvider BuildProvider(Action<IServiceCollection>? more = null)
     {
         var services = new ServiceCollection();
         services.AddKeyward(ConnectionString, RandomNumberGenerator.GetBytes(32), "test-kek:v1");
+        more?.Invoke(services);
         return services.BuildServiceProvider();
     }
 
@@ -150,9 +233,25 @@ public class VaultSharingTests
 
     private static IServiceScope ScopeFor(ServiceProvider provider, Guid tenantId, Guid userId)
     {
-        var scope = provider.CreateScope();
+        var scope = provider.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<ITenantScopeSetter>().SetTenant(tenantId);
         scope.ServiceProvider.GetRequiredService<IUserScopeSetter>().SetUser(userId);
         return scope;
+    }
+
+    // The page on its tab «Vault settings», which a static render cannot click.
+    private sealed class VaultSettings : VaultWorkspace
+    {
+        public VaultSettings() => typeof(VaultWorkspace)
+            .GetField("vaultTab", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(this, "settings");
+    }
+
+    private sealed class FixedNavigation : NavigationManager
+    {
+        public FixedNavigation() => this.Initialize("https://keyward.test/", "https://keyward.test/");
+
+        public void Open(string relativeUri) => this.Uri = this.ToAbsoluteUri(relativeUri).ToString();
+
+        protected override void NavigateToCore(string uri, NavigationOptions options) => this.Open(uri);
     }
 }

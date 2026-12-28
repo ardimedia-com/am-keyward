@@ -185,7 +185,8 @@ else
                 }
                 else
                 {
-                @if (treeSel == "vault")
+                @* Renaming, deleting and sharing are for who manages the vault; who may only read or write gets its entries. *@
+                @if (treeSel == "vault" && SelectedCanManage)
                 {
                     <KeywardArea Title="@Loc["Vault.Manage.Title"]" Icon="settings" RememberKey="keyward.vaults.manage">
                         <p class="muted">@Loc["Vault.Manage.Desc"]</p>
@@ -597,6 +598,10 @@ else
 
     private string SelectedVaultName => vaults?.FirstOrDefault(v => v.Id == selectedVaultId)?.Name ?? "";
 
+    private bool SelectedCanManage => selectedVaultId is { } id && CanManage(id);
+
+    private bool CanManage(Guid vaultId) => vaults?.FirstOrDefault(v => v.Id == vaultId)?.CanManage == true;
+
     private bool SelectedVaultAgentAccess => vaults?.FirstOrDefault(v => v.Id == selectedVaultId)?.AgentAccessAllowed ?? false;
 
     private VaultFolderSummary? SelectedFolder =>
@@ -995,16 +1000,16 @@ else
         // Personal vaults are always exportable by their owner; team vaults only by tenant admins (the
         // same operator predicate that gates group management). The service enforces this again.
         canExportTeam = await GroupService.CanManageGroupsAsync(actorUserId.Value, tenantId);
-        // A deep link (?item=<base62 public id>) opens that item straight away and picks its vault.
-        if (await TryOpenLinkedItemAsync())
+        // Guarded like a click: what cannot be opened is said on the page instead of ending it.
+        await RunAsync(async () =>
         {
-            return;
-        }
-        // A single vault is the common case — open it right away instead of showing a one-node tree.
-        if (vaults is { Count: 1 })
-        {
-            await SelectVaultAsync(vaults[0].Id);
-        }
+            // A deep link (?item=<base62 public id>) opens that item straight away and picks its vault. Without one, a single
+            // vault is the common case — open it right away instead of showing a one-node tree.
+            if (!await TryOpenLinkedItemAsync() && vaults is { Count: 1 })
+            {
+                await SelectVaultAsync(vaults[0].Id);
+            }
+        }, true);
     }
 
     /// <summary>Opens the item named by the <c>?item=</c> query parameter (a Base62 public id), selecting its
@@ -1057,7 +1062,11 @@ else
         ClearSelection();
         ResetItemForm();
         await ReloadContentsAsync();
-        if (IsTeamVault(vaultId))
+        // Who has access is shown to who manages the vault only; the service refuses it to everyone else.
+        shareCandidates = [];
+        shareGroups = [];
+        shares = null;
+        if (IsTeamVault(vaultId) && CanManage(vaultId))
         {
             shareCandidates = await VaultService.ListShareCandidatesAsync(actorUserId!.Value, tenantId);
             shareGroups = await GroupService.ListGroupsAsync(actorUserId!.Value, tenantId);

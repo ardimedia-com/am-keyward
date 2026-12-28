@@ -5,6 +5,13 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- **The vault page opens for users who may only read or write a team vault.** Opening such a vault, or an entry by its link,
+  ended with the error page: the page always loaded the list of who has access, which needs Manage. That list, sharing,
+  renaming and deleting are now shown to who manages the vault only (`VaultSummary.CanManage`), and an entry that cannot be
+  opened from a link is reported on the page instead of ending it.
+
 ## [0.41.1-preview] - 2026-12-15
 
 ### Fixed
