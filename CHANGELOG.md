@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.42.3-preview] - 2026-12-31
+
 ### Changed
 - **The area a page is opened for starts open** instead of everything collapsed: open requests (now first) and the history on
   the emergency access page, the requests per day in an application's statistics, the own AI agent tokens. An area someone
