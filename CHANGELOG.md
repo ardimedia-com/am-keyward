@@ -5,6 +5,25 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **A search keeps its results.** On the vaults and the applications page a hit opens below the result list, which stays with
+  the search text, and the open hit is marked; the next hit is one click away. Clearing the search leaves the user at the entry, in
+  its vault and folder. Picking a vault, folder or application in the tree ends the search (before, the results went on
+  covering what was picked).
+- **One search field per page.** The extra filter fields above the vaults, the entries and an application's keys are gone; the
+  search on the vaults page also finds vaults by name.
+- The open entry is marked in the entry list, and a link to an entry in a folder opens that folder.
+
+### Fixed
+
+- **Phone: all tabs of an application can be reached.** Those beyond the screen (client tokens, monitoring, statistics) were cut
+  off; the tabs wrap now. The values of a key scroll inside their card instead of leaving the screen, rows with many facts
+  (environments, client tokens, monitoring) wrap so the name and the buttons stay visible, and the tree makes room for the
+  results while a search is on.
+- The object column of the audit trail had no space between the kind and the name («EntryServer 1»).
+- Buttons and fields use the page's font in every host, and names in lists and trees are no longer cut off at the bottom.
+
 ## [0.41.3-preview] - 2026-12-28
 
 ### Changed

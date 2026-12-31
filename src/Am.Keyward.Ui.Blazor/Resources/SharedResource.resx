@@ -120,7 +120,6 @@
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Team vaults belong to the tenant and are shared with people via grants. You see the ones you own or were given access to. Sharing a vault lets a colleague read or edit its items.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Personal vaults are yours alone — nobody else can see them. Use them for your own logins, notes and secrets.</value></data>
   <data name="Vault.List.Empty" xml:space="preserve"><value>No vaults yet.</value></data>
-  <data name="Vault.Filter" xml:space="preserve"><value>Filter vaults…</value></data>
   <data name="Vault.NewNameTeam" xml:space="preserve"><value>New team vault name</value></data>
   <data name="Vault.NewNamePersonal" xml:space="preserve"><value>New vault name</value></data>
   <data name="Vault.Create" xml:space="preserve"><value>Create vault</value></data>
@@ -142,7 +141,6 @@
   <data name="Vault.Items.EditNamed" xml:space="preserve"><value>Edit “{0}”</value></data>
   <data name="Vault.Items.NamePlaceholder" xml:space="preserve"><value>e.g. GitHub</value></data>
   <data name="Vault.Items.Empty" xml:space="preserve"><value>No items yet — use “Add item”.</value></data>
-  <data name="Vault.Items.Filter" xml:space="preserve"><value>Filter items…</value></data>
   <data name="Vault.Field.Url" xml:space="preserve"><value>URL</value></data>
   <data name="Vault.Field.Username" xml:space="preserve"><value>Username</value></data>
   <data name="Vault.Field.Password" xml:space="preserve"><value>Password</value></data>
@@ -198,7 +196,6 @@
   <data name="Secret.Key" xml:space="preserve"><value>Key</value></data>
   <data name="Secret.Value" xml:space="preserve"><value>Value</value></data>
   <data name="Secret.Empty" xml:space="preserve"><value>No secrets yet — use “Add secret”.</value></data>
-  <data name="Secret.Filter" xml:space="preserve"><value>Filter secrets…</value></data>
   <data name="Secret.EnvWithValue" xml:space="preserve"><value>Environments with a value</value></data>
   <data name="Secret.None" xml:space="preserve"><value>none</value></data>
   <data name="Secret.Msg.Saved" xml:space="preserve"><value>Saved {0} in {1}.</value></data>
@@ -706,7 +703,7 @@
   <data name="BreakGlassStatus.Consumed" xml:space="preserve"><value>Consumed</value></data>
   <data name="BreakGlassStatus.Expired" xml:space="preserve"><value>Expired</value></data>
   <data name="Nav.BreakGlass" xml:space="preserve"><value>Emergency access</value></data>
-  <data name="Vault.Items.SelectHint" xml:space="preserve"><value>Select an entry on the left - or create a new one.</value></data>
+  <data name="Vault.Items.SelectHint" xml:space="preserve"><value>Select an entry - or create a new one.</value></data>
   <data name="App.Tab.Application" xml:space="preserve"><value>Application</value></data>
   <data name="App.Tab.Environments" xml:space="preserve"><value>Environments</value></data>
   <data name="App.Tab.Data" xml:space="preserve"><value>Data</value></data>

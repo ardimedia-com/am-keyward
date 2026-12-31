@@ -108,6 +108,11 @@
         display: block;
         overflow-y: visible;
     }
+
+    /* The tabs wrap: the framed area clips what is too wide, so tabs beyond the screen could not be reached at all. */
+    .kw-tabs {
+        flex-wrap: wrap;
+    }
 }
 
 .kw-tabs .kw-tab {

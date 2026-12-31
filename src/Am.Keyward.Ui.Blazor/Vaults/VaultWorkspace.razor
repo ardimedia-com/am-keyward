@@ -1,9 +1,11 @@
 @* Master-detail vault workspace. Left: a tree of vaults with their folder hierarchy ("All items" + nested
    folders, item counts). Right: content depends on the tree selection —
      · vault selected  -> intro + work areas (folders, import, add entry, settings/sharing), NO list
-     · "All items"     -> every item of the vault (title + filter pinned, rows scroll)
+     · "All items"     -> every item of the vault (title pinned, rows scroll)
      · folder selected -> the folder's areas (properties, import, add entry) followed by its items
-   Opening an item shows a two-column detail grid with copy/reveal; a global search spans all vaults. *@
+   Opening an item shows a two-column detail grid with copy/reveal. ONE search field spans all vaults: its result list
+   stays on screen while entries are opened from it (the detail shows below the list), until the search is cleared
+   or something in the tree is picked. *@
 @inject IVaultService VaultService
 @inject IAuditViewService AuditView
 @inject IGroupService GroupService
@@ -42,14 +44,9 @@ else
         }
     </div>
 
-    <div class="workspace">
+    <div class="workspace @(SearchActive ? "searching" : "")">
         @* ---------- Left: vault tree with nested folders ---------- *@
         <KeywardTreePane Title="@Loc["Vault.List.Title"]">
-
-            @if (vaults.Count > 8)
-            {
-                <input @bind="vaultFilter" @bind:event="oninput" placeholder="@(Loc["Vault.Filter"])" aria-label="@(Loc["Vault.Filter"])" class="vault-filter" />
-            }
 
             @* Two groups, each vault marked by its owner: personal (yours alone) and team (the organisation's). *@
             @VaultGroup(false)
@@ -66,43 +63,21 @@ else
         <section class="ws-main">
             @if (SearchActive)
             {
-                <div class="card list-card">
-                    <div class="list-head">
-                        <h3 class="search-title">@Loc["Vault.Search.Title"]</h3>
-                        @if (searchHits is { Count: > 0 })
-                        {
-                            <p class="muted search-count">@Loc["Vault.Search.Count", searchHits.Count]</p>
-                        }
+                @* The results stay while entries are opened from them: list on top, the picked entry below, sharing the
+                   height like the «Einträge» tab. Until one is open, the list has the whole height. *@
+                @if (EntryPaneOpen)
+                {
+                    <div class="entries-split">
+                        <div class="entries-list">@SearchResultsCard</div>
+                        <KeywardSplitter Direction="KeywardSplitDirection.Rows" Variable="--kw-entries-height" StorageKey="am-keyward.vault-entries-split"
+                                         Default="0.5" MinFirst="140" MinSecond="160" Label="@Loc["Common.Splitter.Height"]" />
+                        <div class="entries-detail">@EntryPane</div>
                     </div>
-                    @if (searchHits is null)
-                    {
-                        <p class="muted">@Loc["Common.Loading"]</p>
-                    }
-                    else if (searchHits.Count == 0)
-                    {
-                        <div class="empty-state">
-                            <KeywardIcon Name="search" Size="28" />
-                            <p>@Loc["Vault.Search.Empty"]</p>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="list-rows">
-                            @foreach (var hit in searchHits)
-                            {
-                                <button class="list-row" @onclick="() => OpenSearchHitAsync(hit)" disabled="@busy">
-                                    <KeywardIcon Name="@TypeIcon(hit.Type)" Size="17" />
-                                    <span class="list-row-name">@hit.Name</span>
-                                    <span class="list-row-meta">
-                                        <span class="badge">@hit.VaultName</span>
-                                        <span>@MatchedFieldLabel(hit.MatchedField)</span>
-                                        <KeywardIcon Name="chevron-right" Size="15" />
-                                    </span>
-                                </button>
-                            }
-                        </div>
-                    }
-                </div>
+                }
+                else
+                {
+                    @SearchResultsCard
+                }
             }
             else if (selectedVaultId is null)
             {
@@ -152,44 +127,7 @@ else
                         <div class="entries-list">@ItemListCard</div>
                         <KeywardSplitter Direction="KeywardSplitDirection.Rows" Variable="--kw-entries-height" StorageKey="am-keyward.vault-entries-split"
                                          Default="0.5" MinFirst="140" MinSecond="160" Label="@Loc["Common.Splitter.Height"]" />
-                        <div class="entries-detail">
-                            @if (itemMode == "add")
-                            {
-                                <div class="card">
-                                    <h3>@Loc["Vault.Items.Add"]</h3>
-                                    <div class="detail-grid">
-                                        @ItemFormFields(true)
-                                        <div class="row wide">
-                                            <button @onclick="SaveItemAsync" disabled="@(busy || string.IsNullOrWhiteSpace(fName) || (fType == ItemType.Login && !TotpInputValid))">@Loc["Common.Save"]</button>
-                                            <button class="btn-ghost" @onclick="BackToList">@Loc["Common.Cancel"]</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                            else if (itemMode == "edit" && detail is not null)
-                            {
-                                @ItemEditCard
-                            }
-                            else if (itemMode == "view" && detail is not null)
-                            {
-                                @ItemDetailCard
-                            }
-                            else
-                            {
-                                <div class="card">
-                                    @if (SelectedCanWrite)
-                                    {
-                                        <div class="row add-row">
-                                            <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
-                                        </div>
-                                    }
-                                    <div class="empty-state">
-                                        <KeywardIcon Name="key" Size="28" />
-                                        <p>@Loc["Vault.Items.SelectHint"]</p>
-                                    </div>
-                                </div>
-                            }
-                        </div>
+                        <div class="entries-detail">@EntryPane</div>
                     </div>
                 }
                 else
@@ -444,7 +382,7 @@ else
     {
         var group = team ? teamVaults : personalVaults;
         <div class="tree-group-label"><KeywardIcon Name="@(team ? "users" : "lock")" Size="13" />@(team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"])</div>
-        @foreach (var v in Filter(group, vaultFilter, x => x.Name))
+        @foreach (var v in group)
         {
             <button class="tree-node @(v.Id == selectedVaultId && treeSel == "vault" ? "active" : "") @(dragOverKey == v.Id.ToString() ? "drag-over" : "")"
                     title="@v.Name"
@@ -565,10 +503,6 @@ else
     private string folderRenameValue = "";
     private Guid? confirmDeleteFolderId;
 
-    // list filters
-    private string vaultFilter = "";
-    private string itemFilter = "";
-
     private string fName = "";
     private ItemType fType = ItemType.Login;
     private string fFolderId = "";
@@ -651,7 +585,7 @@ else
         {
             var padding = $"{1.7 + (depth - 1) * 1.1:0.0#}rem".Replace(',', '.');
             <button class="tree-node tree-child @(treeSel == f.Id.ToString() ? "active" : "") @(dragOverKey == f.Id.ToString() ? "drag-over" : "")" style="padding-left:@padding"
-                    draggable="@(SelectedCanWrite ? "true" : "false")" @onclick="() => SelectFolder(f.Id.ToString())"
+                    draggable="@(SelectedCanWrite ? "true" : "false")" @onclick="() => OnFolderClick(f.Id)"
                     @ondragstart="() => dragFolderId = f.Id" @ondragend="() => { dragFolderId = null; dragOverKey = null; }"
                     @ondragover:preventDefault="true" @ondragenter="() => dragOverKey = f.Id.ToString()" @ondragleave="() => dragOverKey = null"
                     @ondrop="() => DropOnFolderAsync(f.Id)">
@@ -662,7 +596,109 @@ else
         }
     };
 
-    // The item list as a card whose heading + filter stay pinned while ONLY the rows scroll (see the
+    // What is below the list — in the «Einträge» tab and under the search results: the add form, the edit form, the
+    // selected entry, or a hint to pick one.
+    private RenderFragment EntryPane => __builder =>
+    {
+        @if (itemMode == "add")
+        {
+            <div class="card">
+                <h3>@Loc["Vault.Items.Add"]</h3>
+                <div class="detail-grid">
+                    @ItemFormFields(true)
+                    <div class="row wide">
+                        <button @onclick="SaveItemAsync" disabled="@(busy || string.IsNullOrWhiteSpace(fName) || (fType == ItemType.Login && !TotpInputValid))">@Loc["Common.Save"]</button>
+                        <button class="btn-ghost" @onclick="BackToList">@Loc["Common.Cancel"]</button>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (itemMode == "edit" && detail is not null)
+        {
+            @ItemEditCard
+        }
+        else if (itemMode == "view" && detail is not null)
+        {
+            @ItemDetailCard
+        }
+        else
+        {
+            <div class="card">
+                @if (SelectedCanWrite)
+                {
+                    <div class="row add-row">
+                        <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
+                    </div>
+                }
+                <div class="empty-state">
+                    <KeywardIcon Name="key" Size="28" />
+                    <p>@Loc["Vault.Items.SelectHint"]</p>
+                </div>
+            </div>
+        }
+    };
+
+    // Something is open below the search results (an entry, or a form with unsaved input that a search must not hide).
+    private bool EntryPaneOpen => itemMode == "add" || (itemMode is "view" or "edit" && detail is not null);
+
+    // The search results: the vaults whose name matches, then the matching entries of all vaults.
+    private RenderFragment SearchResultsCard => __builder =>
+    {
+        <div class="card list-card">
+            <div class="list-head">
+                <h3 class="search-title">@Loc["Vault.Search.Title"]</h3>
+                @if (searchHits is { Count: > 0 })
+                {
+                    <p class="muted search-count">@Loc["Vault.Search.Count", searchHits.Count]</p>
+                }
+            </div>
+            @if (searchHits is null)
+            {
+                <p class="muted">@Loc["Common.Loading"]</p>
+            }
+            else if (searchHits.Count == 0 && !MatchingVaults.Any())
+            {
+                <div class="empty-state">
+                    <KeywardIcon Name="search" Size="28" />
+                    <p>@Loc["Vault.Search.Empty"]</p>
+                </div>
+            }
+            else
+            {
+                <div class="list-rows">
+                    @foreach (var vault in MatchingVaults)
+                    {
+                        <button class="list-row" @onclick="() => OnVaultClickAsync(vault.Id)" disabled="@busy">
+                            <KeywardIcon Name="@(IsTeamVault(vault.Id) ? "users" : "lock")" Size="17" />
+                            <span class="list-row-name">@vault.Name</span>
+                            <span class="list-row-meta">
+                                <span>@Loc["Audit.Resource.Vault"]</span>
+                                <KeywardIcon Name="chevron-right" Size="15" />
+                            </span>
+                        </button>
+                    }
+                    @foreach (var hit in searchHits)
+                    {
+                        <button class="list-row @(hit.ItemId == detail?.Id ? "selected" : "")" aria-current="@(hit.ItemId == detail?.Id ? "true" : null)"
+                                @onclick="() => OpenSearchHitAsync(hit)" disabled="@busy">
+                            <KeywardIcon Name="@TypeIcon(hit.Type)" Size="17" />
+                            <span class="list-row-name">@hit.Name</span>
+                            <span class="list-row-meta">
+                                <span class="badge">@hit.VaultName</span>
+                                <span>@MatchedFieldLabel(hit.MatchedField)</span>
+                                <KeywardIcon Name="chevron-right" Size="15" />
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    };
+
+    private IEnumerable<VaultSummary> MatchingVaults =>
+        vaults?.Where(v => v.Name.Contains(globalSearch.Trim(), StringComparison.OrdinalIgnoreCase)) ?? [];
+
+    // The item list as a card whose heading stays pinned while ONLY the rows scroll (see the
     // .list-card rules in KeywardUi.razor.css).
     private RenderFragment ItemListCard => __builder =>
     {
@@ -671,10 +707,6 @@ else
                 @* The vault/folder itself is named by the tab area's title row — this card only says what
                    the list holds. *@
                 <h3 class="list-title">@Loc["Vault.Items.Title"]</h3>
-                @if (DirectItemCount > 5)
-                {
-                    <input @bind="itemFilter" @bind:event="oninput" placeholder="@(Loc["Vault.Items.Filter"])" aria-label="@(Loc["Vault.Items.Filter"])" class="item-filter" />
-                }
                 @if (selectedItemIds.Count > 0)
                 {
                     <div class="bulk-bar">
@@ -699,7 +731,7 @@ else
             {
                 <p class="muted">@Loc["Common.Loading"]</p>
             }
-            else if (!FilteredItems.Any())
+            else if (!VisibleItems.Any())
             {
                 <div class="empty-state">
                     <KeywardIcon Name="key" Size="28" />
@@ -709,9 +741,9 @@ else
             else
             {
                 <div class="list-rows">
-                    @foreach (var item in FilteredItems)
+                    @foreach (var item in VisibleItems)
                     {
-                        <button class="list-row @(selectedItemIds.Contains(item.Id) ? "selected" : "")" draggable="@(SelectedCanWrite ? "true" : "false")"
+                        <button class="list-row @(selectedItemIds.Contains(item.Id) || item.Id == detail?.Id ? "selected" : "")" aria-current="@(item.Id == detail?.Id ? "true" : null)" draggable="@(SelectedCanWrite ? "true" : "false")"
                                 @onclick="e => RowClickAsync(e, item)" disabled="@busy"
                                 @ondragstart="() => dragItemId = item.Id" @ondragend="() => { dragItemId = null; dragOverKey = null; }">
                             <KeywardIcon Name="@TypeIcon(item.Type)" Size="17" />
@@ -1071,6 +1103,7 @@ else
         }
 
         await SelectVaultAsync(d.VaultId); // loads folders/items and resets to list mode
+        SelectFolderOf(d.FolderId);        // so the list shows the entry too
         ShowItemDetail(d);                 // then open the item's detail (URL already points at it)
         return true;
     }
@@ -1085,7 +1118,17 @@ else
         auditAccess = await AuditView.GetAccessAsync(actorUserId.Value, tenantId);
     }
 
-    private Task OnVaultClickAsync(Guid vaultId) => RunAsync(() => SelectVaultAsync(vaultId), true);
+    private Task OnVaultClickAsync(Guid vaultId) => RunAsync(() =>
+    {
+        ClearSearch(); // picking a vault leaves the search; its results would cover what was picked
+        return SelectVaultAsync(vaultId);
+    }, true);
+
+    private void OnFolderClick(Guid folderId)
+    {
+        ClearSearch();
+        SelectFolder(folderId.ToString());
+    }
 
     /// <summary>Selects a vault and loads its contents. Unguarded: callers run it inside <see cref="RunAsync"/> (a click,
     /// a search hit, a create) or during initialization.</summary>
@@ -1099,7 +1142,6 @@ else
         confirmDeleteVault = false;
         confirmDeleteItem = false;
         confirmDeleteFolderId = null;
-        itemFilter = "";
         vaultRenameValue = SelectedVaultName;
         ClearSelection();
         ResetItemForm();
@@ -1128,6 +1170,9 @@ else
         // Adding from a folder targets that folder by default.
         ResetItemForm();
     }
+
+    /// <summary>Selects the place an entry lies in — its folder, or the vault itself — so the list beside it holds it.</summary>
+    private void SelectFolderOf(Guid? folderId) => SelectFolder(folderId?.ToString() ?? "vault");
 
     private async Task ReloadContentsAsync()
     {
@@ -1496,6 +1541,7 @@ else
         }
         await ReloadContentsAsync();
         BackToList();
+        await RefreshSearchAsync();
     }, selectedVaultId is not null && !string.IsNullOrWhiteSpace(fName) && (fType != ItemType.Login || TotpInputValid));
 
     private Task DeleteCurrentItemAsync() => RunAsync(async () =>
@@ -1503,6 +1549,7 @@ else
         await VaultService.DeleteItemAsync(actorUserId!.Value, detail!.Id);
         await ReloadContentsAsync();
         BackToList();
+        await RefreshSearchAsync();
         Ok(Loc["Vault.Msg.ItemDeleted"]);
     }, detail is not null);
 
@@ -1611,15 +1658,28 @@ else
         searchHits = null;
     }
 
+    /// <summary>Opens a search hit below the results, which stay: the next hit is one click away. The tree follows to the
+    /// entry's vault and folder, so clearing the search leaves the user exactly there.</summary>
     private Task OpenSearchHitAsync(VaultItemSearchHit hit) => RunAsync(async () =>
     {
-        ClearSearch();
         if (selectedVaultId != hit.VaultId)
         {
             await SelectVaultAsync(hit.VaultId);
         }
+
+        SelectFolderOf(hit.FolderId);
         await OpenItemAsync(hit.ItemId);
     }, true);
+
+    /// <summary>Repeats a running search after an entry was changed, moved or deleted, so the results never show what is gone.</summary>
+    private async Task RefreshSearchAsync()
+    {
+        if (SearchActive)
+        {
+            CancelSearch(); // an answer still under way would be older than the change
+            searchHits = await VaultService.SearchItemsAsync(actorUserId!.Value, tenantId, globalSearch);
+        }
+    }
 
     private string MatchedFieldLabel(string matchedField) => matchedField switch
     {
@@ -1694,6 +1754,7 @@ else
         await VaultService.MoveItemAsync(actorUserId!.Value, detail!.Id, targetVault, targetFolder);
         await ReloadContentsAsync();
         BackToList();
+        await RefreshSearchAsync();
         Ok(Loc["Vault.Msg.Moved"]);
     }, detail is not null);
 
@@ -1790,7 +1851,7 @@ else
                 return;
             }
 
-            var visible = FilteredItems.Select(i => i.Id).ToList();
+            var visible = VisibleItems.Select(i => i.Id).ToList();
             var a = visible.IndexOf(anchor);
             var b = visible.IndexOf(item.Id);
             if (a >= 0 && b >= 0)
@@ -1850,10 +1911,6 @@ else
 
     private int RootItemCount => items?.Count(i => i.FolderId == null) ?? 0;
 
-    /// <summary>Unfiltered size of the CURRENT selection's list (folder's direct items / vault's root
-    /// items) — drives whether the filter box is worth showing (more than 5 rows).</summary>
-    private int DirectItemCount => Guid.TryParse(treeSel, out var fid) ? FolderItemCount(fid) : RootItemCount;
-
     private IEnumerable<VaultFolderSummary> ChildFolders(Guid? parentId) =>
         folders.Where(f => f.ParentFolderId == parentId).OrderBy(f => f.Name);
 
@@ -1882,23 +1939,13 @@ else
         _ => "lock",
     };
 
-    private IEnumerable<VaultItemSummary> FilteredItems
+    // The entries of the current selection: a folder's own, or — on the vault node, treated like a folder — its root entries.
+    private IEnumerable<VaultItemSummary> VisibleItems
     {
         get
         {
-            var result = Filter(items, itemFilter, i => $"{i.Name} {TypeLabel(i.Type)}");
-            return Guid.TryParse(treeSel, out var folderId)
-                ? result.Where(i => i.FolderId == folderId)
-                : result.Where(i => i.FolderId == null); // vault node = its root items, like a folder
-
+            Guid? folderId = Guid.TryParse(treeSel, out var id) ? id : null;
+            return items?.Where(i => i.FolderId == folderId) ?? [];
         }
-    }
-
-    private static IEnumerable<T> Filter<T>(IEnumerable<T>? source, string query, Func<T, string> selector)
-    {
-        if (source is null) return [];
-        return string.IsNullOrWhiteSpace(query)
-            ? source
-            : source.Where(x => selector(x).Contains(query.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 }

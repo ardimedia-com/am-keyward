@@ -176,11 +176,11 @@
                                         <span class="muted">@ResourceLabel(e.ResourceType)</span>
                                         @if (e.ResourceName is { } name)
                                         {
-                                            <span> @name</span>
+                                            <span>@(" " + name)</span>
                                         }
                                         else if (e.ResourceId is not null)
                                         {
-                                            <span class="muted" title="@e.ResourceId"> @Loc["Audit.Deleted"]</span>
+                                            <span class="muted" title="@e.ResourceId">@(" " + Loc["Audit.Deleted"])</span>
                                         }
                                         @if (e.ContainerName is { } container)
                                         {

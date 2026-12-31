@@ -176,6 +176,9 @@
 
 .keyward-ui ::deep .btn-sm, .keyward-ui ::deep button.btn-sm { padding: .4rem .75rem; font-size: .85rem; }
 
+/* Browsers give form controls a font of their own; they take the page's, whatever the host resets. */
+.keyward-ui ::deep :where(button, input, select, textarea) { font-family: inherit; }
+
 /* Forms. Text fields stretch to full width; checkboxes and radios keep their natural size (a stretched
    checkbox sits centred in an empty row with its label pushed to the far right). */
 .keyward-ui ::deep label { font-size: .85rem; font-weight: 500; color: var(--kw-text); }
@@ -355,7 +358,8 @@
 .keyward-ui ::deep .kw-detail-split > .kw-split-list { flex: 0 0 34%; min-width: 14rem; }
 .keyward-ui ::deep .kw-detail-split > .kw-split-detail { flex: 1 1 0; min-width: 0; }
 @media (max-width: 60rem) {
-    .keyward-ui ::deep .kw-detail-split { flex-direction: column; }
+    /* Stretched, not flex-start: a wide table in the detail then scrolls inside it instead of widening the card past the screen. */
+    .keyward-ui ::deep .kw-detail-split { flex-direction: column; align-items: stretch; }
     .keyward-ui ::deep .kw-detail-split > .kw-split-list { flex: none; width: 100%; min-width: 0; }
 }
 
@@ -389,7 +393,7 @@
     min-height: 0;
 }
 
-/* Item list: heading + filter stay pinned, ONLY the rows scroll. The card fills the remaining pane
+/* Item list: heading stays pinned, ONLY the rows scroll. The card fills the remaining pane
    height; with areas above it keeps a sensible minimum and the pane scrolls to it.
    A collapsible KeywardArea is never a .list-card: it declares flex:none itself (KeywardArea.razor.css), so a
    collapsed one shrinks to its summary line and an open one takes its content's height while the pane scrolls. */
@@ -412,6 +416,23 @@
     .keyward-ui.kw-fill ::deep .ws-tree,
     .keyward-ui.kw-fill ::deep .ws-main { overflow-y: visible; }
     .keyward-ui.kw-fill ::deep .ws-main > .kw-tab-area-fill { flex: none; }
+}
+
+/* A search keeps its results while a hit is opened. On the applications page the results stay on top of the pane and the
+   opened application scrolls below them; the vaults page splits the pane with a handle instead (VaultWorkspace.razor.css). */
+.keyward-ui.kw-fill ::deep .list-card.search-results-pinned {
+    flex: none;
+    min-height: 0;
+    max-height: 45%;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-bottom: 1rem;
+}
+@media (max-width: 860px) {
+    /* The tree would push the results below the fold, so it makes room while a search is on. */
+    .keyward-ui ::deep .workspace.searching > .ws-tree { display: none; }
+    .keyward-ui.kw-fill ::deep .list-card.search-results-pinned { position: static; max-height: 17rem; }
 }
 
 /* Tree pane (vaults + folders) */
@@ -502,6 +523,8 @@
 }
 .keyward-ui ::deep button.tree-node .kw-icon { color: var(--kw-muted-text); flex-shrink: 0; }
 .keyward-ui ::deep button.tree-node.active .kw-icon { color: var(--kw-primary); }
+/* The rows' buttons have a tight line height; a clipped label needs room for the descenders (g, p, y). */
+.keyward-ui ::deep .tree-label, .keyward-ui ::deep .list-row-name { line-height: 1.4; }
 .keyward-ui ::deep .tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Indent comes as an inline style per tree depth (subfolders nest one step further each level). */
 .keyward-ui ::deep .tree-child { font-size: .85rem; font-weight: 400; }
@@ -543,6 +566,12 @@
 }
 /* A row that only displays (no click action) — a <div> row, without the pointer cursor of a clickable one. */
 .keyward-ui ::deep div.list-row.list-row-static { cursor: default; }
+@media (max-width: 720px) {
+    /* The name keeps a readable width; its buttons and facts move below when both do not fit. */
+    .keyward-ui ::deep div.list-row { flex-wrap: wrap; }
+    .keyward-ui ::deep div.list-row > .list-row-name { flex: 1 1 9rem; }
+    .keyward-ui ::deep div.list-row > .list-row-meta { flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
+}
 .keyward-ui ::deep div.list-row:last-child,
 .keyward-ui ::deep button.list-row:last-child { border-bottom: none; }
 .keyward-ui ::deep button.list-row:hover { background: var(--kw-muted); border-color: var(--kw-border); }

@@ -120,7 +120,6 @@
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Os cofres da equipa pertencem ao inquilino e são partilhados com pessoas através de permissões. Vê aqueles que possui ou aos quais lhe foi concedido acesso. Partilhar um cofre permite que um colega leia ou edite os respetivos itens.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Os cofres pessoais são só seus — mais ninguém os pode ver. Utilize-os para os seus próprios inícios de sessão, notas e segredos.</value></data>
   <data name="Vault.List.Empty" xml:space="preserve"><value>Ainda não há cofres.</value></data>
-  <data name="Vault.Filter" xml:space="preserve"><value>Filtrar cofres…</value></data>
   <data name="Vault.NewNameTeam" xml:space="preserve"><value>Nome do novo cofre da equipa</value></data>
   <data name="Vault.NewNamePersonal" xml:space="preserve"><value>Nome do novo cofre</value></data>
   <data name="Vault.Create" xml:space="preserve"><value>Criar cofre</value></data>
@@ -142,7 +141,6 @@
   <data name="Vault.Items.EditNamed" xml:space="preserve"><value>Editar “{0}”</value></data>
   <data name="Vault.Items.NamePlaceholder" xml:space="preserve"><value>p. ex. GitHub</value></data>
   <data name="Vault.Items.Empty" xml:space="preserve"><value>Ainda não há itens — utilize “Adicionar item”.</value></data>
-  <data name="Vault.Items.Filter" xml:space="preserve"><value>Filtrar itens…</value></data>
   <data name="Vault.Field.Url" xml:space="preserve"><value>URL</value></data>
   <data name="Vault.Field.Username" xml:space="preserve"><value>Nome de utilizador</value></data>
   <data name="Vault.Field.Password" xml:space="preserve"><value>Palavra-passe</value></data>
@@ -196,7 +194,6 @@
   <data name="Secret.Key" xml:space="preserve"><value>Chave</value></data>
   <data name="Secret.Value" xml:space="preserve"><value>Valor</value></data>
   <data name="Secret.Empty" xml:space="preserve"><value>Ainda não há segredos — utilize “Adicionar segredo”.</value></data>
-  <data name="Secret.Filter" xml:space="preserve"><value>Filtrar segredos…</value></data>
   <data name="Secret.EnvWithValue" xml:space="preserve"><value>Ambientes com um valor</value></data>
   <data name="Secret.None" xml:space="preserve"><value>nenhum</value></data>
   <data name="Secret.Msg.Saved" xml:space="preserve"><value>Guardado {0} em {1}.</value></data>
@@ -704,7 +701,7 @@
   <data name="BreakGlassStatus.Consumed" xml:space="preserve"><value>Utilizado</value></data>
   <data name="BreakGlassStatus.Expired" xml:space="preserve"><value>Expirado</value></data>
   <data name="Nav.BreakGlass" xml:space="preserve"><value>Acesso de emergência</value></data>
-  <data name="Vault.Items.SelectHint" xml:space="preserve"><value>Escolha uma entrada à esquerda - ou crie uma nova.</value></data>
+  <data name="Vault.Items.SelectHint" xml:space="preserve"><value>Escolha uma entrada - ou crie uma nova.</value></data>
   <data name="App.Tab.Application" xml:space="preserve"><value>Aplicação</value></data>
   <data name="App.Tab.Environments" xml:space="preserve"><value>Ambientes</value></data>
   <data name="App.Tab.Data" xml:space="preserve"><value>Dados</value></data>

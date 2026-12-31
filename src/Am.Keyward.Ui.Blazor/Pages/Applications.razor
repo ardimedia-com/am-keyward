@@ -51,7 +51,7 @@
             }
         </div>
 
-        <div class="workspace">
+        <div class="workspace @(SearchActive ? "searching" : "")">
             @* ---------- Left: the applications + create ---------- *@
             <KeywardTreePane Title="@Loc["Page.Apps.Title"]">
 
@@ -84,7 +84,8 @@
             <section class="ws-main">
                 @if (SearchActive)
                 {
-                    <div class="card list-card">
+                    @* The results stay while hits are opened from them; the opened application shows below. *@
+                    <div class="card list-card @(openedHit is null ? "" : "search-results-pinned")">
                         <div class="list-head">
                             <h3 class="search-title">@Loc["App.Search.Title"]</h3>
                             @if (searchHits is { Count: > 0 })
@@ -108,7 +109,7 @@
                             <div class="list-rows">
                                 @foreach (var hit in searchHits)
                                 {
-                                    <button class="list-row" @onclick="() => OpenSearchHitAsync(hit)" disabled="@busy">
+                                    <button class="list-row @(hit == openedHit ? "selected" : "")" aria-current="@(hit == openedHit ? "true" : null)" @onclick="() => OpenSearchHitAsync(hit)" disabled="@busy">
                                         <KeywardIcon Name="@HitIcon(hit.Field)" Size="17" />
                                         <span class="list-row-name">@(hit.Detail is { } detailText ? $"{hit.Application} · {detailText}" : hit.Application)</span>
                                         <span class="list-row-meta">
@@ -124,6 +125,11 @@
                             </div>
                         }
                     </div>
+                }
+
+                @if (SearchActive && openedHit is null)
+                {
+                    @* Only the results until a hit is opened. *@
                 }
                 else if (importing)
                 {
@@ -343,6 +349,9 @@
     private Guid? focusTokenId;
     private int focusRequest;
 
+    // The hit shown below the results (null: none opened since the search began).
+    private ApplicationSearchHit? openedHit;
+
     private bool SearchActive => search.Trim().Length >= 2;
 
     // Debounced; not behind the busy flag (typing is never blocked), but a result that arrives after a newer keystroke
@@ -394,12 +403,14 @@
         CancelSearch();
         search = "";
         searchHits = null;
+        openedHit = null;
     }
 
+    // Opens a hit below the results, which stay: the next one is one click away.
     private Task OpenSearchHitAsync(ApplicationSearchHit hit) => RunAsync(async () =>
     {
-        ClearSearch();
         await SelectAppAsync(hit.ApplicationId);
+        openedHit = hit;
         if (!canManage)
         {
             return; // read-only users see the environments only — that is where the hit is
@@ -558,6 +569,7 @@
 
     private void StartImport()
     {
+        ClearSearch();
         importing = true;
         status = null;
     }
@@ -575,6 +587,7 @@
 
     private Task OnAppClickAsync(Guid appId) => RunAsync(async () =>
     {
+        ClearSearch(); // picking an application leaves the search; its results would cover what was picked
         await SelectAppAsync(appId);
         SyncUrl();
     }, true);
@@ -600,6 +613,7 @@
     {
         var id = await ProjectService.CreateAsync(tenantId, newAppName, actorUserId);
         newAppName = "";
+        ClearSearch();
         await ReloadAppsAsync();
         await SelectAppAsync(id);
         SyncUrl();
@@ -620,6 +634,7 @@
         UiState.SelectedProjectId = null;
         environments = null;
         confirmDelete = false;
+        ClearSearch(); // the results may still name the deleted application
         SyncUrl();
         await ReloadAppsAsync();
         status = (Loc["App.Msg.Deleted"], false);

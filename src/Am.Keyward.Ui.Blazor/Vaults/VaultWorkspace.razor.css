@@ -1,6 +1,6 @@
 /* «Einträge» tab (owner layout 2026-10-14): the entry list on top, the selected entry's detail / the add form below,
    split by a row handle (KeywardSplitter, --kw-entries-height). Both panes scroll inside; the list card keeps its
-   heading and filter pinned. The tab area is in fill mode (a flex column), so the split takes its whole height; it
+   heading pinned. The tab area is in fill mode (a flex column), so the split takes its whole height; it
    keeps a minimum, below which the tab content scrolls instead of squeezing both panes to nothing. */
 .entries-split {
     flex: 1 1 0;
@@ -46,6 +46,12 @@
 
     .entries-split > .entries-list > .list-card {
         max-height: 60vh;
+    }
+
+    /* Under a search the opened entry follows the results: a short list, so both are on the screen. */
+    .workspace.searching .entries-split > .entries-list > .list-card {
+        min-height: 0;
+        max-height: 17rem;
     }
 
     .entries-detail {
@@ -292,11 +298,6 @@ textarea.kw-masked {
     color: var(--kw-danger);
 }
 
-/* Tree pane: the vault filter shown once there are many vaults. */
-.vault-filter {
-    margin: .25rem 0 .4rem;
-}
-
 /* Search results and the item list: heading lines of the pinned list head. Two classes, so they outweigh the
    shared h3 / p margins of KeywardUi.razor.css. */
 .list-head .search-title {
@@ -309,11 +310,6 @@ textarea.kw-masked {
 
 .list-head .list-title {
     margin: 0;
-}
-
-.item-filter {
-    max-width: 18rem;
-    margin: .5rem 0 0;
 }
 
 /* «Create a vault» card: the clickable name suggestions. */
