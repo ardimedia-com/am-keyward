@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.42.1-preview] - 2026-12-31
+
 ### Changed
 
 - **Personal and team vaults are two coloured areas in the vault tree**, each with a readable heading («just for you»,
