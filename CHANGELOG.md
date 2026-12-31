@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.42.0-preview] - 2026-12-31
+
 ### Added
 
 - **A start page** (`/amkeyward`): a tile per section, the entries and keys the user opened last, and what needs attention —
