@@ -54,16 +54,6 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-::deep .nav-group-label {
-    padding: .9rem .75rem .3rem;
-    font-size: .68rem;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--sidebar-muted);
-    user-select: none;
-}
-
 ::deep .nav-link {
     display: flex;
     align-items: center;

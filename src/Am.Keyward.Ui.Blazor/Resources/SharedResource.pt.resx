@@ -59,13 +59,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Nav.Home" xml:space="preserve"><value>Início</value></data>
-  <data name="Nav.SoftwareCredentials" xml:space="preserve"><value>Segredos de software</value></data>
-  <data name="Nav.ClientTokens" xml:space="preserve"><value>Tokens de app</value></data>
   <data name="Nav.SignIn" xml:space="preserve"><value>Iniciar sessão</value></data>
   <data name="Nav.SignOut" xml:space="preserve"><value>Terminar sessão</value></data>
   <data name="Language" xml:space="preserve"><value>Idioma</value></data>
   <data name="Home.Tagline" xml:space="preserve"><value>Guarda as tuas credenciais e as da tua organização em segurança num só lugar: palavras-passe e logins vivem em cofres pessoais e de equipa partilhados, fortemente cifrados. Além disso fornece ao teu software implantado os seus segredos em tempo de execução — chaves de API, cadeias de ligação e mais, por aplicação e ambiente. Tu decides quem vê o quê, e cada acesso fica registado.</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Ligações rápidas</value></data>
   <data name="Home.SignInPrompt" xml:space="preserve"><value>Inicie sessão para gerir os seus cofres e segredos de software.</value></data>
   <data name="Home.Register" xml:space="preserve"><value>Registar</value></data>
   <data name="Login.Title" xml:space="preserve"><value>Iniciar sessão</value></data>
@@ -86,10 +83,6 @@
   <data name="Register.Submit" xml:space="preserve"><value>Registar</value></data>
   <data name="Register.HaveAccount" xml:space="preserve"><value>Já tem uma conta?</value></data>
   <data name="Register.SignInLink" xml:space="preserve"><value>Iniciar sessão</value></data>
-  <data name="Page.Secrets.Title" xml:space="preserve"><value>Segredos de software</value></data>
-  <data name="Page.Secrets.Desc" xml:space="preserve"><value>Os valores que as tuas aplicações leem em tempo de execução — chaves de API, cadeias de ligação e mais, por aplicação e ambiente. Escolhe a aplicação à esquerda.</value></data>
-  <data name="Page.Tokens.Title" xml:space="preserve"><value>Tokens de app</value></data>
-  <data name="Page.Tokens.Desc" xml:space="preserve"><value>O teu software implantado inicia sessão com um token de app para ler os segredos de software da aplicação selecionada à esquerda. Cada token pertence a exatamente UM ambiente e devolve apenas os seus valores — o token de Production lê os valores de Production, o de Test os de Test. Um token de Test divulgado nunca pode expor segredos de Production.</value></data>
   <data name="Nav.Profile" xml:space="preserve"><value>Ver perfil</value></data>
   <data name="Profile.Title" xml:space="preserve"><value>Perfil</value></data>
   <data name="Profile.Desc" xml:space="preserve"><value>A sua conta.</value></data>
@@ -269,26 +262,8 @@
   <data name="Vault.Help.Team" xml:space="preserve">
     <value>Cofres pertencentes à sua organização (inquilino) e partilhados com colegas através de permissões de acesso. Utilize-os para credenciais de que uma equipa precisa em comum — contas de serviço partilhadas, chaves de Wi-Fi, chaves de licença — em que decide, por pessoa, quem pode ler, editar ou gerir cada cofre. A partilha é explícita: um colega só vê os cofres a que lhe concede acesso.</value>
   </data>
-  <data name="Page.Secrets.Help" xml:space="preserve">
-    <value>As segredos de software são os segredos de máquina de que as suas aplicações precisam em tempo de execução — chaves de API, cadeias de ligação, chaves de assinatura e afins — armazenados encriptados e agrupados por ambiente (Development / Test / Production). Em vez de colocar estes valores nos ficheiros de configuração da própria aplicação, o seu software implementado obtém-nos aqui no arranque, através da API de leitura, utilizando um token de app. Nesta página cria e gere os valores; na página Tokens de app emite os tokens que o seu software utiliza para os ler.</value>
-  </data>
-  <data name="Page.Tokens.Help" xml:space="preserve">
-    <value>Os tokens de app permitem que o seu software implementado se autentique no {0} e leia as segredos de software deste projeto em tempo de execução — para que os segredos nunca tenham de residir na própria configuração da aplicação. Cada token está limitado a um único ambiente, pelo que um token de Production comprometido continua a não conseguir ler Development. O valor secreto do token é mostrado apenas uma vez, no momento da emissão — copie-o de imediato e guarde-o na configuração da sua aplicação.</value>
-  </data>
-  <data name="Nav.Group.Vaults" xml:space="preserve">
-    <value>Cofres</value>
-  </data>
-  <data name="Nav.Group.Software" xml:space="preserve">
-    <value>Software</value>
-  </data>
   <data name="Common.HowItWorks" xml:space="preserve">
     <value>Como funciona?</value>
-  </data>
-  <data name="Home.Tile.Secrets" xml:space="preserve">
-    <value>Valores que as tuas aplicações leem em tempo de execução, em vez de os manter em ficheiros de configuração — mantidos por ambiente (de Development a Production): por exemplo uma chave de API, uma cadeia de ligação à base de dados ou uma chave de assinatura. As alterações têm efeito sem reimplantar a aplicação.</value>
-  </data>
-  <data name="Home.Tile.Tokens" xml:space="preserve">
-    <value>A chave com que o teu software implantado inicia sessão no {0} e lê as segredos de software deste projeto. Cada token vale para exatamente um ambiente e pode ser rodado ou revogado a qualquer momento — guarda-lo uma vez na configuração da tua aplicação.</value>
   </data>
   <data name="Vault.Manage.Title" xml:space="preserve">
     <value>Definições do cofre</value>
@@ -325,12 +300,6 @@
   </data>
   <data name="Permission.Manage" xml:space="preserve">
     <value>Gestão</value>
-  </data>
-  <data name="Home.Group.Vaults.Desc" xml:space="preserve">
-    <value>Para ti e a tua equipa — palavras-passe e segredos usados por pessoas.</value>
-  </data>
-  <data name="Home.Group.Software.Desc" xml:space="preserve">
-    <value>Para as tuas aplicações — segredos que o software lê automaticamente em tempo de execução.</value>
   </data>
   <data name="Vault.CreateCard.Title" xml:space="preserve">
     <value>Novo cofre</value>
@@ -382,18 +351,6 @@
   </data>
   <data name="Vault.SelectHint" xml:space="preserve">
     <value>Ou escolhe um cofre à esquerda para ver as suas entradas.</value>
-  </data>
-  <data name="Vault.Search.Placeholder" xml:space="preserve">
-    <value>Pesquisar em todos os cofres (nome, URL, utilizador, nota)…</value>
-  </data>
-  <data name="Vault.Search.Title" xml:space="preserve">
-    <value>Resultados da pesquisa</value>
-  </data>
-  <data name="Vault.Search.Count" xml:space="preserve">
-    <value>{0} entrada(s) correspondente(s) — o campo de palavra-passe nunca é pesquisado.</value>
-  </data>
-  <data name="Vault.Search.Empty" xml:space="preserve">
-    <value>Nenhuma entrada corresponde à tua pesquisa.</value>
   </data>
   <data name="Vault.Folders.Properties" xml:space="preserve">
     <value>Propriedades da pasta</value>
@@ -584,7 +541,6 @@
   <data name="App.SelectHint" xml:space="preserve"><value>Seleciona uma aplicação à esquerda.</value></data>
   <data name="App.NoneHint" xml:space="preserve"><value>Ainda não existe nenhuma aplicação. Cria primeiro uma na página «Aplicações» — agrupa os ambientes, segredos de software e tokens de app de um software implantado.</value></data>
   <data name="App.GoToApps" xml:space="preserve"><value>Ir para as aplicações</value></data>
-  <data name="App.New.Placeholder" xml:space="preserve"><value>Nova aplicação…</value></data>
   <data name="App.Create" xml:space="preserve"><value>Criar aplicação</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Definições da aplicação</value></data>
   <data name="App.Settings.Desc" xml:space="preserve"><value>Renomeia a aplicação — ou elimina-a na zona de perigo abaixo.</value></data>
@@ -595,7 +551,6 @@
   <data name="App.Msg.Deleted" xml:space="preserve"><value>Aplicação eliminada.</value></data>
   <data name="App.OpenSecrets" xml:space="preserve"><value>Abrir os segredos de software</value></data>
   <data name="App.OpenTokens" xml:space="preserve"><value>Abrir os tokens de app</value></data>
-  <data name="Home.Tile.Apps" xml:space="preserve"><value>Uma aplicação por software implantado — agrupa os seus ambientes, segredos e tokens de app.</value></data>
   <data name="Token.NameOptional" xml:space="preserve"><value>Nome (opcional)</value></data>
   <data name="App.Content.Title" xml:space="preserve"><value>Segredos de software &amp; tokens de app</value></data>
   <data name="App.Content.Desc" xml:space="preserve"><value>Abre a página com esta aplicação pré-selecionada.</value></data>
@@ -672,7 +627,6 @@
   <data name="Email.TokenAccess.Outro" xml:space="preserve"><value>Se um acesso for inesperado, revoga ou roda o token de imediato — um token divulgado continua a ler segredos até ser revogado.</value></data>
   <data name="Email.TokenAccess.Button" xml:space="preserve"><value>Abrir tokens de app</value></data>
   <data name="Email.TokenAccess.Footer" xml:space="preserve"><value>Recebes este e-mail porque ativaste os alertas de acesso a tokens no teu perfil.</value></data>
-  <data name="Page.BreakGlass.Title" xml:space="preserve"><value>Acesso de emergência (break-glass)</value></data>
   <data name="Page.BreakGlass.Desc" xml:space="preserve"><value>Acesso de emergência aos cofres da equipa com duplo controlo: um administrador de sistema solicita com um motivo, um segundo aprova; a utilização concede ao requerente acesso Manage ao cofre - totalmente auditado e revogável.</value></data>
   <data name="BreakGlass.AdminOnly" xml:space="preserve"><value>O acesso de emergência está reservado aos administradores de sistema.</value></data>
   <data name="BreakGlass.Request.Title" xml:space="preserve"><value>Novo pedido</value></data>
@@ -839,7 +793,6 @@
   <data name="Provisioning.Fix.TenantMissing" xml:space="preserve"><value>É criado (seed) no arranque da aplicação — reinicie e verifique o registo em busca de erros.</value></data>
   <data name="Provisioning.Fix.TenantUnreadable" xml:space="preserve"><value>Verifique os direitos do início de sessão (o seed é executado no arranque da aplicação).</value></data>
   <data name="Nav.AgentTokens" xml:space="preserve"><value>Tokens de agente de IA</value></data>
-  <data name="Page.AgentTokens.Title" xml:space="preserve"><value>Tokens de agente de IA</value></data>
   <data name="Page.AgentTokens.Desc" xml:space="preserve"><value>Com um token de agente de IA, um agente de IA como o Claude Code trabalha no KEYWARD em seu nome — apenas nos cofres e aplicações e com as permissões que escolher aqui. Não consegue ler palavras-passe nem outros valores: se precisar de um, dá-lhe o link para a entrada. Só você vê os seus tokens.</value></data>
   <data name="AgentTokens.Issue.Title" xml:space="preserve"><value>Emitir token</value></data>
   <data name="AgentTokens.Issue.Action" xml:space="preserve"><value>Emitir token</value></data>
@@ -1042,9 +995,6 @@
   <data name="Vault.Agent.PersonalDesc" xml:space="preserve">
     <value>Só então pode emitir um token de agente de IA para ele — mais ninguém pode, o cofre continua privado. Fechá-lo para de imediato todos os tokens de agente de IA para este cofre.</value>
   </data>
-  <data name="Page.Vaults.Title" xml:space="preserve">
-    <value>Cofres</value>
-  </data>
   <data name="Nav.Vaults" xml:space="preserve">
     <value>Cofres</value>
   </data>
@@ -1062,9 +1012,6 @@
   </data>
   <data name="Vault.Move.CrossKind" xml:space="preserve">
     <value>Entre um cofre pessoal e um de equipa, mova com «Mover para:» no item aberto — assim nunca acontece por engano.</value>
-  </data>
-  <data name="Home.Tile.Vaults" xml:space="preserve">
-    <value>Cofres pessoais para os seus próprios logins — visíveis só para si. Cofres de equipa para credenciais de que uma equipa precisa em conjunto, como a palavra-passe do Wi-Fi ou uma conta de serviço partilhada — decide por pessoa quem pode ler, editar ou gerir.</value>
   </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Utilizadores</value>
@@ -1131,11 +1078,6 @@
   <data name="Token.Cli.Hint" xml:space="preserve"><value>O token não está de propósito neste bloco: colado no pedido não fica nem no histórico da shell nem num chat. Para tokens de scripts, marque também «{0}» acima.</value></data>
   <data name="Common.Splitter.Width" xml:space="preserve"><value>Arraste para alterar a largura (duplo clique: predefinição)</value></data>
   <data name="Common.Splitter.Height" xml:space="preserve"><value>Arraste para alterar a altura (duplo clique: 50/50)</value></data>
-  <data name="App.Search.Placeholder" xml:space="preserve"><value>Pesquisar em todas as aplicações (nome, ambiente, chave, nota, token)…</value></data>
-  <data name="App.Search.PlaceholderReadOnly" xml:space="preserve"><value>Pesquisar em todas as aplicações (nome, ambiente)…</value></data>
-  <data name="App.Search.Title" xml:space="preserve"><value>Resultados da pesquisa</value></data>
-  <data name="App.Search.Count" xml:space="preserve"><value>{0} resultado(s) — os valores nunca são pesquisados.</value></data>
-  <data name="App.Search.Empty" xml:space="preserve"><value>Nada corresponde à sua pesquisa.</value></data>
   <data name="App.Search.Field.Application" xml:space="preserve"><value>Aplicação</value></data>
   <data name="App.Search.Field.Environment" xml:space="preserve"><value>Ambiente</value></data>
   <data name="App.Search.Field.Key" xml:space="preserve"><value>Chave</value></data>
@@ -1164,7 +1106,6 @@
   <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Chave «{0}» não encontrada nesta aplicação.</value></data>
   <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Ambiente «{0}» não encontrado para a chave «{1}».</value></data>
   <data name="Nav.Audit" xml:space="preserve"><value>Registo de auditoria</value></data>
-  <data name="Page.Audit.Title" xml:space="preserve"><value>Registo de auditoria</value></data>
   <data name="Page.Audit.Desc" xml:space="preserve"><value>Quem abriu, mostrou, copiou ou alterou o quê, e quando. Cada entrada está encadeada à anterior, por isso uma alteração ao registo é detetada. Vê as suas próprias ações e os cofres que gere; os administradores do tenant veem todo o tenant.</value></data>
   <data name="Vault.AuditTrail" xml:space="preserve"><value>Registo de acessos</value></data>
   <data name="Audit.Scope" xml:space="preserve"><value>Mostrar</value></data>
@@ -1283,7 +1224,6 @@
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>limpeza: {0} versão(ões) anterior(es) removida(s)</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Histórico de versões</value></data>
   <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Cópia de emergência</value></data>
-  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Cópia de emergência</value></data>
   <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Todos os cofres de equipa e os valores das aplicações num ficheiro KDBX 4 com uma frase-passe própria — abre no KeePass ou KeePassXC sem o Keyward, a sua base de dados ou a sua chave.</value></data>
   <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Só os administradores do tenant podem criar ou configurar a cópia de emergência.</value></data>
   <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Transferir agora</value></data>
@@ -1340,4 +1280,31 @@
   <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>A tarefa tenta de novo na próxima verificação (a cada 30 minutos). Se continuar a falhar, verifique a pasta e as suas permissões.</value></data>
   <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Abrir cópia de emergência</value></data>
   <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Todos os administradores do tenant recebem este e-mail.</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Head.Trail" xml:space="preserve"><value>Onde estás</value></data>
+  <data name="Head.Sections" xml:space="preserve"><value>Ir para outra secção</value></data>
+  <data name="Head.New" xml:space="preserve"><value>Novo</value></data>
+  <data name="Head.New.Entry" xml:space="preserve"><value>Entrada</value></data>
+  <data name="Head.New.Vault" xml:space="preserve"><value>Cofre</value></data>
+  <data name="Head.New.Application" xml:space="preserve"><value>Aplicação</value></data>
+  <data name="Head.New.AgentToken" xml:space="preserve"><value>Token de agente de IA</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Procurar em tudo…</value></data>
+  <data name="Search.Help" xml:space="preserve"><value>Encontra cofres, entradas (nome, URL, utilizador, nota), aplicações, ambientes, chaves e tokens de aplicação. As palavras-passe e os valores das aplicações nunca são pesquisados.</value></data>
+  <data name="Search.Clear" xml:space="preserve"><value>Limpar a pesquisa</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Resultados da pesquisa</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} encontrados – as palavras-passe nunca são pesquisadas.</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>Nada corresponde à tua pesquisa.</value></data>
+  <data name="Start.Recent" xml:space="preserve"><value>Usado recentemente</value></data>
+  <data name="Start.Recent.Empty" xml:space="preserve"><value>O que abres, copias ou alteras aparece aqui.</value></data>
+  <data name="Start.Attention" xml:space="preserve"><value>Precisa de atenção</value></data>
+  <data name="Start.Attention.Empty" xml:space="preserve"><value>Nada expira nos próximos {0} dias.</value></data>
+  <data name="Start.DaysLeft" xml:space="preserve"><value>faltam {0} dias</value></data>
+  <data name="Start.OneDayLeft" xml:space="preserve"><value>falta 1 dia</value></data>
+  <data name="Start.Overdue" xml:space="preserve"><value>em atraso</value></data>
+  <data name="Start.Fact.Vaults" xml:space="preserve"><value>Cofres: {0} · entradas: {1}</value></data>
+  <data name="Start.Fact.Applications" xml:space="preserve"><value>Criadas: {0}</value></data>
+  <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Ativos: {0}</value></data>
+  <data name="Start.Fact.Audit" xml:space="preserve"><value>Quem abriu o quê e quando</value></data>
+  <data name="App.New.Title" xml:space="preserve"><value>Nova aplicação</value></data>
+  <data name="Vault.Field.Vault" xml:space="preserve"><value>Cofre</value></data>
 </root>

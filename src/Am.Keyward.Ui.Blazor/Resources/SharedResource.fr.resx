@@ -59,13 +59,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Nav.Home" xml:space="preserve"><value>Accueil</value></data>
-  <data name="Nav.SoftwareCredentials" xml:space="preserve"><value>Secrets logiciels</value></data>
-  <data name="Nav.ClientTokens" xml:space="preserve"><value>Jetons d'app</value></data>
   <data name="Nav.SignIn" xml:space="preserve"><value>Se connecter</value></data>
   <data name="Nav.SignOut" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Language" xml:space="preserve"><value>Langue</value></data>
   <data name="Home.Tagline" xml:space="preserve"><value>Garde vos accès et ceux de votre organisation en sécurité au même endroit : mots de passe et identifiants vivent dans des coffres personnels et d'équipe partagés, fortement chiffrés. Il fournit aussi à vos logiciels déployés leurs secrets à l'exécution — clés API, chaînes de connexion et plus, par application et environnement. Vous décidez qui voit quoi, et chaque accès est journalisé.</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Liens rapides</value></data>
   <data name="Home.SignInPrompt" xml:space="preserve"><value>Connectez-vous pour gérer vos coffres et secrets logiciels.</value></data>
   <data name="Home.Register" xml:space="preserve"><value>S'inscrire</value></data>
   <data name="Login.Title" xml:space="preserve"><value>Se connecter</value></data>
@@ -86,10 +83,6 @@
   <data name="Register.Submit" xml:space="preserve"><value>S'inscrire</value></data>
   <data name="Register.HaveAccount" xml:space="preserve"><value>Vous avez déjà un compte ?</value></data>
   <data name="Register.SignInLink" xml:space="preserve"><value>Se connecter</value></data>
-  <data name="Page.Secrets.Title" xml:space="preserve"><value>Secrets logiciels</value></data>
-  <data name="Page.Secrets.Desc" xml:space="preserve"><value>Les valeurs que vos applications lisent à l'exécution — clés API, chaînes de connexion et plus, par application et environnement. Choisissez l'application à gauche.</value></data>
-  <data name="Page.Tokens.Title" xml:space="preserve"><value>Jetons d'app</value></data>
-  <data name="Page.Tokens.Desc" xml:space="preserve"><value>Votre logiciel déployé se connecte avec un jeton d'app pour lire les secrets logiciels de l'application sélectionnée à gauche. Chaque jeton appartient à exactement UN environnement et ne renvoie que ses valeurs — le jeton Production lit les valeurs de Production, le jeton Test celles de Test. Un jeton Test divulgué ne peut donc jamais exposer des secrets de Production.</value></data>
   <data name="Nav.Profile" xml:space="preserve"><value>Voir le profil</value></data>
   <data name="Profile.Title" xml:space="preserve"><value>Profil</value></data>
   <data name="Profile.Desc" xml:space="preserve"><value>Votre compte.</value></data>
@@ -269,26 +262,8 @@
   <data name="Vault.Help.Team" xml:space="preserve">
     <value>Coffres appartenant à votre organisation (locataire) et partagés avec des collègues via des autorisations d'accès. Utilisez-les pour les identifiants dont une équipe a besoin en commun — comptes de service partagés, clés Wi-Fi, clés de licence — où vous décidez, personne par personne, qui peut lire, modifier ou gérer chaque coffre. Le partage est explicite : un collègue ne voit que les coffres que vous lui accordez.</value>
   </data>
-  <data name="Page.Secrets.Help" xml:space="preserve">
-    <value>Les secrets logiciels sont les secrets machine dont vos applications ont besoin à l'exécution — clés API, chaînes de connexion, clés de signature et similaires — stockés chiffrés et regroupés par environnement (Development / Test / Production). Au lieu de placer ces valeurs dans les fichiers de configuration de votre application, votre logiciel déployé les récupère ici au démarrage via l'API de lecture, à l'aide d'un jeton d'app. Sur cette page, vous créez et gérez les valeurs ; sur la page Jetons d'app, vous émettez les jetons que votre logiciel utilise pour les lire.</value>
-  </data>
-  <data name="Page.Tokens.Help" xml:space="preserve">
-    <value>Les jetons d'app permettent à votre logiciel déployé de s'authentifier auprès de {0} et de lire les secrets logiciels de ce projet à l'exécution — afin que les secrets n'aient jamais à résider dans les fichiers de configuration de l'application. Chaque jeton est limité à un seul environnement, de sorte qu'un jeton Production divulgué ne peut malgré tout pas lire Development. La valeur secrète du jeton n'est affichée qu'une seule fois, lors de son émission — copiez-la immédiatement et stockez-la dans la configuration de votre application.</value>
-  </data>
-  <data name="Nav.Group.Vaults" xml:space="preserve">
-    <value>Coffres</value>
-  </data>
-  <data name="Nav.Group.Software" xml:space="preserve">
-    <value>Logiciels</value>
-  </data>
   <data name="Common.HowItWorks" xml:space="preserve">
     <value>Comment ça marche ?</value>
-  </data>
-  <data name="Home.Tile.Secrets" xml:space="preserve">
-    <value>Valeurs que vos applications lisent à l'exécution, au lieu de les garder dans des fichiers de configuration — gérées par environnement (Development à Production) : par exemple une clé API, une chaîne de connexion de base de données ou une clé de signature. Les changements prennent effet sans redéployer votre application.</value>
-  </data>
-  <data name="Home.Tile.Tokens" xml:space="preserve">
-    <value>La clé avec laquelle votre logiciel déployé se connecte à {0} et lit les secrets logiciels de ce projet. Chaque jeton vaut pour exactement un environnement et peut être renouvelé ou révoqué à tout moment — vous le stockez une fois dans la configuration de votre application.</value>
   </data>
   <data name="Vault.Manage.Title" xml:space="preserve">
     <value>Paramètres du coffre</value>
@@ -325,12 +300,6 @@
   </data>
   <data name="Permission.Manage" xml:space="preserve">
     <value>Gestion</value>
-  </data>
-  <data name="Home.Group.Vaults.Desc" xml:space="preserve">
-    <value>Pour vous et votre équipe — mots de passe et secrets utilisés par des personnes.</value>
-  </data>
-  <data name="Home.Group.Software.Desc" xml:space="preserve">
-    <value>Pour vos applications — des secrets que les logiciels lisent automatiquement à l'exécution.</value>
   </data>
   <data name="Vault.CreateCard.Title" xml:space="preserve">
     <value>Nouveau coffre</value>
@@ -382,18 +351,6 @@
   </data>
   <data name="Vault.SelectHint" xml:space="preserve">
     <value>Ou choisissez un coffre à gauche pour voir ses entrées.</value>
-  </data>
-  <data name="Vault.Search.Placeholder" xml:space="preserve">
-    <value>Rechercher dans tous les coffres (nom, URL, identifiant, note)…</value>
-  </data>
-  <data name="Vault.Search.Title" xml:space="preserve">
-    <value>Résultats de recherche</value>
-  </data>
-  <data name="Vault.Search.Count" xml:space="preserve">
-    <value>{0} entrée(s) correspondante(s) — le champ mot de passe n'est jamais parcouru.</value>
-  </data>
-  <data name="Vault.Search.Empty" xml:space="preserve">
-    <value>Aucune entrée ne correspond à votre recherche.</value>
   </data>
   <data name="Vault.Folders.Properties" xml:space="preserve">
     <value>Propriétés du dossier</value>
@@ -584,7 +541,6 @@
   <data name="App.SelectHint" xml:space="preserve"><value>Sélectionnez une application à gauche.</value></data>
   <data name="App.NoneHint" xml:space="preserve"><value>Il n'y a pas encore d'application. Créez-en d'abord une sur la page « Applications » — elle regroupe les environnements, secrets logiciels et jetons d'app d'un logiciel déployé.</value></data>
   <data name="App.GoToApps" xml:space="preserve"><value>Vers les applications</value></data>
-  <data name="App.New.Placeholder" xml:space="preserve"><value>Nouvelle application…</value></data>
   <data name="App.Create" xml:space="preserve"><value>Créer l'application</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Paramètres de l'application</value></data>
   <data name="App.Settings.Desc" xml:space="preserve"><value>Renommez l'application — ou supprimez-la dans la zone de danger ci-dessous.</value></data>
@@ -595,7 +551,6 @@
   <data name="App.Msg.Deleted" xml:space="preserve"><value>Application supprimée.</value></data>
   <data name="App.OpenSecrets" xml:space="preserve"><value>Ouvrir les secrets logiciels</value></data>
   <data name="App.OpenTokens" xml:space="preserve"><value>Ouvrir les jetons d'app</value></data>
-  <data name="Home.Tile.Apps" xml:space="preserve"><value>Une application par logiciel déployé — regroupe ses environnements, secrets et jetons d'app.</value></data>
   <data name="Token.NameOptional" xml:space="preserve"><value>Nom (facultatif)</value></data>
   <data name="App.Content.Title" xml:space="preserve"><value>Secrets logiciels &amp; jetons d'app</value></data>
   <data name="App.Content.Desc" xml:space="preserve"><value>Ouvre la page avec cette application présélectionnée.</value></data>
@@ -672,7 +627,6 @@
   <data name="Email.TokenAccess.Outro" xml:space="preserve"><value>Si un accès est inattendu, révoquez ou faites tourner le jeton immédiatement — un jeton divulgué continue de lire les secrets tant qu'il n'est pas révoqué.</value></data>
   <data name="Email.TokenAccess.Button" xml:space="preserve"><value>Ouvrir les jetons d'app</value></data>
   <data name="Email.TokenAccess.Footer" xml:space="preserve"><value>Vous recevez cet e-mail parce que vous avez activé les alertes d'accès aux jetons dans votre profil.</value></data>
-  <data name="Page.BreakGlass.Title" xml:space="preserve"><value>Accès d&apos;urgence (break-glass)</value></data>
   <data name="Page.BreakGlass.Desc" xml:space="preserve"><value>Accès d&apos;urgence aux coffres d&apos;équipe en double contrôle : un administrateur système fait la demande avec un motif, un second l&apos;approuve ; l&apos;utilisation accorde au demandeur l&apos;accès Manage au coffre - entièrement journalisé et révocable.</value></data>
   <data name="BreakGlass.AdminOnly" xml:space="preserve"><value>L&apos;accès d&apos;urgence est réservé aux administrateurs système.</value></data>
   <data name="BreakGlass.Request.Title" xml:space="preserve"><value>Nouvelle demande</value></data>
@@ -839,7 +793,6 @@
   <data name="Provisioning.Fix.TenantMissing" xml:space="preserve"><value>Il est créé (seed) au démarrage de l'application — redémarrez et vérifiez le journal.</value></data>
   <data name="Provisioning.Fix.TenantUnreadable" xml:space="preserve"><value>Vérifiez les droits du compte (le seed s'exécute au démarrage de l'application).</value></data>
   <data name="Nav.AgentTokens" xml:space="preserve"><value>Jetons d'agent IA</value></data>
-  <data name="Page.AgentTokens.Title" xml:space="preserve"><value>Jetons d'agent IA</value></data>
   <data name="Page.AgentTokens.Desc" xml:space="preserve"><value>Avec un jeton d'agent IA, un agent IA comme Claude Code travaille dans KEYWARD en votre nom — uniquement dans les coffres et applications et avec les droits que vous choisissez ici. Il ne peut pas lire les mots de passe ni les autres valeurs : s'il en a besoin, il vous donne le lien vers l'entrée. Vous seul voyez vos jetons.</value></data>
   <data name="AgentTokens.Issue.Title" xml:space="preserve"><value>Émettre un jeton</value></data>
   <data name="AgentTokens.Issue.Action" xml:space="preserve"><value>Émettre le jeton</value></data>
@@ -1042,9 +995,6 @@
   <data name="Vault.Agent.PersonalDesc" xml:space="preserve">
     <value>Ce n'est qu'alors que vous pouvez émettre un jeton d'agent IA pour lui — personne d'autre, le coffre reste privé. Le fermer arrête aussitôt tout jeton d'agent IA pour ce coffre.</value>
   </data>
-  <data name="Page.Vaults.Title" xml:space="preserve">
-    <value>Coffres</value>
-  </data>
   <data name="Nav.Vaults" xml:space="preserve">
     <value>Coffres</value>
   </data>
@@ -1062,9 +1012,6 @@
   </data>
   <data name="Vault.Move.CrossKind" xml:space="preserve">
     <value>Entre un coffre personnel et un coffre d'équipe, déplacez avec « Déplacer vers : » dans l'élément ouvert — ainsi cela n'arrive jamais par mégarde.</value>
-  </data>
-  <data name="Home.Tile.Vaults" xml:space="preserve">
-    <value>Coffres personnels pour vos propres identifiants — visibles par vous seul. Coffres d'équipe pour les identifiants dont une équipe a besoin en commun, comme le mot de passe Wi-Fi ou un compte de service partagé — vous décidez par personne qui peut lire, modifier ou gérer.</value>
   </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Utilisateurs</value>
@@ -1131,11 +1078,6 @@
   <data name="Token.Cli.Hint" xml:space="preserve"><value>Le jeton n'est volontairement pas dans ce bloc : collé à l'invite, il n'apparaît ni dans l'historique du shell ni dans un chat. Pour les jetons de scripts, coche aussi « {0} » ci-dessus.</value></data>
   <data name="Common.Splitter.Width" xml:space="preserve"><value>Faire glisser pour changer la largeur (double-clic : valeur par défaut)</value></data>
   <data name="Common.Splitter.Height" xml:space="preserve"><value>Faire glisser pour changer la hauteur (double-clic : 50/50)</value></data>
-  <data name="App.Search.Placeholder" xml:space="preserve"><value>Rechercher dans toutes les applications (nom, environnement, clé, note, jeton)…</value></data>
-  <data name="App.Search.PlaceholderReadOnly" xml:space="preserve"><value>Rechercher dans toutes les applications (nom, environnement)…</value></data>
-  <data name="App.Search.Title" xml:space="preserve"><value>Résultats de recherche</value></data>
-  <data name="App.Search.Count" xml:space="preserve"><value>{0} résultat(s) — les valeurs ne sont jamais recherchées.</value></data>
-  <data name="App.Search.Empty" xml:space="preserve"><value>Rien ne correspond à ta recherche.</value></data>
   <data name="App.Search.Field.Application" xml:space="preserve"><value>Application</value></data>
   <data name="App.Search.Field.Environment" xml:space="preserve"><value>Environnement</value></data>
   <data name="App.Search.Field.Key" xml:space="preserve"><value>Clé</value></data>
@@ -1164,7 +1106,6 @@
   <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Clé « {0} » introuvable dans cette application.</value></data>
   <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Environnement « {0} » introuvable pour la clé « {1} ».</value></data>
   <data name="Nav.Audit" xml:space="preserve"><value>Journal d'audit</value></data>
-  <data name="Page.Audit.Title" xml:space="preserve"><value>Journal d'audit</value></data>
   <data name="Page.Audit.Desc" xml:space="preserve"><value>Qui a ouvert, affiché, copié ou modifié quoi, et quand. Chaque entrée est chaînée à la précédente : toute modification du journal est détectable. Vous voyez vos propres actions et les coffres que vous gérez ; les administrateurs du tenant voient tout le tenant.</value></data>
   <data name="Vault.AuditTrail" xml:space="preserve"><value>Journal d'accès</value></data>
   <data name="Audit.Scope" xml:space="preserve"><value>Afficher</value></data>
@@ -1283,7 +1224,6 @@
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>nettoyage : {0} version(s) antérieure(s) supprimée(s)</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Historique des versions</value></data>
   <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Copie de secours</value></data>
-  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Copie de secours</value></data>
   <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Tous les coffres d'équipe et les valeurs des applications dans un fichier KDBX 4 protégé par sa propre phrase secrète — il s'ouvre dans KeePass ou KeePassXC sans Keyward, sa base de données ni sa clé.</value></data>
   <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Seuls les administrateurs du tenant peuvent créer ou configurer la copie de secours.</value></data>
   <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Télécharger maintenant</value></data>
@@ -1340,4 +1280,31 @@
   <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>La tâche réessaie lors de sa prochaine vérification (toutes les 30 minutes). Si l'échec persiste, vérifiez le répertoire et ses autorisations.</value></data>
   <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Ouvrir la copie de secours</value></data>
   <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Tous les administrateurs du tenant reçoivent cet e-mail.</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="Head.Trail" xml:space="preserve"><value>Où vous êtes</value></data>
+  <data name="Head.Sections" xml:space="preserve"><value>Aller à une autre section</value></data>
+  <data name="Head.New" xml:space="preserve"><value>Nouveau</value></data>
+  <data name="Head.New.Entry" xml:space="preserve"><value>Entrée</value></data>
+  <data name="Head.New.Vault" xml:space="preserve"><value>Coffre</value></data>
+  <data name="Head.New.Application" xml:space="preserve"><value>Application</value></data>
+  <data name="Head.New.AgentToken" xml:space="preserve"><value>Jeton d'agent IA</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Rechercher partout…</value></data>
+  <data name="Search.Help" xml:space="preserve"><value>Trouve les coffres, les entrées (nom, URL, nom d'utilisateur, note), les applications, les environnements, les clés et les jetons d'application. Les mots de passe et les valeurs des applications ne sont jamais parcourus.</value></data>
+  <data name="Search.Clear" xml:space="preserve"><value>Effacer la recherche</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Résultats de la recherche</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} trouvé(s) – les mots de passe ne sont jamais parcourus.</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>Rien ne correspond à votre recherche.</value></data>
+  <data name="Start.Recent" xml:space="preserve"><value>Utilisés récemment</value></data>
+  <data name="Start.Recent.Empty" xml:space="preserve"><value>Ce que vous ouvrez, copiez ou modifiez apparaît ici.</value></data>
+  <data name="Start.Attention" xml:space="preserve"><value>Demande votre attention</value></data>
+  <data name="Start.Attention.Empty" xml:space="preserve"><value>Rien n'expire dans les {0} prochains jours.</value></data>
+  <data name="Start.DaysLeft" xml:space="preserve"><value>encore {0} jours</value></data>
+  <data name="Start.OneDayLeft" xml:space="preserve"><value>encore 1 jour</value></data>
+  <data name="Start.Overdue" xml:space="preserve"><value>en retard</value></data>
+  <data name="Start.Fact.Vaults" xml:space="preserve"><value>Coffres : {0} · entrées : {1}</value></data>
+  <data name="Start.Fact.Applications" xml:space="preserve"><value>Créées : {0}</value></data>
+  <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Actifs : {0}</value></data>
+  <data name="Start.Fact.Audit" xml:space="preserve"><value>Qui a ouvert quoi, et quand</value></data>
+  <data name="App.New.Title" xml:space="preserve"><value>Nouvelle application</value></data>
+  <data name="Vault.Field.Vault" xml:space="preserve"><value>Coffre</value></data>
 </root>

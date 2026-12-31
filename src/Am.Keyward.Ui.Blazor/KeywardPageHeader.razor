@@ -1,24 +1,216 @@
-@* The head of every page: the title and, beside it, «How does this work?» — the introduction opens on demand, so the
-   page itself starts at the top (on a phone the introduction used to fill a third of the screen). *@
+@* The head of every page (decision T3519 A): where you are — «Start › [section ▾] › vault › folder» —, the one search over
+   vaults and applications, and «+ New». The section is a menu, so every section is two clicks from every other and the
+   host needs one menu entry for Keyward. On a phone, one level is on screen at a time: from the second level on, the head
+   shows a back arrow and the name of what is open instead of the trail. *@
+@implements IDisposable
+@inject KeywardNavigation Navigation
+@inject KeywardSearch Search
+@inject NavigationManager Nav
+@inject ILogger<KeywardPageHeader> Logger
 @inject IStringLocalizer<SharedResource> Loc
 
-<div class="page-header">
-    <h1>@Title</h1>
-    <details class="help">
-        <summary>@Loc["Common.HowItWorks"]</summary>
-        <div>
-            <p>@Description</p>
-            @ChildContent
+<header class="kw-head @(Trail.Count > 0 ? "has-trail" : "")">
+    @if (Trail.Count > 0)
+    {
+        <button type="button" class="icon-btn kw-back" title="@Loc["Common.Back"]" aria-label="@Loc["Common.Back"]" @onclick="OnBack"><KeywardIcon Name="arrow-left" Size="20" /></button>
+    }
+    <nav class="kw-trail" aria-label="@Loc["Head.Trail"]">
+        @if (Section == KeywardSection.Start)
+        {
+            <h1 class="kw-section"><KeywardIcon Name="house" /><span>@Loc["Nav.Home"]</span></h1>
+        }
+        else
+        {
+            <a class="kw-crumb kw-start" href="@KeywardRoutes.Start" title="@Loc["Nav.Home"]"><KeywardIcon Name="house" /><span>@Loc["Nav.Home"]</span></a>
+            <KeywardIcon Name="chevron-right" Size="14" />
+            <div class="kw-menu-anchor kw-section-anchor" @onkeydown="CloseOnEscape">
+                <h1 class="kw-section">
+                    <button type="button" aria-haspopup="true" aria-expanded="@(menu == "section" ? "true" : "false")" title="@Loc["Head.Sections"]" @onclick="@(() => Toggle("section"))">
+                        <KeywardIcon Name="@Section.Icon()" /><span>@Loc[Section.LabelKey()]</span><KeywardIcon Name="chevron-down" Size="15" />
+                    </button>
+                </h1>
+                @if (menu == "section")
+                {
+                    <div class="kw-menu">
+                        @foreach (var section in offer.Work)
+                        {
+                            @SectionLink(section)
+                        }
+                        @if (offer.Management.Count + offer.ManagementLinks.Count > 0)
+                        {
+                            <hr />
+                        }
+                        @foreach (var section in offer.Management)
+                        {
+                            @SectionLink(section)
+                        }
+                        @foreach (var link in offer.ManagementLinks)
+                        {
+                            <a href="@link.Href"><KeywardIcon Name="@link.Icon" /><span>@link.Title()</span></a>
+                        }
+                    </div>
+                }
+            </div>
+            @for (var i = 0; i < Trail.Count; i++)
+            {
+                var crumb = Trail[i];
+                var last = i == Trail.Count - 1;
+                <KeywardIcon Name="chevron-right" Size="14" />
+                @if (last || crumb.OnClick is null)
+                {
+                    <span class="kw-crumb @(last ? "kw-here" : "")" aria-current="@(last ? "page" : null)" title="@crumb.Text">@crumb.Text</span>
+                }
+                else
+                {
+                    <button type="button" class="kw-crumb" title="@crumb.Text" @onclick="() => crumb.OnClick.Value.InvokeAsync()">@crumb.Text</button>
+                }
+            }
+        }
+    </nav>
+
+    <div class="kw-find">
+        <KeywardIcon Name="search" />
+        <input value="@Search.Text" @oninput="OnSearchInputAsync" placeholder="@Loc["Search.Placeholder"]" aria-label="@Loc["Search.Placeholder"]" title="@Loc["Search.Help"]" autocomplete="off" />
+        @if (Search.Text.Length > 0)
+        {
+            <button type="button" class="icon-btn" title="@Loc["Search.Clear"]" aria-label="@Loc["Search.Clear"]" @onclick="Search.Clear"><KeywardIcon Name="x" Size="15" /></button>
+        }
+    </div>
+
+    @if (offer.New.Count > 0)
+    {
+        <div class="kw-menu-anchor kw-new" @onkeydown="CloseOnEscape">
+            <button type="button" title="@Loc["Head.New"]" aria-label="@Loc["Head.New"]" aria-haspopup="true" aria-expanded="@(menu == "new" ? "true" : "false")" @onclick="@(() => Toggle("new"))"><KeywardIcon Name="plus" /><span class="kw-new-text">@Loc["Head.New"]</span></button>
+            @if (menu == "new")
+            {
+                <div class="kw-menu kw-menu-end">
+                    @foreach (var item in offer.New)
+                    {
+                        <button type="button" @onclick="() => CreateNew(item)"><KeywardIcon Name="@NewIcon(item)" /><span>@Loc[$"Head.New.{item}"]</span></button>
+                    }
+                </div>
+            }
         </div>
-    </details>
-</div>
+    }
+
+    @if (Description is not null)
+    {
+        <button type="button" class="icon-btn kw-help-toggle" title="@Loc["Common.HowItWorks"]" aria-label="@Loc["Common.HowItWorks"]" aria-expanded="@(help ? "true" : "false")" @onclick="() => help = !help"><KeywardIcon Name="help" Size="18" /></button>
+    }
+    @if (menu is not null)
+    {
+        @* A click anywhere else closes the open menu. *@
+        <div class="kw-menu-backdrop" @onclick="Close"></div>
+    }
+</header>
+
+@if (help)
+{
+    <div class="kw-help">
+        <p>@Description</p>
+        @ChildContent
+    </div>
+}
+
+@if (!OwnResults && Search.Active)
+{
+    @* A page that cannot open hits itself makes room for the results (KeywardUi.razor.css hides what follows); it stays as it
+       is underneath, so clearing the search brings back a half-filled form. *@
+    <KeywardSearchResults Class="search-results-page" />
+}
 
 @code {
-    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public KeywardSection Section { get; set; }
 
-    /// <summary>What the page is for, in one or two sentences.</summary>
-    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    /// <summary>What the page is for, in one or two sentences — shown on demand.</summary>
+    [Parameter] public string? Description { get; set; }
 
     /// <summary>More help below the description (optional).</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>What is open on the page, from the outside in (vault, folder, entry).</summary>
+    [Parameter] public IReadOnlyList<KeywardCrumb> Trail { get; set; } = [];
+
+    /// <summary>One level back: the arrow a phone shows as soon as there is a <see cref="Trail"/>.</summary>
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    /// <summary>The page shows the search results itself, beside what is opened from them.</summary>
+    [Parameter] public bool OwnResults { get; set; }
+
+    private KeywardOffer offer = KeywardOffer.Nothing;
+    private string? menu;
+    private bool help;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Search.Changed += OnSearchChanged;
+        if (!OwnResults)
+        {
+            Search.Clear(); // only an opened hit takes the results along, and it leads to a page that shows them itself
+        }
+
+        try
+        {
+            offer = await Navigation.LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            // The page itself reports what is wrong; without the menu the start page is still one click away.
+            Logger.LogError(ex, "Loading the sections for the page head failed");
+        }
+    }
+
+    public void Dispose() => Search.Changed -= OnSearchChanged;
+
+    private void OnSearchChanged() => InvokeAsync(StateHasChanged);
+
+    private Task OnSearchInputAsync(ChangeEventArgs e) => Search.SetTextAsync(e.Value?.ToString() ?? "");
+
+    private RenderFragment SectionLink(KeywardSection section) => __builder =>
+    {
+        <a href="@section.Route()" class="@(section == Section ? "active" : null)" aria-current="@(section == Section ? "page" : null)" @onclick="LeaveBySection"><KeywardIcon Name="@section.Icon()" /><span>@Loc[section.LabelKey()]</span></a>
+    };
+
+    private void LeaveBySection()
+    {
+        Close();
+        Search.Clear();
+    }
+
+    private void Toggle(string which) => menu = menu == which ? null : which;
+
+    private void Close() => menu = null;
+
+    private void CloseOnEscape(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            Close();
+        }
+    }
+
+    private void CreateNew(KeywardNewItem item)
+    {
+        Close();
+        Search.Clear();
+        Navigation.RequestNew(item);
+        var target = item switch
+        {
+            KeywardNewItem.Application => KeywardSection.Applications,
+            KeywardNewItem.AgentToken => KeywardSection.AgentTokens,
+            _ => KeywardSection.Vaults,
+        };
+        if (target != Section)
+        {
+            Nav.NavigateTo(target.Route());
+        }
+    }
+
+    private static string NewIcon(KeywardNewItem item) => item switch
+    {
+        KeywardNewItem.Vault => "lock",
+        KeywardNewItem.Application => "package",
+        KeywardNewItem.AgentToken => "bot",
+        _ => "key",
+    };
 }

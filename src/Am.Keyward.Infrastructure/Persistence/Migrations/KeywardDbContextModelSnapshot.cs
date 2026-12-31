@@ -18,7 +18,7 @@ namespace Am.Keyward.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("amkeyward")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -355,6 +355,8 @@ namespace Am.Keyward.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "Sequence")
                         .IsUnique()
                         .HasFilter("[TenantId] IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ActorPseudonymId", "Sequence");
 
                     b.ToTable("AuditEntries", "amkeyward");
                 });

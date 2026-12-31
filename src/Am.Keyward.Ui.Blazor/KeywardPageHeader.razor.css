@@ -1,0 +1,255 @@
+/* The page head: trail, search, «+ New» on one line; on a phone the search takes a line of its own. Button rules carry
+   several classes, so they outweigh the shared primary button of KeywardUi.razor.css. */
+.kw-head {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: .6rem .75rem;
+    margin-bottom: 1rem;
+}
+
+.kw-trail {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    min-width: 0;
+    flex: 0 1 auto;
+    color: var(--kw-muted-text);
+}
+
+.kw-trail ::deep > .kw-icon {
+    opacity: .6;
+}
+
+/* The section and the start link always stay readable; the names behind them shorten. */
+.kw-trail > .kw-start,
+.kw-section-anchor {
+    flex: none;
+}
+
+.kw-head .kw-trail .kw-crumb {
+    display: inline-block;
+    max-width: 14rem;
+    padding: .3rem .2rem;
+    border: 0;
+    background: none;
+    color: var(--kw-muted-text);
+    font-size: .95rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kw-head .kw-trail .kw-start {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.kw-head .kw-trail a.kw-crumb:hover,
+.kw-head .kw-trail button.kw-crumb:hover {
+    color: var(--kw-primary);
+    text-decoration: none;
+}
+
+.kw-head .kw-trail .kw-crumb.kw-here {
+    color: var(--kw-text);
+    font-weight: 600;
+}
+
+.kw-head h1.kw-section {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--kw-primary);
+}
+
+.kw-head h1.kw-section:not(:has(button)),
+.kw-head h1.kw-section button {
+    padding: .45rem .75rem;
+    border: 0;
+    border-radius: var(--kw-radius);
+    background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
+}
+
+.kw-head h1.kw-section button {
+    gap: .4rem;
+    color: inherit;
+    font: inherit;
+}
+
+.kw-head h1.kw-section button:hover {
+    background: color-mix(in srgb, var(--kw-primary) 18%, transparent);
+}
+
+.kw-head .icon-btn.kw-back {
+    display: none;
+    color: var(--kw-text);
+}
+
+.kw-find {
+    position: relative;
+    flex: 1 1 14rem;
+    min-width: 10rem;
+}
+
+.kw-find > ::deep .kw-icon {
+    position: absolute;
+    left: .7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--kw-muted-text);
+    pointer-events: none;
+}
+
+/* :not() only to outweigh the padding every input gets from KeywardUi.razor.css: room for the icon and the clear button. */
+.kw-head .kw-find input:not([type="checkbox"], [type="radio"]) {
+    padding: .55rem 2.2rem;
+}
+
+.kw-find .icon-btn {
+    position: absolute;
+    right: .3rem;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.kw-new {
+    flex: none;
+}
+
+/* --- menus --- */
+.kw-menu-anchor {
+    position: relative;
+}
+
+.kw-menu {
+    position: absolute;
+    top: calc(100% + .35rem);
+    left: 0;
+    z-index: 21;
+    display: flex;
+    flex-direction: column;
+    min-width: 14rem;
+    padding: .35rem;
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius);
+    background: var(--kw-surface);
+    box-shadow: 0 10px 30px rgba(16, 24, 40, .18);
+}
+
+.kw-menu.kw-menu-end {
+    left: auto;
+    right: 0;
+}
+
+.kw-menu hr {
+    width: 100%;
+    margin: .35rem 0;
+    border: 0;
+    border-top: 1px solid var(--kw-border);
+}
+
+.kw-head .kw-menu a,
+.kw-head .kw-menu button {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    width: 100%;
+    padding: .55rem .7rem;
+    border: 0;
+    border-radius: calc(var(--kw-radius) - .15rem);
+    background: transparent;
+    color: var(--kw-text);
+    font-size: .92rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+}
+
+.kw-head .kw-menu a:hover,
+.kw-head .kw-menu button:hover {
+    background: var(--kw-muted);
+}
+
+.kw-head .kw-menu a.active {
+    background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
+    color: var(--kw-primary);
+}
+
+.kw-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+}
+
+.kw-help {
+    max-width: 52rem;
+    margin: -.25rem 0 1rem;
+    padding: .7rem .9rem;
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius);
+    background: var(--kw-muted);
+    font-size: .85rem;
+}
+
+@media (max-width: 860px) {
+    .kw-head {
+        flex-wrap: wrap;
+        margin-bottom: .75rem;
+    }
+
+    .kw-trail {
+        flex: 1 1 0;
+    }
+
+    .kw-find {
+        order: 5;
+        flex: 1 1 100%;
+    }
+
+    .kw-trail > .kw-start span {
+        display: none;
+    }
+
+    /* The plus alone: the longest section names need the room. */
+    .kw-new-text {
+        display: none;
+    }
+
+    /* Second level: back arrow and what is open; the section menu is one step back. */
+    .kw-head.has-trail .icon-btn.kw-back {
+        display: inline-flex;
+        margin-left: -.5rem;
+    }
+
+    .kw-head.has-trail .kw-trail > *:not(.kw-here),
+    .kw-head.has-trail .kw-trail ::deep > .kw-icon {
+        display: none;
+    }
+
+    .kw-head.has-trail .kw-trail .kw-crumb.kw-here {
+        max-width: 100%;
+        font-size: 1.1rem;
+    }
+}
+
+/* Tapped with a finger: rows of the menus as tall as the other controls. */
+@media (pointer: coarse) {
+    .kw-head .kw-menu a,
+    .kw-head .kw-trail .kw-start {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .kw-head .kw-trail .kw-start {
+        justify-content: center;
+    }
+}

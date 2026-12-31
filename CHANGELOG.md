@@ -5,18 +5,36 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- **A start page** (`/amkeyward`): a tile per section, the entries and keys the user opened last, and what needs attention —
+  key values due for rotation, application tokens and own agent tokens that run out within 30 days or already have. Only what is
+  still within the user's reach is listed.
+- **Every section is two clicks from every other:** the head of each page shows where the user is («Start › Vaults › IT ›
+  Server 1»), and the section name is a menu of all sections.
+- **«+ New»** at the top right of every page creates an entry, a vault, an application or an agent token; an entry's vault can
+  be picked in the form.
+- For hosts: `KeywardUiOptions.ShowSection` narrows the sections to the host's own roles, `ManagementLinks` adds the host's
+  own administration pages to the menu, and `IStartPageService` delivers the data of the start page.
+- A migration adds an index to the audit trail for «last used» (`AuditActorIndex`).
+
 ### Changed
 
+- **BREAKING (hosts):** `KeywardNav` renders one link, to the start page, instead of a grouped list; `.nav-group-label` is no
+  longer used. `KeywardPageHeader` takes `Section` instead of `Title`. Hosts that hid pages by role in their own menu set
+  `ShowSection`.
+- **Phone: one level at a time** — the list, then what was picked, with a back arrow — instead of everything stacked.
+- **«Save» stays on screen** in the forms for entries, keys and agent tokens, however long they are.
 - **A search keeps its results.** On the vaults and the applications page a hit opens below the result list, which stays with
   the search text, and the open hit is marked; the next hit is one click away. Clearing the search leaves the user at the entry, in
   its vault and folder. Picking a vault, folder or application in the tree ends the search (before, the results went on
   covering what was picked).
-- **One search field per page.** The extra filter fields above the vaults, the entries and an application's keys are gone; the
-  search on the vaults page also finds vaults by name.
+- **One search over vaults and applications,** in the head of every page; it stays when a hit leads to the other page. The extra
+  filter fields above the vaults, the entries and an application's keys are gone, and vaults are found by name as well.
 - **A vault lists all of its entries**, each with its folder; before, only those without a folder were shown and counted.
 - **The values of a key are cards, one per environment,** wherever the panel is too narrow for the table (phone, laptop). A shown
   value can be read in full, line breaks included.
-- The introduction of every page moved behind «How does this work?» beside the title, so the page itself starts at the top.
+- The introduction of every page moved behind the question mark in the page head, so the page itself starts at the top.
 - Notes and reasons are text boxes that grow with their content (entry note, token note, break-glass request).
 - On touch devices everything to tap is at least 44 px high, and fields no longer make iOS zoom in.
 - The open entry is marked in the entry list, and a link to an entry in a folder opens that folder.

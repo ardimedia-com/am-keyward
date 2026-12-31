@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Am.Keyward.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -77,6 +78,17 @@ public sealed class KeywardUiOptions
     /// when the host maps the API somewhere other than the default.
     /// </summary>
     public string ClientApiBasePath { get; set; } = KeywardApiDefaults.BasePath;
+
+    /// <summary>
+    /// Which sections the start page and the section menu offer to a user, for a host with roles of its own (e.g. only
+    /// some of its users work with applications). Asked in addition to Keyward's own rights, so it can hide a section,
+    /// never open one. Null (the default) offers whatever Keyward's rights allow. Navigation only: a host that must keep
+    /// users off a page protects the route as well.
+    /// </summary>
+    public Func<KeywardSection, ClaimsPrincipal, bool>? ShowSection { get; set; }
+
+    /// <summary>The host's own pages that belong to Keyward's administration, listed with Keyward's management pages.</summary>
+    public IList<KeywardHostLink> ManagementLinks { get; } = [];
 }
 
 /// <summary>Registers the services the embedded Keyward UI pages need (see the README embedding guide).</summary>
@@ -88,6 +100,9 @@ public static class KeywardUiServiceCollectionExtensions
         configure?.Invoke(options);
         services.AddSingleton(options);
         services.AddScoped<KeywardUiState>();
+        // What the page head and the start page share per circuit: the offered sections and the one search.
+        services.AddScoped<KeywardNavigation>();
+        services.AddScoped<KeywardSearch>();
         // Store UTC, display local: per-circuit browser time zone for rendering timestamps (see LocalTime).
         services.AddScoped<BrowserTimeService>();
         // Per-circuit access to the remembered on/off UI preferences in localStorage (see KeywardArea).

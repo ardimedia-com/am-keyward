@@ -11,6 +11,12 @@ public static class KeywardRoutes
     /// <summary>The route namespace every Keyward page sits under (mirrors the API's <c>/keyward</c> and the asset path).</summary>
     public const string Prefix = "/amkeyward";
 
+    /// <summary>
+    /// The start page (decision T3519 A): a tile per section, what was used last, what runs out soon. The one address a host
+    /// needs in its menu — every other section is one click from here and two from any other page.
+    /// </summary>
+    public const string Start = Prefix;
+
     /// <summary>The vaults page: personal and team vaults side by side, each marked by its owner (decision T13 A).</summary>
     public const string Vaults = Prefix + "/vaults";
 
@@ -52,8 +58,7 @@ public static class KeywardRoutes
 
     /// <summary>
     /// The emergency copy (T2352): tenant admins download every team vault and the application values as a KDBX 4 file
-    /// under a passphrase of its own, and set the passphrase of the nightly copy. Management page: like Groups it is not
-    /// in KeywardNav — the host places it in its administration section.
+    /// under a passphrase of its own, and set the passphrase of the nightly copy.
     /// </summary>
     public const string EmergencyCopy = Prefix + "/emergency-copy";
 

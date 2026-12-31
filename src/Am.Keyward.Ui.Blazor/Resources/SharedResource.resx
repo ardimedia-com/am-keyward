@@ -59,13 +59,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
-  <data name="Nav.SoftwareCredentials" xml:space="preserve"><value>Software secrets</value></data>
-  <data name="Nav.ClientTokens" xml:space="preserve"><value>App tokens</value></data>
   <data name="Nav.SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Nav.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="Home.Tagline" xml:space="preserve"><value>Keeps your and your organization's credentials safe in one place: passwords and logins live in personal and shared team vaults, strongly encrypted. It also supplies your deployed software with its secrets at runtime — API keys, connection strings and more, per application and environment. You decide who sees what, and every access is logged.</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Quick links</value></data>
   <data name="Home.SignInPrompt" xml:space="preserve"><value>Sign in to manage your vaults and software secrets.</value></data>
   <data name="Home.Register" xml:space="preserve"><value>Register</value></data>
   <data name="Login.Title" xml:space="preserve"><value>Sign in</value></data>
@@ -86,10 +83,6 @@
   <data name="Register.Submit" xml:space="preserve"><value>Register</value></data>
   <data name="Register.HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
   <data name="Register.SignInLink" xml:space="preserve"><value>Sign in</value></data>
-  <data name="Page.Secrets.Title" xml:space="preserve"><value>Software secrets</value></data>
-  <data name="Page.Secrets.Desc" xml:space="preserve"><value>The values your applications read at runtime — API keys, connection strings and more, per application and environment. Pick the application on the left.</value></data>
-  <data name="Page.Tokens.Title" xml:space="preserve"><value>App tokens</value></data>
-  <data name="Page.Tokens.Desc" xml:space="preserve"><value>Your deployed software signs in with a app token to read the software secrets of the application selected on the left. Each token belongs to exactly ONE environment and returns only that environment's values — the Production token reads the Production values, the Test token the Test values. A leaked Test token can therefore never expose Production secrets.</value></data>
   <data name="Nav.Profile" xml:space="preserve"><value>View profile</value></data>
   <data name="Profile.Title" xml:space="preserve"><value>Profile</value></data>
   <data name="Profile.Desc" xml:space="preserve"><value>Your account.</value></data>
@@ -271,26 +264,8 @@
   <data name="Vault.Help.Team" xml:space="preserve">
     <value>Vaults owned by your organization (tenant) and shared with colleagues through access grants. Use them for credentials a team needs in common — shared service accounts, Wi-Fi keys, licence keys — where you decide per person who may read, edit or manage each vault. Sharing is explicit: a colleague sees only the vaults you grant them.</value>
   </data>
-  <data name="Page.Secrets.Help" xml:space="preserve">
-    <value>Software secrets are the machine secrets your applications need at runtime — API keys, connection strings, signing keys and the like — stored encrypted and grouped by environment (Development / Test / Production). Instead of putting these values in your app's own config files, your deployed software fetches them from here at startup through the read API, using a app token. On this page you create and manage the values; on the App tokens page you issue the tokens your software uses to read them.</value>
-  </data>
-  <data name="Page.Tokens.Help" xml:space="preserve">
-    <value>App tokens let your deployed software authenticate to {0} and read this project's software secrets at runtime — so secrets never have to live in the app's own config. Each token is scoped to a single environment, so a leaked Production token still cannot read Development. The token's secret value is shown only once, when you issue it — copy it immediately and store it in your app's configuration.</value>
-  </data>
-  <data name="Nav.Group.Vaults" xml:space="preserve">
-    <value>Vaults</value>
-  </data>
-  <data name="Nav.Group.Software" xml:space="preserve">
-    <value>Software</value>
-  </data>
   <data name="Common.HowItWorks" xml:space="preserve">
     <value>How does this work?</value>
-  </data>
-  <data name="Home.Tile.Secrets" xml:space="preserve">
-    <value>Values your applications read at runtime, instead of keeping them in config files — maintained per environment (Development to Production): for example an API key, a database connection string or a signing key. Changes take effect without redeploying your app.</value>
-  </data>
-  <data name="Home.Tile.Tokens" xml:space="preserve">
-    <value>The key your deployed software uses to sign in to {0} and read this project's software secrets. Each token is valid for exactly one environment and can be rotated or revoked at any time — you store it once in your app's configuration.</value>
   </data>
   <data name="Vault.Manage.Title" xml:space="preserve">
     <value>Vault settings</value>
@@ -327,12 +302,6 @@
   </data>
   <data name="Permission.Manage" xml:space="preserve">
     <value>Manage</value>
-  </data>
-  <data name="Home.Group.Vaults.Desc" xml:space="preserve">
-    <value>For you and your team — passwords and secrets that people use.</value>
-  </data>
-  <data name="Home.Group.Software.Desc" xml:space="preserve">
-    <value>For your applications — secrets that software reads automatically at runtime.</value>
   </data>
   <data name="Vault.CreateCard.Title" xml:space="preserve">
     <value>New vault</value>
@@ -384,18 +353,6 @@
   </data>
   <data name="Vault.SelectHint" xml:space="preserve">
     <value>Or pick a vault on the left to see its items.</value>
-  </data>
-  <data name="Vault.Search.Placeholder" xml:space="preserve">
-    <value>Search all vaults (name, URL, username, note)…</value>
-  </data>
-  <data name="Vault.Search.Title" xml:space="preserve">
-    <value>Search results</value>
-  </data>
-  <data name="Vault.Search.Count" xml:space="preserve">
-    <value>{0} matching item(s) — the password field is never searched.</value>
-  </data>
-  <data name="Vault.Search.Empty" xml:space="preserve">
-    <value>No items match your search.</value>
   </data>
   <data name="Vault.Folders.Properties" xml:space="preserve">
     <value>Folder properties</value>
@@ -586,7 +543,6 @@
   <data name="App.SelectHint" xml:space="preserve"><value>Select an application on the left.</value></data>
   <data name="App.NoneHint" xml:space="preserve"><value>There is no application yet. Create one on the Applications page first — it bundles one deployed software's environments, software secrets and app tokens.</value></data>
   <data name="App.GoToApps" xml:space="preserve"><value>Go to Applications</value></data>
-  <data name="App.New.Placeholder" xml:space="preserve"><value>New application…</value></data>
   <data name="App.Create" xml:space="preserve"><value>Create application</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Application settings</value></data>
   <data name="App.Settings.Desc" xml:space="preserve"><value>Rename the application — or delete it in the danger zone below.</value></data>
@@ -597,7 +553,6 @@
   <data name="App.Msg.Deleted" xml:space="preserve"><value>Application deleted.</value></data>
   <data name="App.OpenSecrets" xml:space="preserve"><value>Open software secrets</value></data>
   <data name="App.OpenTokens" xml:space="preserve"><value>Open app tokens</value></data>
-  <data name="Home.Tile.Apps" xml:space="preserve"><value>One application per deployed piece of software — bundles its environments, secrets and app tokens.</value></data>
   <data name="Token.NameOptional" xml:space="preserve"><value>Name (optional)</value></data>
   <data name="App.Content.Title" xml:space="preserve"><value>Software secrets &amp; app tokens</value></data>
   <data name="App.Content.Desc" xml:space="preserve"><value>Opens the page with this application preselected.</value></data>
@@ -674,7 +629,6 @@
   <data name="Email.TokenAccess.Outro" xml:space="preserve"><value>If an access is unexpected, revoke or rotate the token immediately — a leaked token keeps reading secrets until it is revoked.</value></data>
   <data name="Email.TokenAccess.Button" xml:space="preserve"><value>Open app tokens</value></data>
   <data name="Email.TokenAccess.Footer" xml:space="preserve"><value>You receive this because you enabled token access alerts in your profile.</value></data>
-  <data name="Page.BreakGlass.Title" xml:space="preserve"><value>Emergency access (break-glass)</value></data>
   <data name="Page.BreakGlass.Desc" xml:space="preserve"><value>Dual-control emergency access to team vaults: one system admin requests with a reason, a second approves, and consuming the approved request grants the requester Manage access to the vault - fully audited and revocable.</value></data>
   <data name="BreakGlass.AdminOnly" xml:space="preserve"><value>Emergency access is restricted to system administrators.</value></data>
   <data name="BreakGlass.Request.Title" xml:space="preserve"><value>New request</value></data>
@@ -965,7 +919,6 @@
     <value>Check the login's rights (the seed runs at application start).</value>
   </data>
   <data name="Nav.AgentTokens" xml:space="preserve"><value>AI agent tokens</value></data>
-  <data name="Page.AgentTokens.Title" xml:space="preserve"><value>AI agent tokens</value></data>
   <data name="Page.AgentTokens.Desc" xml:space="preserve"><value>With an AI agent token, an AI agent such as Claude Code works in KEYWARD on your behalf — only in the vaults and applications and with the permissions you choose here. It cannot read passwords or other values: when it needs one, it gives you the link to the entry. Only you see your tokens.</value></data>
   <data name="AgentTokens.Issue.Title" xml:space="preserve"><value>Issue token</value></data>
   <data name="AgentTokens.Issue.Action" xml:space="preserve"><value>Issue token</value></data>
@@ -1168,9 +1121,6 @@
   <data name="Vault.Agent.PersonalDesc" xml:space="preserve">
     <value>Only then can you issue an AI agent token for it — nobody else can, the vault stays private. Closing it stops every AI agent token for it at once.</value>
   </data>
-  <data name="Page.Vaults.Title" xml:space="preserve">
-    <value>Vaults</value>
-  </data>
   <data name="Nav.Vaults" xml:space="preserve">
     <value>Vaults</value>
   </data>
@@ -1188,9 +1138,6 @@
   </data>
   <data name="Vault.Move.CrossKind" xml:space="preserve">
     <value>Between a personal and a team vault, move with «Move to:» in the open entry — so it never happens by accident.</value>
-  </data>
-  <data name="Home.Tile.Vaults" xml:space="preserve">
-    <value>Personal vaults for your own logins — visible to you alone. Team vaults for credentials a team needs together, such as the Wi-Fi password or a shared service account — you decide per person who may read, edit or manage.</value>
   </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Users</value>
@@ -1257,11 +1204,6 @@
   <data name="Token.Cli.Hint" xml:space="preserve"><value>The token is deliberately not in this block: pasted at the prompt it ends up neither in the shell history nor in a chat. For tokens of scripts, also tick «{0}» above.</value></data>
   <data name="Common.Splitter.Width" xml:space="preserve"><value>Drag to change the width (double-click: back to the default)</value></data>
   <data name="Common.Splitter.Height" xml:space="preserve"><value>Drag to change the height (double-click: back to 50/50)</value></data>
-  <data name="App.Search.Placeholder" xml:space="preserve"><value>Search all applications (name, environment, key, note, token)…</value></data>
-  <data name="App.Search.PlaceholderReadOnly" xml:space="preserve"><value>Search all applications (name, environment)…</value></data>
-  <data name="App.Search.Title" xml:space="preserve"><value>Search results</value></data>
-  <data name="App.Search.Count" xml:space="preserve"><value>{0} match(es) — values are never searched.</value></data>
-  <data name="App.Search.Empty" xml:space="preserve"><value>Nothing matches your search.</value></data>
   <data name="App.Search.Field.Application" xml:space="preserve"><value>Application</value></data>
   <data name="App.Search.Field.Environment" xml:space="preserve"><value>Environment</value></data>
   <data name="App.Search.Field.Key" xml:space="preserve"><value>Key</value></data>
@@ -1288,7 +1230,6 @@
   <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Key «{0}» not found in this application.</value></data>
   <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Environment «{0}» not found for key «{1}».</value></data>
   <data name="Nav.Audit" xml:space="preserve"><value>Audit trail</value></data>
-  <data name="Page.Audit.Title" xml:space="preserve"><value>Audit trail</value></data>
   <data name="Page.Audit.Desc" xml:space="preserve"><value>Who opened, showed, copied or changed what, and when. Every entry is chained to the one before it, so a change to the record can be detected. You see your own actions and the vaults you manage; tenant admins see the whole tenant.</value></data>
   <data name="Vault.AuditTrail" xml:space="preserve"><value>Audit trail</value></data>
   <data name="Audit.Scope" xml:space="preserve"><value>Show</value></data>
@@ -1407,7 +1348,6 @@
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>cleanup: {0} earlier version(s) removed</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Version history</value></data>
   <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Emergency copy</value></data>
-  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Emergency copy</value></data>
   <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Every team vault and the application values as a KDBX 4 file under a passphrase of its own — it opens in KeePass or KeePassXC without Keyward, its database or its key.</value></data>
   <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Only tenant admins can make or configure the emergency copy.</value></data>
   <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Download now</value></data>
@@ -1464,4 +1404,31 @@
   <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>The job tries again on its next check (every 30 minutes). If it keeps failing, check the directory and its permissions.</value></data>
   <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Open emergency copy</value></data>
   <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Every tenant admin receives this e-mail.</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Head.Trail" xml:space="preserve"><value>Where you are</value></data>
+  <data name="Head.Sections" xml:space="preserve"><value>Go to another section</value></data>
+  <data name="Head.New" xml:space="preserve"><value>New</value></data>
+  <data name="Head.New.Entry" xml:space="preserve"><value>Entry</value></data>
+  <data name="Head.New.Vault" xml:space="preserve"><value>Vault</value></data>
+  <data name="Head.New.Application" xml:space="preserve"><value>Application</value></data>
+  <data name="Head.New.AgentToken" xml:space="preserve"><value>AI agent token</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Search everything…</value></data>
+  <data name="Search.Help" xml:space="preserve"><value>Finds vaults, entries (name, URL, username, note), applications, environments, keys and app tokens. Passwords and the values of applications are never searched.</value></data>
+  <data name="Search.Clear" xml:space="preserve"><value>Clear the search</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Search results</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} found — passwords are never searched.</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>Nothing matches your search.</value></data>
+  <data name="Start.Recent" xml:space="preserve"><value>Last used</value></data>
+  <data name="Start.Recent.Empty" xml:space="preserve"><value>What you open, copy or change shows up here.</value></data>
+  <data name="Start.Attention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="Start.Attention.Empty" xml:space="preserve"><value>Nothing runs out in the next {0} days.</value></data>
+  <data name="Start.DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="Start.OneDayLeft" xml:space="preserve"><value>1 day left</value></data>
+  <data name="Start.Overdue" xml:space="preserve"><value>overdue</value></data>
+  <data name="Start.Fact.Vaults" xml:space="preserve"><value>Vaults: {0} · entries: {1}</value></data>
+  <data name="Start.Fact.Applications" xml:space="preserve"><value>Created: {0}</value></data>
+  <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Active: {0}</value></data>
+  <data name="Start.Fact.Audit" xml:space="preserve"><value>Who opened what, and when</value></data>
+  <data name="App.New.Title" xml:space="preserve"><value>New application</value></data>
+  <data name="Vault.Field.Vault" xml:space="preserve"><value>Vault</value></data>
 </root>

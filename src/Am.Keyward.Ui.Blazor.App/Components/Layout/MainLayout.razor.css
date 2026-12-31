@@ -28,7 +28,6 @@
 }
 
 .sidebar.collapsed ::deep .brand-name,
-.sidebar.collapsed ::deep .nav-group-label,
 .sidebar.collapsed ::deep .nav-link span {
     display: none;
 }
@@ -80,7 +79,6 @@ main {
     .page { flex-direction: column; height: auto; overflow: visible; }
     .sidebar, .sidebar.collapsed { width: 100%; overflow: visible; }
     .sidebar.collapsed ::deep .brand-name,
-    .sidebar.collapsed ::deep .nav-group-label,
     .sidebar.collapsed ::deep .nav-link span { display: revert; }
     .sidebar.collapsed ::deep .nav-link { justify-content: flex-start; gap: .55rem; padding: .5rem .75rem; }
     ::deep .nav-collapse { display: none; }

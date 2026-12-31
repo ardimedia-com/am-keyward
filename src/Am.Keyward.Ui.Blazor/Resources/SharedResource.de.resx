@@ -59,13 +59,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Nav.Home" xml:space="preserve"><value>Start</value></data>
-  <data name="Nav.SoftwareCredentials" xml:space="preserve"><value>Software-Secrets</value></data>
-  <data name="Nav.ClientTokens" xml:space="preserve"><value>App-Tokens</value></data>
   <data name="Nav.SignIn" xml:space="preserve"><value>Anmelden</value></data>
   <data name="Nav.SignOut" xml:space="preserve"><value>Abmelden</value></data>
   <data name="Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Home.Tagline" xml:space="preserve"><value>Bewahrt die Zugangsdaten von dir und deiner Organisation sicher an einem Ort auf: Passwörter und Logins liegen in persönlichen und geteilten Team-Tresoren, stark verschlüsselt. Zusätzlich versorgt es deine ausgerollte Software zur Laufzeit mit ihren Secrets — API-Schlüssel, Connection-Strings und mehr, pro Applikation und Umgebung. Du bestimmst, wer was sieht, und jeder Zugriff wird protokolliert.</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Schnellzugriff</value></data>
   <data name="Home.SignInPrompt" xml:space="preserve"><value>Melde dich an, um deine Tresore und Software-Secrets zu verwalten.</value></data>
   <data name="Home.Register" xml:space="preserve"><value>Registrieren</value></data>
   <data name="Login.Title" xml:space="preserve"><value>Anmelden</value></data>
@@ -86,10 +83,6 @@
   <data name="Register.Submit" xml:space="preserve"><value>Registrieren</value></data>
   <data name="Register.HaveAccount" xml:space="preserve"><value>Bereits ein Konto?</value></data>
   <data name="Register.SignInLink" xml:space="preserve"><value>Anmelden</value></data>
-  <data name="Page.Secrets.Title" xml:space="preserve"><value>Software-Secrets</value></data>
-  <data name="Page.Secrets.Desc" xml:space="preserve"><value>Die Werte, die deine Anwendungen zur Laufzeit lesen — API-Schlüssel, Connection-Strings und mehr, pro Applikation und Umgebung. Links wählst du die Applikation.</value></data>
-  <data name="Page.Tokens.Title" xml:space="preserve"><value>App-Tokens</value></data>
-  <data name="Page.Tokens.Desc" xml:space="preserve"><value>Mit einem App-Token meldet sich deine ausgerollte Software an und liest die Software-Secrets der links gewählten Applikation. Jeder Token gehört zu genau EINER Umgebung und liefert nur deren Werte — der Production-Token liest die Production-Werte, der Test-Token die Test-Werte. Ein durchgesickerter Test-Token kann darum nie Production-Secrets preisgeben.</value></data>
   <data name="Nav.Profile" xml:space="preserve"><value>Profil ansehen</value></data>
   <data name="Profile.Title" xml:space="preserve"><value>Profil</value></data>
   <data name="Profile.Desc" xml:space="preserve"><value>Dein Konto.</value></data>
@@ -271,26 +264,8 @@
   <data name="Vault.Help.Team" xml:space="preserve">
     <value>Tresore, die deinem Mandanten (deiner Organisation) gehören und über Berechtigungen mit Kollegen geteilt werden. Nutze sie für Zugangsdaten, die ein Team gemeinsam braucht — geteilte Service-Konten, WLAN-Schlüssel, Lizenzschlüssel — wobei du pro Person festlegst, wer jeden Tresor lesen, bearbeiten oder verwalten darf. Das Teilen ist explizit: Ein Kollege sieht nur die Tresore, die du ihm gewährst.</value>
   </data>
-  <data name="Page.Secrets.Help" xml:space="preserve">
-    <value>Software-Secrets sind die Maschinen-Secrets, die deine Anwendungen zur Laufzeit brauchen — API-Schlüssel, Connection-Strings, Signierschlüssel und Ähnliches — verschlüsselt gespeichert und nach Umgebung gruppiert (Development / Test / Production). Statt diese Werte in die eigenen Konfigurationsdateien deiner App zu schreiben, holt sie deine ausgerollte Software beim Start von hier über die Lese-API, mit einem App-Token. Auf dieser Seite erstellst und verwaltest du die Werte; auf der Seite App-Tokens stellst du die Tokens aus, mit denen deine Software sie liest.</value>
-  </data>
-  <data name="Page.Tokens.Help" xml:space="preserve">
-    <value>Mit App-Tokens authentifiziert sich deine ausgerollte Software gegenüber {0} und liest zur Laufzeit die Software-Secrets dieses Projekts — sodass Secrets nie in der eigenen Konfiguration der App liegen müssen. Jeder Token ist auf eine einzige Umgebung beschränkt, sodass ein durchgesickerter Production-Token trotzdem kein Development lesen kann. Der geheime Wert des Tokens wird nur einmal angezeigt, bei der Ausstellung — kopiere ihn sofort und hinterlege ihn in der Konfiguration deiner App.</value>
-  </data>
-  <data name="Nav.Group.Vaults" xml:space="preserve">
-    <value>Tresore</value>
-  </data>
-  <data name="Nav.Group.Software" xml:space="preserve">
-    <value>Software</value>
-  </data>
   <data name="Common.HowItWorks" xml:space="preserve">
     <value>Wie funktioniert das?</value>
-  </data>
-  <data name="Home.Tile.Secrets" xml:space="preserve">
-    <value>Werte, die deine Anwendungen zur Laufzeit lesen, statt sie in Konfigurationsdateien abzulegen — gepflegt pro Umgebung (Development bis Production): zum Beispiel ein API-Schlüssel, ein Datenbank-Connection-String oder ein Signierschlüssel. Änderungen wirken ohne erneutes Ausrollen deiner App.</value>
-  </data>
-  <data name="Home.Tile.Tokens" xml:space="preserve">
-    <value>Der Schlüssel, mit dem sich deine ausgerollte Software bei {0} anmeldet und die Software-Secrets dieses Projekts liest. Jeder Token gilt für genau eine Umgebung und lässt sich jederzeit rotieren oder widerrufen — du hinterlegst ihn einmal in der Konfiguration deiner App.</value>
   </data>
   <data name="Vault.Manage.Title" xml:space="preserve">
     <value>Tresor-Einstellungen</value>
@@ -327,12 +302,6 @@
   </data>
   <data name="Permission.Manage" xml:space="preserve">
     <value>Verwalten</value>
-  </data>
-  <data name="Home.Group.Vaults.Desc" xml:space="preserve">
-    <value>Für dich und dein Team — Passwörter und Geheimnisse, die Menschen verwenden.</value>
-  </data>
-  <data name="Home.Group.Software.Desc" xml:space="preserve">
-    <value>Für deine Anwendungen — Secrets, die Software zur Laufzeit automatisch liest.</value>
   </data>
   <data name="Vault.CreateCard.Title" xml:space="preserve">
     <value>Neuer Tresor</value>
@@ -384,18 +353,6 @@
   </data>
   <data name="Vault.SelectHint" xml:space="preserve">
     <value>Oder wähle links einen Tresor, um seine Einträge zu sehen.</value>
-  </data>
-  <data name="Vault.Search.Placeholder" xml:space="preserve">
-    <value>In allen Tresoren suchen (Name, URL, Benutzername, Notiz)…</value>
-  </data>
-  <data name="Vault.Search.Title" xml:space="preserve">
-    <value>Suchergebnisse</value>
-  </data>
-  <data name="Vault.Search.Count" xml:space="preserve">
-    <value>{0} passende Einträge — das Passwort-Feld wird nie durchsucht.</value>
-  </data>
-  <data name="Vault.Search.Empty" xml:space="preserve">
-    <value>Keine Einträge entsprechen deiner Suche.</value>
   </data>
   <data name="Vault.Folders.Properties" xml:space="preserve">
     <value>Ordner-Eigenschaften</value>
@@ -586,7 +543,6 @@
   <data name="App.SelectHint" xml:space="preserve"><value>Wähle links eine Applikation.</value></data>
   <data name="App.NoneHint" xml:space="preserve"><value>Es gibt noch keine Applikation. Lege zuerst auf der Seite «Applikationen» eine an — sie bündelt Umgebungen, Software-Secrets und App-Tokens einer ausgerollten Software.</value></data>
   <data name="App.GoToApps" xml:space="preserve"><value>Zu den Applikationen</value></data>
-  <data name="App.New.Placeholder" xml:space="preserve"><value>Neue Applikation…</value></data>
   <data name="App.Create" xml:space="preserve"><value>Applikation anlegen</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Applikations-Einstellungen</value></data>
   <data name="App.Settings.Desc" xml:space="preserve"><value>Benenne die Applikation um — oder lösche sie in der Gefahrenzone unten.</value></data>
@@ -597,7 +553,6 @@
   <data name="App.Msg.Deleted" xml:space="preserve"><value>Applikation gelöscht.</value></data>
   <data name="App.OpenSecrets" xml:space="preserve"><value>Software-Secrets öffnen</value></data>
   <data name="App.OpenTokens" xml:space="preserve"><value>App-Tokens öffnen</value></data>
-  <data name="Home.Tile.Apps" xml:space="preserve"><value>Eine Applikation pro ausgerollter Software — bündelt ihre Umgebungen, Secrets und App-Tokens.</value></data>
   <data name="Token.NameOptional" xml:space="preserve"><value>Name (optional)</value></data>
   <data name="App.Content.Title" xml:space="preserve"><value>Software-Secrets &amp; App-Tokens</value></data>
   <data name="App.Content.Desc" xml:space="preserve"><value>Öffnet die jeweilige Seite mit dieser Applikation vorausgewählt.</value></data>
@@ -674,7 +629,6 @@
   <data name="Email.TokenAccess.Outro" xml:space="preserve"><value>Ist ein Zugriff unerwartet, widerrufe oder rotiere den Token sofort — ein geleakter Token liest weiter Secrets, bis er widerrufen wird.</value></data>
   <data name="Email.TokenAccess.Button" xml:space="preserve"><value>App-Tokens öffnen</value></data>
   <data name="Email.TokenAccess.Footer" xml:space="preserve"><value>Du erhältst diese E-Mail, weil du in deinem Profil Token-Zugriffs-Warnungen aktiviert hast.</value></data>
-  <data name="Page.BreakGlass.Title" xml:space="preserve"><value>Notzugriff (Break-Glass)</value></data>
   <data name="Page.BreakGlass.Desc" xml:space="preserve"><value>Notzugriff auf Team-Tresore im Vier-Augen-Prinzip: ein System-Admin beantragt mit Begründung, ein zweiter genehmigt; das Einlösen gibt dem Antragsteller Manage-Zugriff auf den Tresor - vollständig protokolliert und widerrufbar.</value></data>
   <data name="BreakGlass.AdminOnly" xml:space="preserve"><value>Der Notzugriff ist System-Administratoren vorbehalten.</value></data>
   <data name="BreakGlass.Request.Title" xml:space="preserve"><value>Neuer Antrag</value></data>
@@ -965,7 +919,6 @@
     <value>Rechte des Logins prüfen (der Seed läuft beim App-Start).</value>
   </data>
   <data name="Nav.AgentTokens" xml:space="preserve"><value>AI-Agent-Tokens</value></data>
-  <data name="Page.AgentTokens.Title" xml:space="preserve"><value>AI-Agent-Tokens</value></data>
   <data name="Page.AgentTokens.Desc" xml:space="preserve"><value>Mit einem AI-Agent-Token arbeitet ein AI-Agent wie Claude Code in deinem Namen in KEYWARD — nur in den Tresoren und Applikationen und mit den Rechten, die du hier wählst. Passwörter und andere Werte kann er nicht auslesen: Braucht er einen, gibt er dir den Link zum Eintrag. Deine Tokens siehst nur du.</value></data>
   <data name="AgentTokens.Issue.Title" xml:space="preserve"><value>Token ausstellen</value></data>
   <data name="AgentTokens.Issue.Action" xml:space="preserve"><value>Token ausstellen</value></data>
@@ -1168,9 +1121,6 @@
   <data name="Vault.Agent.PersonalDesc" xml:space="preserve">
     <value>Erst dann kannst du ein AI-Agent-Token dafür ausstellen — niemand sonst, der Tresor bleibt privat. Schliessen stoppt sofort jedes AI-Agent-Token für diesen Tresor.</value>
   </data>
-  <data name="Page.Vaults.Title" xml:space="preserve">
-    <value>Tresore</value>
-  </data>
   <data name="Nav.Vaults" xml:space="preserve">
     <value>Tresore</value>
   </data>
@@ -1188,9 +1138,6 @@
   </data>
   <data name="Vault.Move.CrossKind" xml:space="preserve">
     <value>Zwischen einem persönlichen und einem Team-Tresor verschiebst du mit «Verschieben nach:» im geöffneten Eintrag — so passiert es nie aus Versehen.</value>
-  </data>
-  <data name="Home.Tile.Vaults" xml:space="preserve">
-    <value>Persönliche Tresore für deine eigenen Logins — nur für dich sichtbar. Team-Tresore für Zugangsdaten, die ein Team gemeinsam braucht, etwa das WLAN-Passwort oder ein geteiltes Service-Konto — du bestimmst pro Person, wer lesen, bearbeiten oder verwalten darf.</value>
   </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Benutzer</value>
@@ -1257,11 +1204,6 @@
   <data name="Token.Cli.Hint" xml:space="preserve"><value>Der Token steht absichtlich nicht in diesem Block: bei der Abfrage eingefügt, landet er weder im Shell-Verlauf noch in einem Chat. Für Tokens von Skripten oben zusätzlich «{0}» ankreuzen.</value></data>
   <data name="Common.Splitter.Width" xml:space="preserve"><value>Ziehen, um die Breite zu ändern (Doppelklick: Standard)</value></data>
   <data name="Common.Splitter.Height" xml:space="preserve"><value>Ziehen, um die Höhe zu ändern (Doppelklick: 50/50)</value></data>
-  <data name="App.Search.Placeholder" xml:space="preserve"><value>In allen Applikationen suchen (Name, Umgebung, Schlüssel, Notiz, Token)…</value></data>
-  <data name="App.Search.PlaceholderReadOnly" xml:space="preserve"><value>In allen Applikationen suchen (Name, Umgebung)…</value></data>
-  <data name="App.Search.Title" xml:space="preserve"><value>Suchergebnisse</value></data>
-  <data name="App.Search.Count" xml:space="preserve"><value>{0} Treffer — Werte werden nie durchsucht.</value></data>
-  <data name="App.Search.Empty" xml:space="preserve"><value>Nichts entspricht deiner Suche.</value></data>
   <data name="App.Search.Field.Application" xml:space="preserve"><value>Applikation</value></data>
   <data name="App.Search.Field.Environment" xml:space="preserve"><value>Umgebung</value></data>
   <data name="App.Search.Field.Key" xml:space="preserve"><value>Schlüssel</value></data>
@@ -1288,7 +1230,6 @@
   <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Schlüssel «{0}» in dieser Applikation nicht gefunden.</value></data>
   <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Umgebung «{0}» beim Schlüssel «{1}» nicht gefunden.</value></data>
   <data name="Nav.Audit" xml:space="preserve"><value>Protokoll</value></data>
-  <data name="Page.Audit.Title" xml:space="preserve"><value>Protokoll</value></data>
   <data name="Page.Audit.Desc" xml:space="preserve"><value>Wer hat wann was geöffnet, angezeigt, kopiert oder geändert. Jeder Eintrag ist mit dem vorherigen verkettet, eine Änderung am Protokoll fällt deshalb auf. Du siehst deine eigenen Aktionen und die Tresore, die du verwaltest; Tenant-Admins sehen den ganzen Tenant.</value></data>
   <data name="Vault.AuditTrail" xml:space="preserve"><value>Zugriffsprotokoll</value></data>
   <data name="Audit.Scope" xml:space="preserve"><value>Anzeigen</value></data>
@@ -1407,7 +1348,6 @@
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>Aufräumen: {0} ältere Version(en) entfernt</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Versionsverlauf</value></data>
   <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Notfallkopie</value></data>
-  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Notfallkopie</value></data>
   <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Alle Team-Tresore und die Applikationswerte als KDBX-4-Datei mit eigener Passphrase — sie lässt sich ohne Keyward, seine Datenbank und seinen Schlüssel in KeePass oder KeePassXC öffnen.</value></data>
   <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Nur Tenant-Admins können die Notfallkopie erstellen oder einrichten.</value></data>
   <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Jetzt herunterladen</value></data>
@@ -1464,4 +1404,31 @@
   <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>Der Job versucht es bei der nächsten Prüfung wieder (alle 30 Minuten). Schlägt er weiter fehl, prüfe das Verzeichnis und seine Berechtigungen.</value></data>
   <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Notfallkopie öffnen</value></data>
   <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Alle Tenant-Admins erhalten diese E-Mail.</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Head.Trail" xml:space="preserve"><value>Wo du bist</value></data>
+  <data name="Head.Sections" xml:space="preserve"><value>Zu einem anderen Bereich</value></data>
+  <data name="Head.New" xml:space="preserve"><value>Neu</value></data>
+  <data name="Head.New.Entry" xml:space="preserve"><value>Eintrag</value></data>
+  <data name="Head.New.Vault" xml:space="preserve"><value>Tresor</value></data>
+  <data name="Head.New.Application" xml:space="preserve"><value>Applikation</value></data>
+  <data name="Head.New.AgentToken" xml:space="preserve"><value>AI-Agent-Token</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>In allem suchen …</value></data>
+  <data name="Search.Help" xml:space="preserve"><value>Findet Tresore, Einträge (Name, URL, Benutzername, Notiz), Applikationen, Umgebungen, Schlüssel und App-Tokens. Passwörter und die Werte der Applikationen werden nie durchsucht.</value></data>
+  <data name="Search.Clear" xml:space="preserve"><value>Suche leeren</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Suchergebnisse</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} gefunden – Passwörter werden nie durchsucht.</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>Nichts entspricht deiner Suche.</value></data>
+  <data name="Start.Recent" xml:space="preserve"><value>Zuletzt verwendet</value></data>
+  <data name="Start.Recent.Empty" xml:space="preserve"><value>Was du öffnest, kopierst oder änderst, erscheint hier.</value></data>
+  <data name="Start.Attention" xml:space="preserve"><value>Braucht Aufmerksamkeit</value></data>
+  <data name="Start.Attention.Empty" xml:space="preserve"><value>In den nächsten {0} Tagen läuft nichts ab.</value></data>
+  <data name="Start.DaysLeft" xml:space="preserve"><value>noch {0} Tage</value></data>
+  <data name="Start.OneDayLeft" xml:space="preserve"><value>noch 1 Tag</value></data>
+  <data name="Start.Overdue" xml:space="preserve"><value>überfällig</value></data>
+  <data name="Start.Fact.Vaults" xml:space="preserve"><value>Tresore: {0} · Einträge: {1}</value></data>
+  <data name="Start.Fact.Applications" xml:space="preserve"><value>Angelegt: {0}</value></data>
+  <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Aktiv: {0}</value></data>
+  <data name="Start.Fact.Audit" xml:space="preserve"><value>Wer hat was wann geöffnet</value></data>
+  <data name="App.New.Title" xml:space="preserve"><value>Neue Applikation</value></data>
+  <data name="Vault.Field.Vault" xml:space="preserve"><value>Tresor</value></data>
 </root>

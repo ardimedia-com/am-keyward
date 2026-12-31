@@ -1,0 +1,185 @@
+@page "/amkeyward"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@attribute [Authorize]
+@using Am.Keyward.Contracts
+@inject IStartPageService StartPage
+@inject KeywardNavigation Navigation
+@inject ICurrentUser CurrentUser
+@inject IKeywardWorkspaceContext Workspace
+@inject IStringLocalizer<SharedResource> Loc
+@inject KeywardUiOptions KeywardOptions
+@inject ILogger<Start> Logger
+
+<PageTitle>@KeywardOptions.ProductName</PageTitle>
+
+@* The start page (decision T3519 A): a tile per section, what was used last, what runs out soon, and the management pages
+   small at the end. Names and dates only — opening something is one click, and that is what the audit trail records. *@
+<KeywardUi>
+    <KeywardPageHeader Section="KeywardSection.Start" />
+
+    @if (noAccount)
+    {
+        <KeywardNoAccount />
+    }
+    else
+    {
+        @if (error is not null)
+        {
+            <div class="notice notice-error" role="alert">@error</div>
+        }
+
+        <nav class="start-tiles" aria-label="@Loc["Head.Sections"]">
+            @foreach (var section in offer.Work)
+            {
+                <a class="start-tile" href="@section.Route()">
+                    <span class="start-tile-icon"><KeywardIcon Name="@section.Icon()" Size="22" /></span>
+                    <span class="start-tile-text">
+                        <span class="start-tile-title">@Loc[section.LabelKey()]</span>
+                        <span class="start-tile-fact">@Fact(section)</span>
+                    </span>
+                </a>
+            }
+        </nav>
+
+        @if (data is { } start)
+        {
+            <div class="start-lists">
+                <section class="card start-card">
+                    <h2 class="start-heading"><KeywardIcon Name="history" Size="18" />@Loc["Start.Recent"]</h2>
+                    @if (Recent(start).ToList() is { Count: > 0 } recent)
+                    {
+                        <div class="list-rows">
+                            @foreach (var entry in recent)
+                            {
+                                <a class="start-row" href="@Link(entry)">
+                                    <KeywardIcon Name="@(entry.ItemType is { } type ? VaultItemLook.Icon(type) : "key")" Size="17" />
+                                    <span class="start-row-text">
+                                        <span class="start-row-name">@entry.Name</span>
+                                        <span class="start-row-place">@entry.Container</span>
+                                    </span>
+                                    <span class="start-row-when"><LocalTime Utc="entry.UsedAt" Format="dd.MM. HH:mm" /></span>
+                                </a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="muted">@Loc["Start.Recent.Empty"]</p>
+                    }
+                </section>
+
+                <section class="card start-card">
+                    <h2 class="start-heading"><KeywardIcon Name="bell" Size="18" />@Loc["Start.Attention"]</h2>
+                    @if (Attention(start).ToList() is { Count: > 0 } attention)
+                    {
+                        <div class="list-rows">
+                            @foreach (var entry in attention)
+                            {
+                                var days = ExpiryNoticePolicy.DaysLeft(DateTimeOffset.UtcNow, entry.DueAt);
+                                <a class="start-row" href="@Link(entry)">
+                                    <KeywardIcon Name="@AttentionIcon(entry.Kind)" Size="17" />
+                                    <span class="start-row-text">
+                                        <span class="start-row-name">@entry.Name</span>
+                                        <span class="start-row-place">@Place(entry)</span>
+                                    </span>
+                                    <span class="badge @(days < 1 ? "badge-danger" : "badge-warning")">@(days < 1 ? Loc["Start.Overdue"] : days == 1 ? Loc["Start.OneDayLeft"] : Loc["Start.DaysLeft", days])</span>
+                                </a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="muted">@Loc["Start.Attention.Empty", IStartPageService.AttentionDays]</p>
+                    }
+                </section>
+            </div>
+        }
+        else if (error is null)
+        {
+            <p class="muted">@Loc["Common.Loading"]</p>
+        }
+
+        @if (offer.Management.Count + offer.ManagementLinks.Count > 0)
+        {
+            <nav class="start-management" aria-label="@Loc["Nav.Group.Admin"]">
+                <h2 class="start-management-title">@Loc["Nav.Group.Admin"]</h2>
+                @foreach (var section in offer.Management)
+                {
+                    <a class="btn btn-ghost btn-sm" href="@section.Route()"><KeywardIcon Name="@section.Icon()" />@Loc[section.LabelKey()]</a>
+                }
+                @foreach (var link in offer.ManagementLinks)
+                {
+                    <a class="btn btn-ghost btn-sm" href="@link.Href"><KeywardIcon Name="@link.Icon" />@link.Title()</a>
+                }
+            </nav>
+        }
+    }
+</KeywardUi>
+
+@code {
+    private bool noAccount;
+    private KeywardOffer offer = KeywardOffer.Nothing;
+    private StartPageData? data;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (CurrentUser.UserId is not { } userId)
+        {
+            noAccount = true;
+            return;
+        }
+
+        try
+        {
+            offer = await Navigation.LoadAsync();
+            StateHasChanged(); // the tiles work before the numbers are there
+            data = await StartPage.GetAsync(userId, Workspace.TenantId);
+        }
+        catch (Exception ex)
+        {
+            error = UserFacingError.Describe(ex, Loc, Logger);
+        }
+    }
+
+    private string Fact(KeywardSection section) => section switch
+    {
+        KeywardSection.Audit => Loc["Start.Fact.Audit"],
+        _ when data is null => "…",
+        KeywardSection.Vaults => Loc["Start.Fact.Vaults", data.VaultCount, data.EntryCount],
+        KeywardSection.Applications => Loc["Start.Fact.Applications", data.ApplicationCount],
+        KeywardSection.AgentTokens => Loc["Start.Fact.AgentTokens", data.AgentTokenCount],
+        _ => "",
+    };
+
+    // What leads to a section the host does not offer this user is left out.
+    private IEnumerable<RecentEntry> Recent(StartPageData start) =>
+        start.Recent.Where(r => offer.Has(r.Kind == RecentEntryKind.VaultItem ? KeywardSection.Vaults : KeywardSection.Applications));
+
+    private IEnumerable<AttentionEntry> Attention(StartPageData start) =>
+        start.Attention.Where(a => offer.Has(a.Kind == AttentionKind.AgentToken ? KeywardSection.AgentTokens : KeywardSection.Applications));
+
+    private static string Link(RecentEntry entry) => entry switch
+    {
+        { PublicId: { } publicId } => $"{KeywardRoutes.Vaults}?{KeywardRoutes.ItemQueryParam}={Base62Guid.Encode(publicId)}",
+        { ApplicationId: { } applicationId } => KeywardApiDefaults.ApplicationLink(applicationId, key: entry.Name),
+        _ => KeywardRoutes.Start,
+    };
+
+    private static string Link(AttentionEntry entry) => entry switch
+    {
+        { Kind: AttentionKind.SecretValue, ApplicationId: { } applicationId } => KeywardApiDefaults.ApplicationLink(applicationId, key: entry.Name),
+        { Kind: AttentionKind.AppToken, ApplicationId: { } applicationId } => KeywardApiDefaults.ApplicationLink(applicationId, "tokens"),
+        _ => KeywardRoutes.AgentTokens,
+    };
+
+    private static string AttentionIcon(AttentionKind kind) => kind switch
+    {
+        AttentionKind.AgentToken => "bot",
+        AttentionKind.AppToken => "ticket",
+        _ => "key",
+    };
+
+    private string Place(AttentionEntry entry) =>
+        entry.Application is null ? Loc["Nav.AgentTokens"] : string.Join(" · ", new[] { entry.Application, entry.Environment }.Where(p => !string.IsNullOrEmpty(p)));
+}

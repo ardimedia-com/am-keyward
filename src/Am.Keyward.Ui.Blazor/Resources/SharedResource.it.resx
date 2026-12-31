@@ -59,13 +59,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
-  <data name="Nav.SoftwareCredentials" xml:space="preserve"><value>Segreti software</value></data>
-  <data name="Nav.ClientTokens" xml:space="preserve"><value>Token dell'app</value></data>
   <data name="Nav.SignIn" xml:space="preserve"><value>Accedi</value></data>
   <data name="Nav.SignOut" xml:space="preserve"><value>Esci</value></data>
   <data name="Language" xml:space="preserve"><value>Lingua</value></data>
   <data name="Home.Tagline" xml:space="preserve"><value>Custodisce le credenziali tue e della tua organizzazione in un unico posto sicuro: password e login vivono in cassaforti personali e di team condivise, fortemente cifrate. Inoltre fornisce al tuo software distribuito i suoi segreti a runtime — chiavi API, stringhe di connessione e altro, per applicazione e ambiente. Decidi tu chi vede cosa, e ogni accesso viene registrato.</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Link rapidi</value></data>
   <data name="Home.SignInPrompt" xml:space="preserve"><value>Accedi per gestire le tue casseforti e segreti software.</value></data>
   <data name="Home.Register" xml:space="preserve"><value>Registrati</value></data>
   <data name="Login.Title" xml:space="preserve"><value>Accedi</value></data>
@@ -86,10 +83,6 @@
   <data name="Register.Submit" xml:space="preserve"><value>Registrati</value></data>
   <data name="Register.HaveAccount" xml:space="preserve"><value>Hai già un account?</value></data>
   <data name="Register.SignInLink" xml:space="preserve"><value>Accedi</value></data>
-  <data name="Page.Secrets.Title" xml:space="preserve"><value>Segreti software</value></data>
-  <data name="Page.Secrets.Desc" xml:space="preserve"><value>I valori che le tue applicazioni leggono a runtime — chiavi API, stringhe di connessione e altro, per applicazione e ambiente. Scegli l'applicazione a sinistra.</value></data>
-  <data name="Page.Tokens.Title" xml:space="preserve"><value>Token dell'app</value></data>
-  <data name="Page.Tokens.Desc" xml:space="preserve"><value>Il tuo software distribuito accede con un token dell'app per leggere i segreti software dell'applicazione selezionata a sinistra. Ogni token appartiene a esattamente UN ambiente e restituisce solo i suoi valori — il token Production legge i valori di Production, il token Test quelli di Test. Un token Test trapelato non può quindi mai esporre segreti di Production.</value></data>
   <data name="Nav.Profile" xml:space="preserve"><value>Vedi profilo</value></data>
   <data name="Profile.Title" xml:space="preserve"><value>Profilo</value></data>
   <data name="Profile.Desc" xml:space="preserve"><value>Il tuo account.</value></data>
@@ -269,26 +262,8 @@
   <data name="Vault.Help.Team" xml:space="preserve">
     <value>Casseforti di proprietà della tua organizzazione (tenant) e condivise con i colleghi tramite autorizzazioni di accesso. Usale per le credenziali di cui un team ha bisogno in comune — account di servizio condivisi, chiavi Wi-Fi, chiavi di licenza — dove decidi per ogni persona chi può leggere, modificare o gestire ciascuna cassaforte. La condivisione è esplicita: un collega vede solo le casseforti che gli concedi.</value>
   </data>
-  <data name="Page.Secrets.Help" xml:space="preserve">
-    <value>Le segreti software sono i segreti macchina di cui le tue applicazioni hanno bisogno a runtime — chiavi API, stringhe di connessione, chiavi di firma e simili — memorizzati cifrati e raggruppati per ambiente (Development / Test / Production). Invece di inserire questi valori nei file di configurazione della tua app, il software distribuito li recupera da qui all'avvio tramite l'API di lettura, usando un token dell'app. In questa pagina crei e gestisci i valori; nella pagina Token dell'app emetti i token che il tuo software usa per leggerli.</value>
-  </data>
-  <data name="Page.Tokens.Help" xml:space="preserve">
-    <value>I token dell'app permettono al tuo software distribuito di autenticarsi con {0} e di leggere a runtime le segreti software di questo progetto — così i segreti non devono mai risiedere nei file di configurazione dell'app. Ogni token è limitato a un solo ambiente, perciò un token di Production compromesso non può comunque leggere quello di Development. Il valore segreto del token viene mostrato una sola volta, al momento dell'emissione — copialo subito e conservalo nella configurazione della tua app.</value>
-  </data>
-  <data name="Nav.Group.Vaults" xml:space="preserve">
-    <value>Cassaforti</value>
-  </data>
-  <data name="Nav.Group.Software" xml:space="preserve">
-    <value>Software</value>
-  </data>
   <data name="Common.HowItWorks" xml:space="preserve">
     <value>Come funziona?</value>
-  </data>
-  <data name="Home.Tile.Secrets" xml:space="preserve">
-    <value>Valori che le tue applicazioni leggono a runtime, invece di tenerli nei file di configurazione — gestiti per ambiente (da Development a Production): ad esempio una chiave API, una stringa di connessione al database o una chiave di firma. Le modifiche hanno effetto senza ridistribuire l'app.</value>
-  </data>
-  <data name="Home.Tile.Tokens" xml:space="preserve">
-    <value>La chiave con cui il tuo software distribuito accede ad {0} e legge le segreti software di questo progetto. Ogni token vale per esattamente un ambiente e può essere ruotato o revocato in qualsiasi momento — lo salvi una volta nella configurazione della tua app.</value>
   </data>
   <data name="Vault.Manage.Title" xml:space="preserve">
     <value>Impostazioni della cassaforte</value>
@@ -325,12 +300,6 @@
   </data>
   <data name="Permission.Manage" xml:space="preserve">
     <value>Gestione</value>
-  </data>
-  <data name="Home.Group.Vaults.Desc" xml:space="preserve">
-    <value>Per te e il tuo team — password e segreti usati da persone.</value>
-  </data>
-  <data name="Home.Group.Software.Desc" xml:space="preserve">
-    <value>Per le tue applicazioni — segreti che il software legge automaticamente a runtime.</value>
   </data>
   <data name="Vault.CreateCard.Title" xml:space="preserve">
     <value>Nuova cassaforte</value>
@@ -382,18 +351,6 @@
   </data>
   <data name="Vault.SelectHint" xml:space="preserve">
     <value>Oppure scegli una cassaforte a sinistra per vedere le sue voci.</value>
-  </data>
-  <data name="Vault.Search.Placeholder" xml:space="preserve">
-    <value>Cerca in tutte le cassaforti (nome, URL, nome utente, nota)…</value>
-  </data>
-  <data name="Vault.Search.Title" xml:space="preserve">
-    <value>Risultati della ricerca</value>
-  </data>
-  <data name="Vault.Search.Count" xml:space="preserve">
-    <value>{0} voce/i corrispondente/i — il campo password non viene mai cercato.</value>
-  </data>
-  <data name="Vault.Search.Empty" xml:space="preserve">
-    <value>Nessuna voce corrisponde alla tua ricerca.</value>
   </data>
   <data name="Vault.Folders.Properties" xml:space="preserve">
     <value>Proprietà della cartella</value>
@@ -584,7 +541,6 @@
   <data name="App.SelectHint" xml:space="preserve"><value>Seleziona un'applicazione a sinistra.</value></data>
   <data name="App.NoneHint" xml:space="preserve"><value>Non c'è ancora nessuna applicazione. Creane prima una nella pagina «Applicazioni» — raggruppa ambienti, segreti software e token dell'app di un software distribuito.</value></data>
   <data name="App.GoToApps" xml:space="preserve"><value>Vai alle applicazioni</value></data>
-  <data name="App.New.Placeholder" xml:space="preserve"><value>Nuova applicazione…</value></data>
   <data name="App.Create" xml:space="preserve"><value>Crea applicazione</value></data>
   <data name="App.Settings.Title" xml:space="preserve"><value>Impostazioni dell'applicazione</value></data>
   <data name="App.Settings.Desc" xml:space="preserve"><value>Rinomina l'applicazione — o eliminala nella zona di pericolo qui sotto.</value></data>
@@ -595,7 +551,6 @@
   <data name="App.Msg.Deleted" xml:space="preserve"><value>Applicazione eliminata.</value></data>
   <data name="App.OpenSecrets" xml:space="preserve"><value>Apri i segreti software</value></data>
   <data name="App.OpenTokens" xml:space="preserve"><value>Apri i token dell'app</value></data>
-  <data name="Home.Tile.Apps" xml:space="preserve"><value>Un'applicazione per ogni software distribuito — raggruppa ambienti, segreti e token dell'app.</value></data>
   <data name="Token.NameOptional" xml:space="preserve"><value>Nome (facoltativo)</value></data>
   <data name="App.Content.Title" xml:space="preserve"><value>Segreti software &amp; token dell'app</value></data>
   <data name="App.Content.Desc" xml:space="preserve"><value>Apre la pagina con questa applicazione preselezionata.</value></data>
@@ -672,7 +627,6 @@
   <data name="Email.TokenAccess.Outro" xml:space="preserve"><value>Se un accesso è inatteso, revoca o ruota subito il token — un token trapelato continua a leggere i secret finché non viene revocato.</value></data>
   <data name="Email.TokenAccess.Button" xml:space="preserve"><value>Apri i token dell'app</value></data>
   <data name="Email.TokenAccess.Footer" xml:space="preserve"><value>Ricevi questa e-mail perché hai attivato gli avvisi di accesso ai token nel tuo profilo.</value></data>
-  <data name="Page.BreakGlass.Title" xml:space="preserve"><value>Accesso di emergenza (break-glass)</value></data>
   <data name="Page.BreakGlass.Desc" xml:space="preserve"><value>Accesso di emergenza alle casseforti del team a doppio controllo: un amministratore di sistema lo richiede con una motivazione, un secondo lo approva; l&apos;utilizzo concede al richiedente l&apos;accesso Manage alla cassaforte - completamente registrato e revocabile.</value></data>
   <data name="BreakGlass.AdminOnly" xml:space="preserve"><value>L&apos;accesso di emergenza è riservato agli amministratori di sistema.</value></data>
   <data name="BreakGlass.Request.Title" xml:space="preserve"><value>Nuova richiesta</value></data>
@@ -839,7 +793,6 @@
   <data name="Provisioning.Fix.TenantMissing" xml:space="preserve"><value>Viene creato (seed) all'avvio dell'applicazione: riavvia e controlla il log per eventuali errori.</value></data>
   <data name="Provisioning.Fix.TenantUnreadable" xml:space="preserve"><value>Controlla i diritti del login (il seed viene eseguito all'avvio dell'applicazione).</value></data>
   <data name="Nav.AgentTokens" xml:space="preserve"><value>Token agente IA</value></data>
-  <data name="Page.AgentTokens.Title" xml:space="preserve"><value>Token agente IA</value></data>
   <data name="Page.AgentTokens.Desc" xml:space="preserve"><value>Con un token agente IA, un agente IA come Claude Code lavora in KEYWARD a tuo nome — solo nelle casseforti e applicazioni e con i permessi che scegli qui. Non può leggere password né altri valori: se gliene serve uno, ti dà il link alla voce. Solo tu vedi i tuoi token.</value></data>
   <data name="AgentTokens.Issue.Title" xml:space="preserve"><value>Emetti token</value></data>
   <data name="AgentTokens.Issue.Action" xml:space="preserve"><value>Emetti token</value></data>
@@ -1042,9 +995,6 @@
   <data name="Vault.Agent.PersonalDesc" xml:space="preserve">
     <value>Solo allora puoi emettere un token agente IA per essa — nessun altro può, la cassaforte resta privata. Chiuderla ferma subito ogni token agente IA per questa cassaforte.</value>
   </data>
-  <data name="Page.Vaults.Title" xml:space="preserve">
-    <value>Casseforti</value>
-  </data>
   <data name="Nav.Vaults" xml:space="preserve">
     <value>Casseforti</value>
   </data>
@@ -1062,9 +1012,6 @@
   </data>
   <data name="Vault.Move.CrossKind" xml:space="preserve">
     <value>Tra una cassaforte personale e una del team sposti con «Sposta in:» nell'elemento aperto — così non succede mai per sbaglio.</value>
-  </data>
-  <data name="Home.Tile.Vaults" xml:space="preserve">
-    <value>Casseforti personali per i tuoi accessi — visibili solo a te. Casseforti del team per le credenziali di cui un team ha bisogno insieme, come la password del Wi-Fi o un account di servizio condiviso — decidi per ogni persona chi può leggere, modificare o gestire.</value>
   </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Utenti</value>
@@ -1131,11 +1078,6 @@
   <data name="Token.Cli.Hint" xml:space="preserve"><value>Il token non è volutamente in questo blocco: incollato al prompt non finisce né nella cronologia della shell né in una chat. Per i token degli script spunta anche «{0}» sopra.</value></data>
   <data name="Common.Splitter.Width" xml:space="preserve"><value>Trascina per cambiare la larghezza (doppio clic: predefinita)</value></data>
   <data name="Common.Splitter.Height" xml:space="preserve"><value>Trascina per cambiare l'altezza (doppio clic: 50/50)</value></data>
-  <data name="App.Search.Placeholder" xml:space="preserve"><value>Cerca in tutte le applicazioni (nome, ambiente, chiave, nota, token)…</value></data>
-  <data name="App.Search.PlaceholderReadOnly" xml:space="preserve"><value>Cerca in tutte le applicazioni (nome, ambiente)…</value></data>
-  <data name="App.Search.Title" xml:space="preserve"><value>Risultati della ricerca</value></data>
-  <data name="App.Search.Count" xml:space="preserve"><value>{0} risultato/i — i valori non vengono mai cercati.</value></data>
-  <data name="App.Search.Empty" xml:space="preserve"><value>Nulla corrisponde alla tua ricerca.</value></data>
   <data name="App.Search.Field.Application" xml:space="preserve"><value>Applicazione</value></data>
   <data name="App.Search.Field.Environment" xml:space="preserve"><value>Ambiente</value></data>
   <data name="App.Search.Field.Key" xml:space="preserve"><value>Chiave</value></data>
@@ -1164,7 +1106,6 @@
   <data name="App.Link.KeyNotFound" xml:space="preserve"><value>Chiave «{0}» non trovata in questa applicazione.</value></data>
   <data name="App.Link.EnvironmentNotFound" xml:space="preserve"><value>Ambiente «{0}» non trovato per la chiave «{1}».</value></data>
   <data name="Nav.Audit" xml:space="preserve"><value>Registro di audit</value></data>
-  <data name="Page.Audit.Title" xml:space="preserve"><value>Registro di audit</value></data>
   <data name="Page.Audit.Desc" xml:space="preserve"><value>Chi ha aperto, mostrato, copiato o modificato cosa, e quando. Ogni voce è concatenata alla precedente, quindi una modifica al registro viene rilevata. Vedi le tue azioni e le casseforti che gestisci; gli amministratori del tenant vedono l'intero tenant.</value></data>
   <data name="Vault.AuditTrail" xml:space="preserve"><value>Registro accessi</value></data>
   <data name="Audit.Scope" xml:space="preserve"><value>Mostra</value></data>
@@ -1283,7 +1224,6 @@
   <data name="Audit.Detail.Pruned" xml:space="preserve"><value>pulizia: {0} versione/i precedente/i rimossa/e</value></data>
   <data name="Audit.Resource.VersionHistory" xml:space="preserve"><value>Cronologia versioni</value></data>
   <data name="Nav.EmergencyCopy" xml:space="preserve"><value>Copia di emergenza</value></data>
-  <data name="Page.EmergencyCopy.Title" xml:space="preserve"><value>Copia di emergenza</value></data>
   <data name="Page.EmergencyCopy.Desc" xml:space="preserve"><value>Tutte le casseforti del team e i valori delle applicazioni in un file KDBX 4 con una propria passphrase: si apre in KeePass o KeePassXC senza Keyward, il suo database o la sua chiave.</value></data>
   <data name="EmergencyCopy.AdminOnly" xml:space="preserve"><value>Solo gli amministratori del tenant possono creare o configurare la copia di emergenza.</value></data>
   <data name="EmergencyCopy.Download.Title" xml:space="preserve"><value>Scarica ora</value></data>
@@ -1340,4 +1280,31 @@
   <data name="Email.EmergencyCopy.FailedOutro" xml:space="preserve"><value>Il job riprova al controllo successivo (ogni 30 minuti). Se continua a non riuscire, controlla la cartella e i relativi permessi.</value></data>
   <data name="Email.EmergencyCopy.Button" xml:space="preserve"><value>Apri copia di emergenza</value></data>
   <data name="Email.EmergencyCopy.Footer" xml:space="preserve"><value>Tutti gli amministratori del tenant ricevono questa e-mail.</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Indietro</value></data>
+  <data name="Head.Trail" xml:space="preserve"><value>Dove sei</value></data>
+  <data name="Head.Sections" xml:space="preserve"><value>Vai a un'altra sezione</value></data>
+  <data name="Head.New" xml:space="preserve"><value>Nuovo</value></data>
+  <data name="Head.New.Entry" xml:space="preserve"><value>Voce</value></data>
+  <data name="Head.New.Vault" xml:space="preserve"><value>Cassaforte</value></data>
+  <data name="Head.New.Application" xml:space="preserve"><value>Applicazione</value></data>
+  <data name="Head.New.AgentToken" xml:space="preserve"><value>Token agente IA</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Cerca ovunque…</value></data>
+  <data name="Search.Help" xml:space="preserve"><value>Trova casseforti, voci (nome, URL, nome utente, nota), applicazioni, ambienti, chiavi e token di applicazione. Le password e i valori delle applicazioni non vengono mai cercati.</value></data>
+  <data name="Search.Clear" xml:space="preserve"><value>Cancella la ricerca</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Risultati della ricerca</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} trovati – le password non vengono mai cercate.</value></data>
+  <data name="Search.Empty" xml:space="preserve"><value>Nessun risultato per la tua ricerca.</value></data>
+  <data name="Start.Recent" xml:space="preserve"><value>Usati di recente</value></data>
+  <data name="Start.Recent.Empty" xml:space="preserve"><value>Ciò che apri, copi o modifichi appare qui.</value></data>
+  <data name="Start.Attention" xml:space="preserve"><value>Richiede attenzione</value></data>
+  <data name="Start.Attention.Empty" xml:space="preserve"><value>Nulla scade nei prossimi {0} giorni.</value></data>
+  <data name="Start.DaysLeft" xml:space="preserve"><value>ancora {0} giorni</value></data>
+  <data name="Start.OneDayLeft" xml:space="preserve"><value>ancora 1 giorno</value></data>
+  <data name="Start.Overdue" xml:space="preserve"><value>scaduto</value></data>
+  <data name="Start.Fact.Vaults" xml:space="preserve"><value>Casseforti: {0} · voci: {1}</value></data>
+  <data name="Start.Fact.Applications" xml:space="preserve"><value>Create: {0}</value></data>
+  <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Attivi: {0}</value></data>
+  <data name="Start.Fact.Audit" xml:space="preserve"><value>Chi ha aperto cosa e quando</value></data>
+  <data name="App.New.Title" xml:space="preserve"><value>Nuova applicazione</value></data>
+  <data name="Vault.Field.Vault" xml:space="preserve"><value>Cassaforte</value></data>
 </root>

@@ -22,24 +22,11 @@
 </div>
 
 <nav class="nav-links">
-    <NavLink class="nav-link" href="" Match="NavLinkMatch.All" title="@Loc["Nav.Home"]"><KeywardIcon Name="house" /><span>@Loc["Nav.Home"]</span></NavLink>
-    @* The Keyward section links (grouped, with icons) come from the RCL so routes aren't hardcoded here. *@
-    <KeywardNav />
-    @* Administration — shell-specific composition, so it lives here, not in the RCL. Groups are visible
-       to every signed-in user (group admins manage their members there); the user administration stays
-       system-admin-only. *@
-    <AuthorizeView>
-        <div class="nav-group-label">@Loc["Nav.Group.Admin"]</div>
-    </AuthorizeView>
+    @* One entry for all of Keyward: its start page and the section menu on every page lead everywhere else. *@
+    <KeywardNav Title="@Loc["Nav.Home"]" Icon="house" />
+    @* The accounts belong to this shell, not to the embedded UI. *@
     <AuthorizeView Policy="Keyward.SystemAdmin">
-        <NavLink class="nav-link" href="account/admin/users" title="@Loc["Nav.AdminUsers"]"><KeywardIcon Name="shield" /><span>@Loc["Nav.AdminUsers"]</span></NavLink>
-        <NavLink class="nav-link" href="@KeywardRoutes.BreakGlass" title="@Loc["Nav.BreakGlass"]"><KeywardIcon Name="shield" /><span>@Loc["Nav.BreakGlass"]</span></NavLink>
-    </AuthorizeView>
-    <AuthorizeView>
-        <NavLink class="nav-link" href="@KeywardRoutes.Groups" title="@Loc["Nav.Groups"]"><KeywardIcon Name="users-round" /><span>@Loc["Nav.Groups"]</span></NavLink>
-        <NavLink class="nav-link" href="@KeywardRoutes.DefaultEnvironments" title="@Loc["Nav.DefaultEnvs"]"><KeywardIcon Name="layers" /><span>@Loc["Nav.DefaultEnvs"]</span></NavLink>
-        @* The emergency copy (T2352): tenant admins only — the page itself tells everyone else so. *@
-        <NavLink class="nav-link" href="@KeywardRoutes.EmergencyCopy" title="@Loc["Nav.EmergencyCopy"]"><KeywardIcon Name="hard-drive" /><span>@Loc["Nav.EmergencyCopy"]</span></NavLink>
+        <NavLink class="nav-link" href="account/admin/users" title="@Loc["Nav.AdminUsers"]"><KeywardIcon Name="users" /><span>@Loc["Nav.AdminUsers"]</span></NavLink>
     </AuthorizeView>
 </nav>
 

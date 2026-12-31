@@ -496,6 +496,8 @@ public sealed class KeywardDbContext(DbContextOptions<KeywardDbContext> options,
             e.Property(x => x.ActorKind).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.Reason).HasMaxLength(AuditEntry.MaxReasonLength);
             e.HasIndex(x => new { x.TenantId, x.Sequence }).IsUnique();
+            // One person's own trail, newest first (start page, audit view): without it the whole chain is scanned.
+            e.HasIndex(x => new { x.TenantId, x.ActorPseudonymId, x.Sequence });
             e.HasQueryFilter(x => x.TenantId == _tenant.TenantId);
         });
 

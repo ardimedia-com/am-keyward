@@ -1,0 +1,17 @@
+/* Heading lines of the result list; two classes, so they outweigh the shared h2 / p margins of KeywardUi.razor.css. */
+.list-head .search-title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.list-head .search-count {
+    margin: 0;
+    font-size: .85rem;
+}
+
+/* On a phone the icon already says what was found; the room goes to the name. */
+@media (max-width: 860px) {
+    .list-row-meta .search-field {
+        display: none;
+    }
+}

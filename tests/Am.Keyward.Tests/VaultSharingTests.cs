@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using Am.Keyward.Core.Abstractions;
 using Am.Keyward.Core.Application;
@@ -8,6 +9,7 @@ using Am.Keyward.Core.Support;
 using Am.Keyward.Ui.Blazor;
 using Am.Keyward.Ui.Blazor.Vaults;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -168,6 +170,7 @@ public class VaultSharingTests
             workspace.TenantId.Returns(tenantId);
             services.AddScoped(_ => workspace);
             services.AddScoped<NavigationManager, FixedNavigation>();
+            services.AddScoped<AuthenticationStateProvider, SignedIn>();
             services.AddScoped(_ => Substitute.For<IJSRuntime>());
         });
         if (!await CanConnectAsync(provider))
@@ -274,6 +277,12 @@ public class VaultSharingTests
     {
         public VaultSettings() => typeof(VaultWorkspace)
             .GetField("vaultTab", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(this, "settings");
+    }
+
+    private sealed class SignedIn : AuthenticationStateProvider
+    {
+        public override Task<AuthenticationState> GetAuthenticationStateAsync() =>
+            Task.FromResult(new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity("test"))));
     }
 
     private sealed class FixedNavigation : NavigationManager

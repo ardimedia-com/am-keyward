@@ -16,7 +16,7 @@
     flex-direction: column;
 }
 
-.entries-split > .entries-list > .list-card {
+.entries-split > .entries-list > ::deep .list-card {
     flex: 1 1 auto;
     min-height: 0;
     margin-bottom: 0;
@@ -32,7 +32,7 @@
     margin-bottom: 0;
 }
 
-/* Narrow screens: one page scroll, list then detail; the list keeps a sensible height of its own. */
+/* Narrow screens: one page scroll and one level at a time — the list, or the entry opened from it. Under a search both show. */
 @media (max-width: 860px) {
     .entries-split {
         flex: none;
@@ -44,12 +44,18 @@
         flex: none;
     }
 
-    .entries-split > .entries-list > .list-card {
-        max-height: 60vh;
+    .workspace:not(.level-entry) .entries-detail,
+    .workspace.level-entry:not(.searching) .entries-list {
+        display: none;
     }
 
-    /* Under a search the opened entry follows the results: a short list, so both are on the screen. */
-    .workspace.searching .entries-split > .entries-list > .list-card {
+    .list-head .folder-chips {
+        display: flex;
+    }
+
+    /* Under a search the opened entry follows the results: a short list, so both are on the screen. The card is rendered
+       by KeywardSearchResults, hence ::deep. */
+    .workspace.searching .entries-split > .entries-list > ::deep .list-card {
         min-height: 0;
         max-height: 17rem;
     }
@@ -243,8 +249,7 @@ textarea.kw-masked {
 }
 
 .ws-tree.collapsed .tree-group-label,
-.ws-tree.collapsed .tree-group-empty,
-.ws-tree.collapsed .vault-kind {
+.ws-tree.collapsed .tree-group-empty {
     display: none;
 }
 
@@ -298,21 +303,31 @@ textarea.kw-masked {
     color: var(--kw-danger);
 }
 
-/* Search results and the item list: heading lines of the pinned list head. Two classes, so they outweigh the
-   shared h3 / p margins of KeywardUi.razor.css. */
-.list-head .search-title {
-    margin: 0 0 .25rem;
-}
-
-.list-head .search-count {
-    margin: 0 0 .5rem;
-}
-
+/* The item list's heading; two classes, so it outweighs the shared h3 margin of KeywardUi.razor.css. */
 .list-head .list-title {
     margin: 0;
 }
 
-/* «Create a vault» card: the clickable name suggestions. */
+/* The folders below the current place: only where the tree is a level up (phone). */
+.list-head .folder-chips {
+    display: none;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: .6rem;
+}
+
+.folder-chips button {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+
+/* «Create a vault» card: the name, and the clickable suggestions for it. */
+.new-vault input {
+    flex: 1 1 14rem;
+    max-width: 24rem;
+}
+
 .name-suggestions {
     margin: .25rem 0 .5rem;
 }

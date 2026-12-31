@@ -1,0 +1,6 @@
+@inject NavigationManager Nav
+
+@* Signed in, the root address is Keyward's own start page. *@
+@code {
+    protected override void OnInitialized() => Nav.NavigateTo(KeywardRoutes.Start, replace: true);
+}

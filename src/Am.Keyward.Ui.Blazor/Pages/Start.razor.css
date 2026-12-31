@@ -1,0 +1,151 @@
+/* The start page: tiles, two lists side by side (below each other on a phone), management links. Colours come from the
+   --kw-* tokens; .start-heading carries the card class in front, so it outweighs the shared h2 margins. */
+.start-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.start-tiles > a.start-tile {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: 1rem;
+    border: 1px solid var(--kw-border);
+    border-radius: var(--kw-radius);
+    background: var(--kw-surface);
+    box-shadow: var(--kw-shadow);
+    color: var(--kw-text);
+    text-decoration: none;
+}
+
+.start-tiles > a.start-tile:hover {
+    border-color: var(--kw-primary);
+    text-decoration: none;
+}
+
+.start-tile-icon {
+    display: inline-flex;
+    padding: .6rem;
+    border-radius: var(--kw-radius);
+    background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
+    color: var(--kw-primary);
+}
+
+.start-tile-text,
+.start-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.start-tile-title {
+    font-weight: 600;
+}
+
+.start-tile-fact,
+.start-row-place {
+    color: var(--kw-muted-text);
+    font-size: .82rem;
+}
+
+.start-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+.start-lists > section.card.start-card {
+    margin: 0;
+}
+
+.card > h2.start-heading {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .6rem;
+    font-size: 1rem;
+}
+
+.card.start-card p {
+    margin: 0;
+}
+
+.list-rows > a.start-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .8rem;
+    border-bottom: 1px solid var(--kw-border);
+    color: var(--kw-text);
+    text-decoration: none;
+}
+
+.list-rows > a.start-row:last-child {
+    border-bottom: 0;
+}
+
+.list-rows > a.start-row:hover {
+    background: var(--kw-muted);
+    text-decoration: none;
+}
+
+.start-row > ::deep .kw-icon {
+    color: var(--kw-muted-text);
+}
+
+.start-row-text {
+    flex: 1;
+}
+
+.start-row-name {
+    font-weight: 500;
+}
+
+.start-row-name,
+.start-row-place {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.start-row-when {
+    flex: none;
+    color: var(--kw-muted-text);
+    font-size: .8rem;
+}
+
+.start-management {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1.25rem;
+}
+
+.start-management > h2.start-management-title {
+    margin: 0 .4rem 0 0;
+    color: var(--kw-muted-text);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+@media (max-width: 860px) {
+    .start-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .start-tiles > a.start-tile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .6rem;
+        padding: .85rem;
+    }
+
+    .start-lists {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -1,7 +1,6 @@
 @page "/amkeyward/vaults"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @attribute [Authorize]
-@inject IStringLocalizer<SharedResource> Loc
 @inject KeywardUiOptions KeywardOptions
 
 @* One page for every vault (decision T13 A): personal vaults (the user's own, in every organisation, never reached by
@@ -10,10 +9,5 @@
 <PageTitle>@KeywardOptions.ProductName</PageTitle>
 
 <KeywardUi Fill="true">
-    <KeywardPageHeader Title="@Loc["Page.Vaults.Title"]" Description="@Loc["Page.Vaults.Desc"]">
-        <p>@Loc["Vault.Help.Personal"]</p>
-        <p>@Loc["Vault.Help.Team"]</p>
-    </KeywardPageHeader>
-
     <VaultWorkspace />
 </KeywardUi>

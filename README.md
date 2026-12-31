@@ -276,10 +276,20 @@ app.MapRazorComponents<App>()
 <KeywardNav />
 ```
 
-Style its `.nav-link` / `.nav-group-label` classes in your layout (see the reference shell's
-`NavMenu.razor.css`) — the nav deliberately adopts the host's look. `KeywardNav` lists the end-user pages;
-place links to the admin pages (`KeywardRoutes.Groups`, `KeywardRoutes.DefaultEnvironments`) in your own
-administration section.
+It is **one link**, to the start page (`KeywardRoutes.Start`); style its `.nav-link` class in your layout (see the
+reference shell's `NavMenu.razor.css`) — the nav deliberately adopts the host's look. From there on, the head of every
+Keyward page leads to all sections, administration included, as far as the user's Keyward rights reach. A host with roles
+of its own narrows that down, and adds its own administration pages to the same menu:
+
+```csharp
+builder.Services.AddKeywardUi(o =>
+{
+    o.ShowSection = (section, user) => section != KeywardSection.Applications || user.IsInRole("Developers");
+    o.ManagementLinks.Add(new KeywardHostLink(() => "Setup status", "/system/keyward", Visible: user => user.IsInRole("Admin")));
+});
+```
+
+`ShowSection` decides what is **offered**, not what is allowed: protect the routes in your host as before.
 
 **5. Optional REST APIs.** The software-client read API (deployed apps fetch their secrets with a bearer
 token) needs the service registration, the rate-limiter middleware AND the endpoint mapping — the endpoints
@@ -415,16 +425,16 @@ shadcn design-token contract first — `--background`, `--card`, `--muted`, `--f
 included; without it Keyward's own palette applies. To restyle only Keyward, redefine the `--kw-*` variables on
 `.keyward-ui`; dark mode / color themes react to `html.dark` / `html[data-theme="…"]` if your host toggles
 them (see the reference shell's `js/keyward-theme.js`) — with no toggling you get the light default.
-**Navigation contract:** `KeywardNav` ships no styling; the host styles `.nav-group-label` (section heading) and
-`.nav-link` (a NavLink that gets `active` on the current page, containing an `svg.kw-icon` and a text `<span>`). The
-vault/application pages use `<KeywardUi Fill="true">`: in a plain layout they render with a normal page
-scroll; for the pinned header + independently scrolling panes, make your content container a fixed-height
-flex column and add `.your-content:has(> .keyward-ui.kw-fill) { overflow: hidden; display: flex;
-flex-direction: column; }` (see the reference shell's `MainLayout.razor.css`); below 860px Keyward stacks the panes, so
-turn that off there again (`overflow: auto; display: block`). The tree pane's width and, in a vault, the split between the
-entry list and the entry detail (stacked, 50/50 by default) can be dragged — the browser remembers both (localStorage
-`am-keyward.tree-pane-width`, `am-keyward.vault-entries-split`) and clamps them so the second pane always stays
-visible. Secondary areas (settings,
+**Navigation contract:** `KeywardNav` ships no styling; the host styles `.nav-link` (a NavLink that is `active` on
+every Keyward page, containing an `svg.kw-icon` and a text `<span>`). The vault/application pages use `<KeywardUi
+Fill="true">`: in a plain layout they render with a normal page scroll; for the pinned header + independently
+scrolling panes, make your content container a fixed-height flex column and add `.your-content:has(>
+.keyward-ui.kw-fill) { overflow: hidden; display: flex; flex-direction: column; }` (see the reference shell's
+`MainLayout.razor.css`); below 860px Keyward shows one level at a time (the list, then what was picked, with a back
+arrow), so turn that off there again (`overflow: auto; display: block`). The tree pane's width and, in a vault, the
+split between the entry list and the entry detail (stacked, 50/50 by default) can be dragged — the browser remembers
+both (localStorage `am-keyward.tree-pane-width`, `am-keyward.vault-entries-split`) and clamps them so the second
+pane always stays visible. Secondary areas (settings,
 sharing, import/export, statistics, …) are collapsible `KeywardArea`s: they start collapsed and remember their
 open state per browser in localStorage (`am-area:keyward.…` keys, the prefix am.ui's `AmArea` uses as well). To
 pin the UI language, add `UseRequestLocalization` with your supported cultures; without it the pages follow

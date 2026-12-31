@@ -235,11 +235,6 @@
     margin: .5rem 0 1rem;
 }
 
-/* Title and help link on one line; the opened help takes a line of its own. */
-.keyward-ui ::deep .page-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-bottom: .9rem; }
-.keyward-ui ::deep .page-header > details.help { margin-top: 0; }
-.keyward-ui ::deep .page-header > details.help[open] { flex-basis: 100%; }
-
 /* Tables */
 .keyward-ui ::deep .table-scroll { overflow-x: auto; }
 .keyward-ui ::deep table { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -324,23 +319,6 @@
 
 /* Icons (inline SVG, KeywardIcon) */
 .keyward-ui ::deep .kw-icon { flex-shrink: 0; vertical-align: -2px; }
-
-/* Global search across all vaults (above the workspace) */
-/* The wrapper carries NO border/background of its own — it is only a positioning context. The <input> is
-   the field (identical to every other input on the page via the general rule above), so there is exactly
-   ONE frame, and the clear (×) is positioned INSIDE the input at its right end. */
-.keyward-ui ::deep .ws-search {
-    position: relative;
-    max-width: 32rem;
-    margin-bottom: .9rem;
-}
-.keyward-ui ::deep .ws-search input { width: 100%; padding-right: 2rem; }   /* right pad = room for the × inside */
-.keyward-ui ::deep .ws-search .ws-search-clear {
-    position: absolute;
-    top: 50%;
-    right: .3rem;
-    transform: translateY(-50%);
-}
 
 /* Master-detail workspace: tree pane left, the width handle (KeywardSplitter, rendered by KeywardTreePane), content
    right; stacks on narrow screens. --kw-tree-width is set by the handle (remembered per browser). The collapsed pane
@@ -431,6 +409,9 @@
     .keyward-ui.kw-fill ::deep .ws-main > .kw-tab-area-fill { flex: none; }
 }
 
+/* On a page that cannot open hits itself the results take the place of its content, which stays as it is underneath. */
+.keyward-ui ::deep .search-results-page ~ * { display: none; }
+
 /* A search keeps its results while a hit is opened. On the applications page the results stay on top of the pane and the
    opened application scrolls below them; the vaults page splits the pane with a handle instead (VaultWorkspace.razor.css). */
 .keyward-ui.kw-fill ::deep .list-card.search-results-pinned {
@@ -442,9 +423,28 @@
     z-index: 1;
     margin-bottom: 1rem;
 }
+/* «Save» stays on screen however long the form is. */
+.keyward-ui ::deep .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -1.25rem -1.25rem;
+    padding: .75rem 1.25rem;
+    border-top: 1px solid var(--kw-border);
+    border-radius: 0 0 var(--kw-radius) var(--kw-radius);
+    background: var(--kw-surface);
+}
 @media (max-width: 860px) {
-    /* The tree would push the results below the fold, so it makes room while a search is on. */
-    .keyward-ui ::deep .workspace.searching > .ws-tree { display: none; }
+    /* One level at a time: the tree, or what was picked in it; the page head's arrow goes back. A notice always shows. */
+    .keyward-ui ::deep .workspace.level-content > .ws-tree,
+    .keyward-ui ::deep .workspace.level-list > .ws-main > *:not(.notice),
+    .keyward-ui ::deep .workspace.level-entry .kw-tab-area-bar,
+    .keyward-ui ::deep .workspace .kw-tab-area-title { display: none; }
+    /* The tree is the page here: no rail, whatever was chosen on a wide screen. */
+    .keyward-ui ::deep .workspace.level-list > .ws-tree .tree-toggle { display: none; }
+    /* «+ New» in the page head is one tap away; here the entry or key itself comes first. */
+    .keyward-ui ::deep .detail-add { display: none; }
+    .keyward-ui ::deep .form-actions > button:first-child { flex: 1; justify-content: center; }
     .keyward-ui.kw-fill ::deep .list-card.search-results-pinned { position: static; max-height: 17rem; }
 }
 
@@ -608,10 +608,10 @@
     .keyward-ui ::deep select,
     .keyward-ui ::deep input:not([type="checkbox"], [type="radio"], [type="file"]),
     .keyward-ui ::deep a.icon-btn,
+    .keyward-ui ::deep a.btn,
     .keyward-ui ::deep label.icon-btn,
     .keyward-ui ::deep details > summary { min-height: 44px; }
     .keyward-ui ::deep .icon-btn { min-width: 44px; justify-content: center; }
-    .keyward-ui ::deep details.help > summary { display: inline-flex; align-items: center; }
     .keyward-ui ::deep input:not([type="checkbox"], [type="radio"]),
     .keyward-ui ::deep select,
     .keyward-ui ::deep textarea { font-size: 16px; }
@@ -711,31 +711,6 @@
 
 /* Back-navigation row above a detail view */
 .keyward-ui ::deep .back-row { margin-bottom: .75rem; }
-
-/* Collapsible "How does this work?" help under a page header */
-.keyward-ui ::deep details.help { margin-top: .4rem; }
-.keyward-ui ::deep details.help > summary {
-    display: inline-block;
-    font-size: .85rem;
-    color: var(--kw-primary);
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-}
-.keyward-ui ::deep details.help > summary::-webkit-details-marker { display: none; }
-.keyward-ui ::deep details.help > summary:hover { text-decoration: underline; }
-.keyward-ui ::deep details.help > div {
-    margin-top: .4rem;
-    padding: .7rem .9rem;
-    font-size: .85rem;
-    color: var(--kw-text);
-    background: var(--kw-muted);
-    border: 1px solid var(--kw-border);
-    border-radius: var(--kw-radius);
-    max-width: 52rem;
-}
-.keyward-ui ::deep details.help > div p { margin: 0 0 .5rem; }
-.keyward-ui ::deep details.help > div p:last-child { margin-bottom: 0; }
 
 /* Clickable list rows (open the item on click) */
 .keyward-ui ::deep tr.row-click { cursor: pointer; }

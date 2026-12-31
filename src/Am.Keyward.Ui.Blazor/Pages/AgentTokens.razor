@@ -15,6 +15,7 @@
 @inject NavigationManager Nav
 @inject BrowserTimeService Time
 @inject ILogger<AgentTokens> Logger
+@inject KeywardNavigation Navigation
 
 <PageTitle>@KeywardOptions.ProductName</PageTitle>
 
@@ -22,7 +23,7 @@
    entries as this user — only on the vaults and with the permissions picked here — and, for a user who may manage
    the software side, to set up applications (write-only, never app tokens). The plaintext is shown once. *@
 <KeywardUi>
-    <KeywardPageHeader Title="@Loc["Page.AgentTokens.Title"]" Description="@Loc["Page.AgentTokens.Desc"]" />
+    <KeywardPageHeader Section="KeywardSection.AgentTokens" Description="@Loc["Page.AgentTokens.Desc"]" />
 
     @if (noAccount)
     {
@@ -627,10 +628,22 @@
         refreshTimer = new PeriodicTimer(PendingRefresh);
         _ = RefreshPendingLoopAsync(refreshTimer);
         Nav.LocationChanged += OnLocationChanged;
+        Navigation.NewRequested += OnNewRequested;
     }
+
+    // «+ New» in the page head: taken up by OnAfterRenderAsync.
+    private void OnNewRequested() => InvokeAsync(StateHasChanged);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (tokensArea is not null && Navigation.TakeNew(KeywardNewItem.AgentToken) is not null)
+        {
+            // «+ New» on another page led here: the area that holds the form can open only once it is on the page.
+            await StartIssueAsync();
+            StateHasChanged();
+            return;
+        }
+
         var focus = pendingFocus;
         pendingFocus = PendingFocus.None;
         switch (focus)
@@ -719,6 +732,7 @@
     public ValueTask DisposeAsync()
     {
         Nav.LocationChanged -= OnLocationChanged;
+        Navigation.NewRequested -= OnNewRequested;
         refreshTimer?.Dispose();
         issuedTimer.Dispose();
         issuedToken = null;

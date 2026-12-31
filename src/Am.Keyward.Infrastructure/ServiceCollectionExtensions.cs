@@ -176,6 +176,9 @@ public static class ServiceCollectionExtensions
         // The audit view (T2350): the chains with names resolved, filtered by role, chain check and CSV export.
         services.AddScoped<IAuditViewService, AuditViewService>();
 
+        // The start page of the embedded UI (T3519): tile numbers, last used, what runs out soon.
+        services.AddScoped<IStartPageService, StartPageService>();
+
         // Account deletion with retention: the host's «delete user» disables at once; the retention job removes the
         // personal vaults after the retention period (feature.md: 90 days) and purges old reveal requests.
         // Configure via the "Keyward:Retention" section (optional).

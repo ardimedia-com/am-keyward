@@ -13,7 +13,7 @@
 @* Same master-detail pattern as the vault pages: the groups as a tree on the left, the selected group's
    work areas (settings, add member) and its member list on the right. *@
 <KeywardUi Fill="true">
-    <KeywardPageHeader Title="@Loc["Page.Groups.Title"]" Description="@Loc["Page.Groups.Desc"]" />
+    <KeywardPageHeader Section="KeywardSection.Groups" Description="@Loc["Page.Groups.Desc"]" Trail="@(SelectedGroup is { } open ? [new KeywardCrumb(open.Name)] : [])" OnBack="@(() => selectedGroupId = null)" />
 
     @if (noAccount)
     {
@@ -25,7 +25,7 @@
     }
     else
     {
-        <div class="workspace">
+        <div class="workspace @(SelectedGroup is null && groups.Count > 0 ? "level-list" : SelectedGroup is null ? "" : "level-content")">
             @* ---------- Left: group tree + create ---------- *@
             <KeywardTreePane Title="@Loc["Page.Groups.Title"]">
 

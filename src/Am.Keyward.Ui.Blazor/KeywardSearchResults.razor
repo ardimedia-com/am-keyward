@@ -1,0 +1,122 @@
+@* The results of the one search, over vaults and applications. They stay while hits are opened: a page that can open a hit
+   takes it through OnOpen (true = handled); everything else is opened on its own page, which finds the results — and the
+   picked hit — in KeywardSearch. *@
+@implements IDisposable
+@inject KeywardSearch Search
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResource> Loc
+
+<div class="card list-card search-results @Class">
+    <div class="list-head">
+        <h2 class="search-title">@Loc["Search.Title"]</h2>
+        @if (Search.Hits is { Count: > 0 } found)
+        {
+            <p class="muted search-count">@Loc["Search.Count", found.Count]</p>
+        }
+    </div>
+    @if (Search.Error is { } error)
+    {
+        <div class="notice notice-error" role="alert">@error</div>
+    }
+    else if (Search.Hits is not { } hits)
+    {
+        <p class="muted">@Loc["Common.Loading"]</p>
+    }
+    else if (hits.Count == 0)
+    {
+        <div class="empty-state">
+            <KeywardIcon Name="search" Size="28" />
+            <p>@Loc["Search.Empty"]</p>
+        </div>
+    }
+    else
+    {
+        <div class="list-rows">
+            @foreach (var vault in hits.PersonalVaults)
+            {
+                @Row(vault, "lock", vault.Name, null, Loc["Audit.Resource.Vault"])
+            }
+            @foreach (var vault in hits.TeamVaults)
+            {
+                @Row(vault, "users", vault.Name, null, Loc["Audit.Resource.Vault"])
+            }
+            @foreach (var hit in hits.Entries)
+            {
+                @Row(hit, VaultItemLook.Icon(hit.Type), hit.Name, hit.VaultName, EntryField(hit.MatchedField))
+            }
+            @foreach (var hit in hits.Applications)
+            {
+                @Row(hit, ApplicationIcon(hit.Field), hit.Detail is { } detail ? $"{hit.Application} · {detail}" : hit.Application,
+                     hit.Field == ApplicationSearchField.Environment ? null : hit.Environment, ApplicationField(hit.Field))
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Opens a hit on this page; returns false when it belongs to another one.</summary>
+    [Parameter] public Func<object, Task<bool>>? OnOpen { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    private RenderFragment Row(object hit, string icon, string name, string? place, string field) => __builder =>
+    {
+        var current = hit.Equals(Search.Opened);
+        <button class="list-row @(current ? "selected" : "")" aria-current="@(current ? "true" : null)" @onclick="() => OpenAsync(hit)" disabled="@Disabled">
+            <KeywardIcon Name="@icon" Size="17" />
+            <span class="list-row-name">@name</span>
+            <span class="list-row-meta">
+                @if (place is not null)
+                {
+                    <span class="badge">@place</span>
+                }
+                <span class="search-field">@field</span>
+                <KeywardIcon Name="chevron-right" Size="15" />
+            </span>
+        </button>
+    };
+
+    protected override void OnInitialized() => Search.Changed += OnSearchChanged;
+
+    public void Dispose() => Search.Changed -= OnSearchChanged;
+
+    private void OnSearchChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task OpenAsync(object hit)
+    {
+        Search.Opened = hit;
+        if (OnOpen is null || !await OnOpen(hit))
+        {
+            Nav.NavigateTo(hit is ApplicationSearchHit ? KeywardRoutes.Applications : KeywardRoutes.Vaults);
+        }
+    }
+
+    private string EntryField(string matchedField) => matchedField switch
+    {
+        "Name" => Loc["Audit.Resource.VaultItem"],
+        "Url" => Loc["Vault.Field.Url"],
+        "Username" => Loc["Vault.Field.Username"],
+        "Note" => Loc["Vault.Field.Note"],
+        _ => Loc["Vault.Field.Value"],
+    };
+
+    private static string ApplicationIcon(ApplicationSearchField field) => field switch
+    {
+        ApplicationSearchField.Environment => "layers",
+        ApplicationSearchField.Key => "key",
+        ApplicationSearchField.RotationNote => "note",
+        ApplicationSearchField.Token => "ticket",
+        _ => "package",
+    };
+
+    private string ApplicationField(ApplicationSearchField field) => field switch
+    {
+        ApplicationSearchField.Environment => Loc["App.Search.Field.Environment"],
+        ApplicationSearchField.Key => Loc["App.Search.Field.Key"],
+        ApplicationSearchField.RotationNote => Loc["App.Search.Field.RotationNote"],
+        ApplicationSearchField.Token => Loc["App.Search.Field.Token"],
+        _ => Loc["App.Search.Field.Application"],
+    };
+}

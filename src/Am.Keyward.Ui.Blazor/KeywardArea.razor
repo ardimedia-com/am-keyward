@@ -103,6 +103,9 @@
 
     private bool stateRead;
 
+    // Clicked, or opened from code: from then on a stored state that is still being read no longer counts.
+    private bool changed;
+
     protected override void OnInitialized()
     {
         isOpen = InitiallyOpen;
@@ -121,7 +124,7 @@
         stateRead = true;
 
         // Three-state: nothing stored (or storage unavailable) leaves InitiallyOpen standing.
-        if (await Storage.ReadStateAsync(StorageKey()) is { } stored && stored != isOpen)
+        if (await Storage.ReadStateAsync(StorageKey()) is { } stored && !changed && stored != isOpen)
         {
             isOpen = stored;
             renderedOpen = stored;
@@ -135,6 +138,7 @@
     private async Task OnSummaryClickAsync()
     {
         isOpen = !isOpen;
+        changed = true;
 
         if (!string.IsNullOrWhiteSpace(RememberKey))
         {
@@ -154,6 +158,8 @@
     /// </remarks>
     public async Task OpenAsync()
     {
+        changed = true;
+
         // Already open as far as the user's clicks go: the DOM is open too, and the patch below would only make it
         // flicker shut and open again (e.g. «Edit» clicked on a row inside the open area).
         if (isOpen)
