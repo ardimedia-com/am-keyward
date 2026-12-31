@@ -13,16 +13,31 @@ All notable changes to this project are documented here, following
   covering what was picked).
 - **One search field per page.** The extra filter fields above the vaults, the entries and an application's keys are gone; the
   search on the vaults page also finds vaults by name.
+- **A vault lists all of its entries**, each with its folder; before, only those without a folder were shown and counted.
+- **The values of a key are cards, one per environment,** wherever the panel is too narrow for the table (phone, laptop). A shown
+  value can be read in full, line breaks included.
+- The introduction of every page moved behind «How does this work?» beside the title, so the page itself starts at the top.
+- Notes and reasons are text boxes that grow with their content (entry note, token note, break-glass request).
+- On touch devices everything to tap is at least 44 px high, and fields no longer make iOS zoom in.
 - The open entry is marked in the entry list, and a link to an entry in a folder opens that folder.
 
 ### Fixed
 
+- **A value with several lines keeps its line breaks.** The value fields of an application's keys were one-line inputs, which drop
+  the line breaks of a pasted certificate or JSON without a word; they are text boxes now. A line break copied along at the end
+  of a one-line value is removed.
+- «Save» is available while typing a new value, key or entry name, not only after leaving the field.
 - **Phone: all tabs of an application can be reached.** Those beyond the screen (client tokens, monitoring, statistics) were cut
   off; the tabs wrap now. The values of a key scroll inside their card instead of leaving the screen, rows with many facts
   (environments, client tokens, monitoring) wrap so the name and the buttons stay visible, and the tree makes room for the
   results while a search is on.
 - The object column of the audit trail had no space between the kind and the name («EntryServer 1»).
 - Buttons and fields use the page's font in every host, and names in lists and trees are no longer cut off at the bottom.
+
+### Security
+
+- Microsoft packages 10.0.12 → 10.0.16: closes two denial-of-service advisories (CVE-2026-136568, CVE-2026-136581). A host also
+  needs the ASP.NET Core runtime 10.0.16.
 
 ## [0.41.3-preview] - 2026-12-28
 

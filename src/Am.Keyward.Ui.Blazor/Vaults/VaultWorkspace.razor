@@ -392,7 +392,7 @@ else
                 <KeywardIcon Name="@(team ? "users" : "lock")" /><span class="tree-label">@v.Name</span>
                 @if (v.Id == selectedVaultId)
                 {
-                    <span class="tree-count">@RootItemCount</span>
+                    <span class="tree-count">@(items?.Count ?? 0)</span>
                 }
                 else
                 {
@@ -749,7 +749,11 @@ else
                             <KeywardIcon Name="@TypeIcon(item.Type)" Size="17" />
                             <span class="list-row-name">@item.Name</span>
                             <span class="list-row-meta">
-                                <span class="badge">@TypeLabel(item.Type)</span>
+                                @if (treeSel == "vault" && item.FolderId is not null)
+                                {
+                                    <span class="item-folder"><KeywardIcon Name="folder" Size="13" />@FolderName(item.FolderId)</span>
+                                }
+                                <span class="badge item-type">@TypeLabel(item.Type)</span>
                                 <KeywardIcon Name="chevron-right" Size="15" />
                             </span>
                         </button>
@@ -937,7 +941,7 @@ else
                 </select>
             </div>
         }
-        <div class="field"><label for="kw-item-name">@Loc["Common.Name"]</label><input id="kw-item-name" @bind="fName" placeholder="@(Loc["Vault.Items.NamePlaceholder"])" /></div>
+        <div class="field"><label for="kw-item-name">@Loc["Common.Name"]</label><input id="kw-item-name" @bind="fName" @bind:event="oninput" placeholder="@(Loc["Vault.Items.NamePlaceholder"])" /></div>
         <div class="field">
             <label for="kw-item-folder">@Loc["Vault.Field.Folder"]</label>
             <select id="kw-item-folder" @bind="fFolderId">
@@ -979,7 +983,7 @@ else
                 </div>
                 <span class="field-help @(TotpInputValid ? "muted" : "field-error")">@TotpHelp</span>
             </div>
-            <div class="field"><label for="kw-item-note">@Loc["Vault.Field.Note"]</label><textarea id="kw-item-note" rows="2" @bind="fNote"></textarea></div>
+            <div class="field wide"><label for="kw-item-note">@Loc["Vault.Field.Note"]</label><textarea id="kw-item-note" class="kw-grow" rows="4" @bind="fNote"></textarea></div>
         }
         else
         {
@@ -987,7 +991,7 @@ else
             <div class="field wide">
                 <label for="kw-item-content">@Loc["Vault.Field.ValueNote"]</label>
                 <div class="input-with-action">
-                    <textarea id="kw-item-content" class="@(showContent ? null : "kw-masked")" rows="4" @bind="fContent" autocomplete="off" spellcheck="false" placeholder="@(Loc["Vault.Field.ValuePlaceholder"])"></textarea>
+                    <textarea id="kw-item-content" class="kw-grow @(showContent ? "" : "kw-masked")" rows="6" @bind="fContent" autocomplete="off" spellcheck="false" placeholder="@(Loc["Vault.Field.ValuePlaceholder"])"></textarea>
                     @RevealToggle(showContent, () => ToggleFormSecretAsync(showContent, AuditedField.Value, () => showContent = !showContent))
                 </div>
             </div>
@@ -1909,8 +1913,6 @@ else
 
     private int FolderItemCount(Guid folderId) => items?.Count(i => i.FolderId == folderId) ?? 0;
 
-    private int RootItemCount => items?.Count(i => i.FolderId == null) ?? 0;
-
     private IEnumerable<VaultFolderSummary> ChildFolders(Guid? parentId) =>
         folders.Where(f => f.ParentFolderId == parentId).OrderBy(f => f.Name);
 
@@ -1939,13 +1941,12 @@ else
         _ => "lock",
     };
 
-    // The entries of the current selection: a folder's own, or — on the vault node, treated like a folder — its root entries.
+    // The entries of the current selection: a folder's own, or — on the vault node — all of the vault, each with its folder.
     private IEnumerable<VaultItemSummary> VisibleItems
     {
         get
         {
-            Guid? folderId = Guid.TryParse(treeSel, out var id) ? id : null;
-            return items?.Where(i => i.FolderId == folderId) ?? [];
+            return items?.Where(i => !Guid.TryParse(treeSel, out var folderId) || i.FolderId == folderId) ?? [];
         }
     }
 }

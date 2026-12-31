@@ -6,6 +6,6 @@
 
 /* The reason takes the row's free width beside the submit button, up to a readable line length. */
 .reason-input {
-    flex: 1;
-    max-width: 32rem;
+    flex: 1 1 18rem;
+    max-width: 44rem;
 }

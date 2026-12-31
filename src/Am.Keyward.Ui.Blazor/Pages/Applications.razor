@@ -20,16 +20,9 @@
    the former separate /amkeyward/secrets and /amkeyward/tokens pages are gone. Read-only users see only the
    Umgebungen list (no tab bar); the manage tabs are for managers, and the services enforce this again. *@
 <KeywardUi Fill="true">
-    <div class="page-header">
-        <h1>@Loc["Page.Apps.Title"]</h1>
-        <p>@Loc["Page.Apps.Desc"]</p>
-        <details class="help">
-            <summary>@Loc["Common.HowItWorks"]</summary>
-            <div>
-                <p>@Loc["Page.Apps.Help"]</p>
-            </div>
-        </details>
-    </div>
+    <KeywardPageHeader Title="@Loc["Page.Apps.Title"]" Description="@Loc["Page.Apps.Desc"]">
+        <p>@Loc["Page.Apps.Help"]</p>
+    </KeywardPageHeader>
 
     @if (noAccount)
     {

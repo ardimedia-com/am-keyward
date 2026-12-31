@@ -17,10 +17,7 @@
    (IEmergencyCopyService repeats the check); every copy is audited and mailed to the tenant admins. Management page:
    not in KeywardNav, the host places it in its administration section. *@
 <KeywardUi>
-    <div class="page-header">
-        <h1>@Loc["Page.EmergencyCopy.Title"]</h1>
-        <p>@Loc["Page.EmergencyCopy.Desc"]</p>
-    </div>
+    <KeywardPageHeader Title="@Loc["Page.EmergencyCopy.Title"]" Description="@Loc["Page.EmergencyCopy.Desc"]" />
 
     @if (noAccount)
     {

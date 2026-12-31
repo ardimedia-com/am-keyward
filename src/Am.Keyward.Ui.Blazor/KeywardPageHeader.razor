@@ -1,0 +1,24 @@
+@* The head of every page: the title and, beside it, «How does this work?» — the introduction opens on demand, so the
+   page itself starts at the top (on a phone the introduction used to fill a third of the screen). *@
+@inject IStringLocalizer<SharedResource> Loc
+
+<div class="page-header">
+    <h1>@Title</h1>
+    <details class="help">
+        <summary>@Loc["Common.HowItWorks"]</summary>
+        <div>
+            <p>@Description</p>
+            @ChildContent
+        </div>
+    </details>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>What the page is for, in one or two sentences.</summary>
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+
+    /// <summary>More help below the description (optional).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -200,6 +200,17 @@
     outline-offset: 1px;
     border-color: var(--kw-primary);
 }
+/* Text that may have several lines grows with its content (up to a limit, then it scrolls) and can be pulled larger.
+   The rows attribute stays the starting height; a browser without field-sizing keeps that height. */
+.keyward-ui ::deep textarea { resize: vertical; line-height: 1.45; }
+.keyward-ui ::deep textarea.kw-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85rem; }
+@supports (field-sizing: content) {
+    .keyward-ui ::deep textarea.kw-grow { field-sizing: content; min-height: calc(1lh + 1rem + 2px); max-height: 24rem; }
+    .keyward-ui ::deep textarea.kw-grow[rows="2"] { min-height: calc(2lh + 1rem + 2px); }
+    .keyward-ui ::deep textarea.kw-grow[rows="3"] { min-height: calc(3lh + 1rem + 2px); }
+    .keyward-ui ::deep textarea.kw-grow[rows="4"] { min-height: calc(4lh + 1rem + 2px); }
+    .keyward-ui ::deep textarea.kw-grow[rows="6"] { min-height: calc(6lh + 1rem + 2px); }
+}
 .keyward-ui ::deep .field { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .75rem; }
 .keyward-ui ::deep .stack { display: flex; flex-direction: column; gap: .6rem; }
 .keyward-ui ::deep .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
@@ -224,8 +235,10 @@
     margin: .5rem 0 1rem;
 }
 
-.keyward-ui ::deep .page-header { margin-bottom: 1.25rem; }
-.keyward-ui ::deep .page-header p { color: var(--kw-muted-text); font-size: .9rem; margin: .15rem 0 0; }
+/* Title and help link on one line; the opened help takes a line of its own. */
+.keyward-ui ::deep .page-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; margin-bottom: .9rem; }
+.keyward-ui ::deep .page-header > details.help { margin-top: 0; }
+.keyward-ui ::deep .page-header > details.help[open] { flex-basis: 100%; }
 
 /* Tables */
 .keyward-ui ::deep .table-scroll { overflow-x: auto; }
@@ -570,6 +583,8 @@
     /* The name keeps a readable width; its buttons and facts move below when both do not fit. */
     .keyward-ui ::deep div.list-row { flex-wrap: wrap; }
     .keyward-ui ::deep div.list-row > .list-row-name { flex: 1 1 9rem; }
+    /* The icon already says what kind of entry it is; the room goes to the name. */
+    .keyward-ui ::deep .list-row-meta > .badge.item-type { display: none; }
     .keyward-ui ::deep div.list-row > .list-row-meta { flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
 }
 .keyward-ui ::deep div.list-row:last-child,
@@ -583,6 +598,26 @@
 .keyward-ui ::deep .list-row button .kw-icon { color: inherit; }
 .keyward-ui ::deep .list-row-name { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .keyward-ui ::deep .list-row-meta { margin-left: auto; display: flex; align-items: center; gap: .6rem; color: var(--kw-muted-text); font-size: .8rem; flex-shrink: 0; }
+
+.keyward-ui ::deep .list-row-meta .item-folder { display: inline-flex; align-items: center; gap: .3rem; }
+
+/* Operated with a finger: everything to tap is at least 44 px high, and fields use 16 px text — below that iOS zooms the
+   page in as soon as a field gets the focus. */
+@media (pointer: coarse) {
+    .keyward-ui ::deep button:not(.kw-env-note),
+    .keyward-ui ::deep select,
+    .keyward-ui ::deep input:not([type="checkbox"], [type="radio"], [type="file"]),
+    .keyward-ui ::deep a.icon-btn,
+    .keyward-ui ::deep label.icon-btn,
+    .keyward-ui ::deep details > summary { min-height: 44px; }
+    .keyward-ui ::deep .icon-btn { min-width: 44px; justify-content: center; }
+    .keyward-ui ::deep details.help > summary { display: inline-flex; align-items: center; }
+    .keyward-ui ::deep input:not([type="checkbox"], [type="radio"]),
+    .keyward-ui ::deep select,
+    .keyward-ui ::deep textarea { font-size: 16px; }
+    .keyward-ui ::deep input[type="checkbox"],
+    .keyward-ui ::deep input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+}
 
 /* Item detail: two-column field grid (label above a read-only value box with copy/reveal) */
 .keyward-ui ::deep .detail-grid {

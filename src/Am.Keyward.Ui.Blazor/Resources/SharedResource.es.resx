@@ -168,7 +168,6 @@
   <data name="Vault.Msg.Shared" xml:space="preserve"><value>Bóveda compartida.</value></data>
   <data name="Secret.Title" xml:space="preserve"><value>Secretos</value></data>
   <data name="Secret.Add" xml:space="preserve"><value>Añadir clave</value></data>
-  <data name="Secret.Desc" xml:space="preserve"><value>Un secreto es una clave con nombre (por ejemplo ConnectionStrings:Main) que puede contener un valor cifrado distinto en cada entorno. Elige Ver para consultar o establecer sus valores por entorno, o Eliminar… para abrirlo y quitarlo. Cada cambio se guarda como una nueva versión cifrada, de modo que los valores anteriores nunca se sobrescriben en silencio.</value></data>
   <data name="Secret.HideValues" xml:space="preserve"><value>Ocultar valores</value></data>
   <data name="Secret.RevealValues" xml:space="preserve"><value>Mostrar valores</value></data>
   <data name="Secret.View.Desc" xml:space="preserve"><value>Establece o cambia el valor por entorno. Cada guardado crea una nueva versión cifrada.</value></data>

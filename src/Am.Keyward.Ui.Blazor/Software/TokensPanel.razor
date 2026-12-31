@@ -101,7 +101,7 @@ else
                             <div class="row edit-row">
                                 <KeywardIcon Name="ticket" Size="18" />
                                 <input @bind="editName" aria-label="@(Loc["Common.Name"])" placeholder="@(Loc["Common.Name"])" title="@(Loc["Common.Name"])" class="edit-name" />
-                                <input @bind="editNote" aria-label="@(Loc["Common.Note"])" placeholder="@(Loc["Token.NoteOptional"])" title="@(Loc["Token.NoteOptional"])" class="edit-note" />
+                                <textarea @bind="editNote" rows="2" maxlength="1024" aria-label="@(Loc["Common.Note"])" placeholder="@(Loc["Token.NoteOptional"])" title="@(Loc["Token.NoteOptional"])" class="kw-grow edit-note"></textarea>
                                 <button class="btn-ghost btn-sm" @onclick="SaveEditAsync" disabled="@(busy || string.IsNullOrWhiteSpace(editName))">@Loc["Common.Save"]</button>
                             </div>
                             <div class="row">

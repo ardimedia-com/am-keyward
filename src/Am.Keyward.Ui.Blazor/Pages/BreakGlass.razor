@@ -20,10 +20,7 @@
    sink file. Management page: like Groups it is NOT in KeywardNav — the host places it in its admin nav.
    No Fill mode: the three collapsible areas take their content's height and the page scrolls as a whole. *@
 <KeywardUi>
-    <div class="page-header">
-        <h1>@Loc["Page.BreakGlass.Title"]</h1>
-        <p>@Loc["Page.BreakGlass.Desc"]</p>
-    </div>
+    <KeywardPageHeader Title="@Loc["Page.BreakGlass.Title"]" Description="@Loc["Page.BreakGlass.Desc"]" />
 
     @if (!loaded)
     {
@@ -53,8 +50,8 @@
                 </select>
             </div>
             <div class="row">
-                <input class="reason-input" @bind="requestReason" @bind:event="oninput" placeholder="@(Loc["BreakGlass.Reason.Placeholder"])"
-                       aria-label="@(Loc["BreakGlass.Reason.Placeholder"])" />
+                <textarea class="kw-grow reason-input" rows="3" maxlength="1024" @bind="requestReason" @bind:event="oninput"
+                          placeholder="@(Loc["BreakGlass.Reason.Placeholder"])" aria-label="@(Loc["BreakGlass.Reason.Placeholder"])"></textarea>
                 <button class="btn-sm" @onclick="RequestAsync"
                         disabled="@(busy || string.IsNullOrEmpty(requestVaultId) || string.IsNullOrWhiteSpace(requestReason))">
                     @Loc["BreakGlass.Request.Submit"]

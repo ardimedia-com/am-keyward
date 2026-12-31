@@ -168,7 +168,6 @@
   <data name="Vault.Msg.Shared" xml:space="preserve"><value>Cofre partilhado.</value></data>
   <data name="Secret.Title" xml:space="preserve"><value>Segredos</value></data>
   <data name="Secret.Add" xml:space="preserve"><value>Adicionar chave</value></data>
-  <data name="Secret.Desc" xml:space="preserve"><value>Um segredo é uma chave com nome (por exemplo ConnectionStrings:Main) que pode conter um valor encriptado diferente em cada ambiente. Escolha Ver para consultar ou definir os respetivos valores por ambiente, ou Eliminar… para o abrir e remover. Cada alteração é guardada como uma nova versão encriptada, pelo que os valores anteriores nunca são substituídos silenciosamente.</value></data>
   <data name="Secret.HideValues" xml:space="preserve"><value>Ocultar valores</value></data>
   <data name="Secret.RevealValues" xml:space="preserve"><value>Mostrar valores</value></data>
   <data name="Secret.View.Desc" xml:space="preserve"><value>Defina ou altere o valor por ambiente. Cada gravação cria uma nova versão encriptada.</value></data>

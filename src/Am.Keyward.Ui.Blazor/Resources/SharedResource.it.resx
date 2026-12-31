@@ -168,7 +168,6 @@
   <data name="Vault.Msg.Shared" xml:space="preserve"><value>Cassaforte condivisa.</value></data>
   <data name="Secret.Title" xml:space="preserve"><value>Segreti</value></data>
   <data name="Secret.Add" xml:space="preserve"><value>Aggiungi chiave</value></data>
-  <data name="Secret.Desc" xml:space="preserve"><value>Un segreto è una chiave denominata (ad esempio ConnectionStrings:Main) che può contenere un valore cifrato diverso in ogni ambiente. Scegli Visualizza per vedere o impostare i suoi valori per ambiente, o Elimina… per aprirlo e rimuoverlo. Ogni modifica viene salvata come una nuova versione cifrata, così i valori precedenti non vengono mai sovrascritti silenziosamente.</value></data>
   <data name="Secret.HideValues" xml:space="preserve"><value>Nascondi valori</value></data>
   <data name="Secret.RevealValues" xml:space="preserve"><value>Mostra valori</value></data>
   <data name="Secret.View.Desc" xml:space="preserve"><value>Imposta o modifica il valore per ambiente. Ogni salvataggio crea una nuova versione cifrata.</value></data>

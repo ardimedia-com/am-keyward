@@ -168,7 +168,6 @@
   <data name="Vault.Msg.Shared" xml:space="preserve"><value>Tresor geteilt.</value></data>
   <data name="Secret.Title" xml:space="preserve"><value>Secrets</value></data>
   <data name="Secret.Add" xml:space="preserve"><value>Schlüssel hinzufügen</value></data>
-  <data name="Secret.Desc" xml:space="preserve"><value>Ein Secret ist ein benannter Schlüssel (zum Beispiel ConnectionStrings:Main), der in jeder Umgebung einen anderen verschlüsselten Wert halten kann. Wähle Ansehen, um seine Werte pro Umgebung zu sehen oder festzulegen, oder Löschen…, um es zu öffnen und zu entfernen. Jede Änderung wird als neue verschlüsselte Version gespeichert, sodass frühere Werte nie stillschweigend überschrieben werden.</value></data>
   <data name="Secret.HideValues" xml:space="preserve"><value>Werte verbergen</value></data>
   <data name="Secret.RevealValues" xml:space="preserve"><value>Werte anzeigen</value></data>
   <data name="Secret.View.Desc" xml:space="preserve"><value>Lege den Wert pro Umgebung fest oder ändere ihn. Jedes Speichern erstellt eine neue verschlüsselte Version.</value></data>
