@@ -202,17 +202,106 @@ textarea.kw-masked {
     font-weight: 400;
 }
 
-/* Personal / team groups in the vault tree, and the kind switch for a new vault (decision T13 A). */
-.tree-group-label {
+/* Personal and team vaults are two coloured areas in the tree (decision T3530 B). The button selectors are long on
+   purpose: they have to beat the general button and tree-node rules in KeywardUi.razor.css. */
+.vault-group {
+    margin-bottom: .75rem;
+    padding: .45rem;
+    border: 1px solid color-mix(in srgb, var(--vault-kind) 30%, transparent);
+    border-radius: var(--kw-radius);
+    background: color-mix(in srgb, var(--vault-kind) 7%, transparent);
+}
+
+/* The same tint is hardly a colour on a dark card. */
+.dark .vault-group {
+    border-color: color-mix(in srgb, var(--vault-kind) 40%, transparent);
+    background: color-mix(in srgb, var(--vault-kind) 14%, transparent);
+}
+
+.vault-group:last-child {
+    margin-bottom: 0;
+}
+
+.vault-group.personal {
+    --vault-kind: var(--kw-personal);
+}
+
+.vault-group.team {
+    --vault-kind: var(--kw-team);
+}
+
+.vault-group-head {
     display: flex;
     align-items: center;
-    gap: .35rem;
-    margin: .6rem .5rem .2rem;
+    gap: .6rem;
+    padding: .1rem 0 .4rem .3rem;
+}
+
+.vault-group-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: .4rem;
+    border-radius: .45rem;
+    background: color-mix(in srgb, var(--vault-kind) 18%, transparent);
+    color: var(--vault-kind);
+}
+
+.vault-group-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.vault-group-name {
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.vault-group-hint {
     color: var(--kw-muted-text);
-    font-size: .72rem;
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+    font-size: .75rem;
+}
+
+.workspace .vault-group button.vault-group-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--vault-kind);
+}
+
+.workspace .vault-group button.vault-group-add:hover,
+.workspace .vault-group button.tree-node:hover {
+    background: color-mix(in srgb, var(--vault-kind) 14%, transparent);
+}
+
+/* What is open stands out from the tinted area: the card's own surface with a bar in the colour of the area. */
+.workspace .vault-group button.tree-node.active,
+.workspace .vault-group button.vault-group-add.active {
+    background: var(--kw-surface);
+    box-shadow: inset 3px 0 0 var(--vault-kind), var(--kw-shadow);
+    color: var(--kw-text);
+    font-weight: 700;
+}
+
+.workspace .vault-group button.vault-group-add.active {
+    box-shadow: var(--kw-shadow);
+    color: var(--vault-kind);
+}
+
+@media (max-width: 860px) {
+    .workspace .vault-group button.vault-group-add {
+        width: 44px;
+        height: 44px;
+    }
 }
 
 .tree-group-empty {
@@ -242,13 +331,39 @@ textarea.kw-masked {
     cursor: pointer;
 }
 
-.vault-kind button.active {
-    background: var(--kw-surface);
-    color: inherit;
+/* The picked kind in the colour of its area in the tree. */
+.workspace .vault-kind button.active {
+    background: color-mix(in srgb, var(--vault-kind) 16%, transparent);
+    color: var(--vault-kind);
     font-weight: 600;
 }
 
-.ws-tree.collapsed .tree-group-label,
+.vault-kind button:first-child {
+    --vault-kind: var(--kw-personal);
+}
+
+.vault-kind button:last-child {
+    --vault-kind: var(--kw-team);
+}
+
+/* The rail: only the vault icons, still in two areas, and the «+» on top of each. */
+.ws-tree.collapsed .vault-group {
+    padding: .2rem;
+}
+
+.ws-tree.collapsed .vault-group-head {
+    justify-content: center;
+    padding: 0;
+}
+
+/* Folders keep their indent as an inline style; the rail has no room for it. */
+.ws-tree.collapsed .vault-group button.tree-child {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+.ws-tree.collapsed .vault-group-icon,
+.ws-tree.collapsed .vault-group-text,
 .ws-tree.collapsed .tree-group-empty {
     display: none;
 }

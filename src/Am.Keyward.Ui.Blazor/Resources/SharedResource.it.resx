@@ -1007,6 +1007,18 @@
   <data name="Vault.Group.Team" xml:space="preserve">
     <value>Team</value>
   </data>
+  <data name="Vault.Group.PersonalHint" xml:space="preserve">
+    <value>solo per te</value>
+  </data>
+  <data name="Vault.Group.TeamHint" xml:space="preserve">
+    <value>condivise con altri</value>
+  </data>
+  <data name="Vault.New.Personal" xml:space="preserve">
+    <value>Nuova cassaforte personale</value>
+  </data>
+  <data name="Vault.New.Team" xml:space="preserve">
+    <value>Nuova cassaforte del team</value>
+  </data>
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>Questo elemento non esiste più o non hai accesso. Se ti serve, chiedi alla persona che ti ha inviato il link.</value>
   </data>

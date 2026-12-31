@@ -5,6 +5,13 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **Personal and team vaults are two coloured areas in the vault tree**, each with a readable heading («just for you»,
+  «shared with others»), instead of two small grey labels. Each area has its own «+», which already sets the kind of the new
+  vault; the single «New vault» row below the tree is gone. The vault that is open stands out more clearly. The switch
+  «Personal / Team» of a new vault uses the same two colours. Hosts can set them with `--kw-personal` and `--kw-team`.
+
 ## [0.42.0-preview] - 2026-12-31
 
 ### Added

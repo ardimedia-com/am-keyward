@@ -13,7 +13,7 @@ namespace Am.Keyward.Tests;
 public partial class ResourceParityTests
 {
     private static readonly string[] FeaturePrefixes =
-        ["Audit.", "Page.Audit.", "Nav.Audit", "Vault.AuditTrail", "History.", "EmergencyCopy.", "Page.EmergencyCopy.", "Nav.EmergencyCopy", "Email.EmergencyCopy.", "Start.", "Search.", "Head.", "Common.Back", "App.New.Title", "Vault.Field.Vault"];
+        ["Audit.", "Page.Audit.", "Nav.Audit", "Vault.AuditTrail", "History.", "EmergencyCopy.", "Page.EmergencyCopy.", "Nav.EmergencyCopy", "Email.EmergencyCopy.", "Start.", "Search.", "Head.", "Common.Back", "App.New.Title", "Vault.Field.Vault", "Vault.Group.", "Vault.New."];
 
     private static readonly string[] Cultures = ["de", "fr", "it", "es", "pt"];
 

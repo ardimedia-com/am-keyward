@@ -46,13 +46,10 @@ else
         @* ---------- Left: vault tree with nested folders ---------- *@
         <KeywardTreePane Title="@Loc["Vault.List.Title"]">
 
-            @* Two groups, each vault marked by its owner: personal (yours alone) and team (the organisation's). *@
+            @* Two coloured areas, so it is plain at a glance whose vault it is: personal (yours alone) and team (the
+               organisation's). Each has its own «+», which already decides the kind of the new vault (T3530 B). *@
             @VaultGroup(false)
             @VaultGroup(true)
-
-            <button class="tree-node tree-new @(creatingVault ? "active" : "")" title="@Loc["Vault.CreateCard.Title"]" @onclick="StartNewVault">
-                <KeywardIcon Name="plus" /><span class="tree-label">@Loc["Vault.CreateCard.Title"]</span>
-            </button>
         </KeywardTreePane>
 
         @* ---------- Right: search results / explanation / areas / item list / item detail ---------- *@
@@ -381,7 +378,18 @@ else
     private RenderFragment VaultGroup(bool team) => __builder =>
     {
         var group = team ? teamVaults : personalVaults;
-        <div class="tree-group-label"><KeywardIcon Name="@(team ? "users" : "lock")" Size="13" />@(team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"])</div>
+        var labelId = team ? "vault-group-team" : "vault-group-personal";
+        string newVaultLabel = team ? Loc["Vault.New.Team"] : Loc["Vault.New.Personal"];
+        <section class="vault-group @(team ? "team" : "personal")" aria-labelledby="@labelId">
+        <div class="vault-group-head">
+            <span class="vault-group-icon"><KeywardIcon Name="@(team ? "users" : "lock")" Size="17" /></span>
+            <span class="vault-group-text">
+                <span class="vault-group-name" id="@labelId">@(team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"])</span>
+                <span class="vault-group-hint">@(team ? Loc["Vault.Group.TeamHint"] : Loc["Vault.Group.PersonalHint"])</span>
+            </span>
+            <button type="button" class="vault-group-add @(creatingVault && newVaultForTeam == team ? "active" : "")" title="@newVaultLabel" aria-label="@newVaultLabel"
+                    @onclick="() => StartNewVault(team)"><KeywardIcon Name="plus" Size="16" /></button>
+        </div>
         @foreach (var v in group)
         {
             <button class="tree-node @(v.Id == selectedVaultId && treeSel == "vault" ? "active" : "") @(dragOverKey == v.Id.ToString() ? "drag-over" : "")"
@@ -408,6 +416,7 @@ else
         {
             <p class="muted tree-group-empty">@Loc["Vault.List.Empty"]</p>
         }
+        </section>
     };
 
     // Private or team, for the new vault.
@@ -1085,6 +1094,12 @@ else
         }
 
         return true;
+    }
+
+    private void StartNewVault(bool team)
+    {
+        newVaultForTeam = team;
+        StartNewVault();
     }
 
     private void StartNewVault()

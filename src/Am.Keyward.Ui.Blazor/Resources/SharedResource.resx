@@ -1133,6 +1133,18 @@
   <data name="Vault.Group.Team" xml:space="preserve">
     <value>Team</value>
   </data>
+  <data name="Vault.Group.PersonalHint" xml:space="preserve">
+    <value>just for you</value>
+  </data>
+  <data name="Vault.Group.TeamHint" xml:space="preserve">
+    <value>shared with others</value>
+  </data>
+  <data name="Vault.New.Personal" xml:space="preserve">
+    <value>New personal vault</value>
+  </data>
+  <data name="Vault.New.Team" xml:space="preserve">
+    <value>New team vault</value>
+  </data>
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>This entry no longer exists, or you have no access to it. If you need it, ask the person who sent you the link.</value>
   </data>
