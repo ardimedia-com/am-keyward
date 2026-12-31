@@ -6,5 +6,6 @@
         if (localStorage.getItem('amkeyward-dark') === '1') { document.documentElement.classList.add('dark'); }
         var kwTheme = localStorage.getItem('amkeyward-theme');
         if (kwTheme) { document.documentElement.setAttribute('data-theme', kwTheme); }
+        if (localStorage.getItem('am-keyward.sidebar-collapsed') === '1') { document.documentElement.setAttribute('data-nav-collapsed', ''); }
     } catch (e) { /* localStorage unavailable */ }
 })();

@@ -115,7 +115,7 @@
 
             @* The user's tokens: the list, or — while a token is issued or edited — the form in its place. «Issue token»
                sits in the summary; it and «Edit» open the area first, since the form appears in its body. *@
-            <KeywardArea @ref="tokensArea" Title="@TokensTitle" RememberKey="keyward.agent-tokens.tokens">
+            <KeywardArea @ref="tokensArea" Title="@TokensTitle" RememberKey="keyward.agent-tokens.tokens" InitiallyOpen="true">
                 <Actions>
                     @if (!showForm)
                     {
@@ -572,8 +572,9 @@
     // Edit mode: the form above changes an existing token instead of issuing one; the token value stays.
     private Guid? editingTokenId;
 
-    // Areas (KeywardArea) start collapsed and remember their state per browser. Inside «Your AI agent tokens» the
-    // form («Issue token», «Edit») replaces the list while it is open; opening the form opens the area.
+    // The own tokens start open, the other areas (KeywardArea) collapsed; each remembers its state per browser. Inside
+    // «Your AI agent tokens» the form («Issue token», «Edit») replaces the list while it is open; opening the form
+    // opens the area.
     private KeywardArea? tokensArea;
     private bool canAdminister;
     private IReadOnlyList<AgentTokenAdminSummary>? adminTokens;

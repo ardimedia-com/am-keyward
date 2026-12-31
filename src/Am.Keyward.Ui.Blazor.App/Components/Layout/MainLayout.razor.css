@@ -17,26 +17,26 @@
 
 /* Collapsed = icon rail: labels and group captions go, the icons (and their title tooltips) stay, so every
    section is still one click away. The rules reach into NavMenu's markup, hence ::deep. */
-.sidebar.collapsed {
+:root[data-nav-collapsed] .sidebar {
     width: 3.4rem;
     overflow: hidden;
 }
 
-.sidebar.collapsed ::deep .nav-brand {
+:root[data-nav-collapsed] .sidebar ::deep .nav-brand {
     padding: .9rem .5rem;
     text-align: center;
 }
 
-.sidebar.collapsed ::deep .brand-name,
-.sidebar.collapsed ::deep .nav-link span {
+:root[data-nav-collapsed] .sidebar ::deep .brand-name,
+:root[data-nav-collapsed] .sidebar ::deep .nav-link span {
     display: none;
 }
 
-.sidebar.collapsed ::deep .nav-brand svg { margin-right: 0; }
+:root[data-nav-collapsed] .sidebar ::deep .nav-brand svg { margin-right: 0; }
 
-.sidebar.collapsed ::deep .nav-links { padding: .75rem .25rem; }
+:root[data-nav-collapsed] .sidebar ::deep .nav-links { padding: .75rem .25rem; }
 
-.sidebar.collapsed ::deep .nav-link {
+:root[data-nav-collapsed] .sidebar ::deep .nav-link {
     justify-content: center;
     gap: 0;
     padding: .5rem 0;
@@ -44,9 +44,9 @@
 
 /* The toggle's own look lives with the component that renders it (NavMenu.razor.css); only its
    collapsed-state placement is the layout's business. */
-.sidebar.collapsed ::deep .nav-brand a { display: none; }
+:root[data-nav-collapsed] .sidebar ::deep .nav-brand a { display: none; }
 
-.sidebar.collapsed ::deep .nav-collapse { margin: 0 auto; }
+:root[data-nav-collapsed] .sidebar ::deep .nav-collapse { margin: 0 auto; }
 
 main {
     flex: 1;
@@ -77,10 +77,15 @@ main {
     /* Small screens: back to normal document flow (one page scroll, nav on top) — a rail makes no sense
        when the nav is already a full-width strip above the content, so a remembered collapse is ignored. */
     .page { flex-direction: column; height: auto; overflow: visible; }
-    .sidebar, .sidebar.collapsed { width: 100%; overflow: visible; }
-    .sidebar.collapsed ::deep .brand-name,
-    .sidebar.collapsed ::deep .nav-link span { display: revert; }
-    .sidebar.collapsed ::deep .nav-link { justify-content: flex-start; gap: .55rem; padding: .5rem .75rem; }
+    /* The strip is ONE line: the product name, then the entries as icons (their text stays for screen readers). */
+    .sidebar, :root[data-nav-collapsed] .sidebar { width: 100%; overflow: visible; flex-direction: row; align-items: center; }
+    .sidebar ::deep .nav-brand, :root[data-nav-collapsed] .sidebar ::deep .nav-brand { flex: 1; min-width: 0; padding: .55rem 1.25rem; border-bottom: none; text-align: left; }
+    :root[data-nav-collapsed] .sidebar ::deep .nav-brand a { display: block; }
+    :root[data-nav-collapsed] .sidebar ::deep .nav-brand svg { margin-right: .4rem; }
+    :root[data-nav-collapsed] .sidebar ::deep .brand-name { display: revert; }
+    .sidebar ::deep .nav-links, :root[data-nav-collapsed] .sidebar ::deep .nav-links { flex-direction: row; padding: .3rem .75rem; }
+    .sidebar ::deep .nav-link, :root[data-nav-collapsed] .sidebar ::deep .nav-link { justify-content: center; min-width: 2.75rem; min-height: 2.6rem; padding: 0; }
+    .sidebar ::deep .nav-link span, :root[data-nav-collapsed] .sidebar ::deep .nav-link span { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .sidebar ::deep .nav-brand .nav-collapse { display: none; }
     .content { padding: 1.25rem; overflow-y: visible; }
     .content:has(> .keyward-ui.kw-fill) { overflow: visible; display: block; }

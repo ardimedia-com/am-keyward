@@ -1,14 +1,12 @@
 @inherits LayoutComponentBase
-@inject IJSRuntime JS
 @inject IStringLocalizer<ShellResource> ShellLoc
 
-@* The sidebar collapses to an icon rail (toggle in the brand row), so a wide page — an application's data
-   table — gets the width back while every section stays one click away. Remembered in the browser; the
-   same preference key the embedded list panes use is deliberately NOT shared, because this is a different
-   surface: a user may well want the shell narrow and the list wide, or the other way round. *@
+@* The sidebar collapses to an icon rail (button in the brand row), so a wide page — an application's data
+   table — gets the width back while every section stays one click away. The shell is rendered statically (only the
+   pages are interactive), so js/keyward-theme.js does it: html[data-nav-collapsed], remembered in the browser. *@
 <div class="page">
-    <div class="sidebar @(navCollapsed ? "collapsed" : "")">
-        <NavMenu Collapsed="navCollapsed" OnToggle="ToggleNavAsync" />
+    <div class="sidebar">
+        <NavMenu />
     </div>
 
     <main>
@@ -24,50 +22,3 @@
     <a href="." class="reload">@ShellLoc["Layout.Error.Reload"]</a>
     <span class="dismiss" role="button" aria-label="@ShellLoc["Layout.Error.Dismiss"]">🗙</span>
 </div>
-
-@code {
-    private const string StorageKey = "am-keyward.sidebar-collapsed";
-
-    private bool navCollapsed;
-    private bool navCollapsedRead;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        // Read the remembered state once the circuit can reach the browser. localStorage.getItem is invoked
-        // directly (no module needed) and wrapped: storage can be blocked, and a lost preference must never
-        // take the layout down.
-        if (navCollapsedRead)
-        {
-            return;
-        }
-
-        try
-        {
-            var stored = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey);
-            navCollapsedRead = true;
-            if (stored == "1")
-            {
-                navCollapsed = true;
-                StateHasChanged();
-            }
-        }
-        catch
-        {
-            // Prerender or a torn-down circuit — retried on the next render.
-        }
-    }
-
-    private async Task ToggleNavAsync()
-    {
-        navCollapsed = !navCollapsed;
-        navCollapsedRead = true;
-        try
-        {
-            await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, navCollapsed ? "1" : "0");
-        }
-        catch
-        {
-            // Storage unavailable — the sidebar still collapses for this session.
-        }
-    }
-}

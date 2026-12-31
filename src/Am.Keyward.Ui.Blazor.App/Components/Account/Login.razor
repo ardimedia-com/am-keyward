@@ -1,4 +1,5 @@
 @page "/account/login"
+@layout AccountLayout
 @using System.ComponentModel.DataAnnotations
 @using System.Text
 @using Microsoft.AspNetCore.Identity
@@ -27,12 +28,12 @@
 
 <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
     <DataAnnotationsValidator />
-    <div style="display:flex; flex-direction:column; gap:.5rem; max-width:24rem;">
+    <div class="account-form">
         <label>@Loc["Login.Email"]
-            <InputText @bind-Value="Input.Email" autocomplete="username" />
+            <InputText type="email" required @bind-Value="Input.Email" autocomplete="username" />
         </label>
         <label>@Loc["Login.Password"]
-            <InputText type="password" @bind-Value="Input.Password" autocomplete="current-password" />
+            <InputText type="password" required @bind-Value="Input.Password" autocomplete="current-password" />
         </label>
         <label style="flex-direction:row; align-items:center; gap:.4rem;">
             <InputCheckbox @bind-Value="Input.RememberMe" style="width:auto;" />

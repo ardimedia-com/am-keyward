@@ -37,30 +37,8 @@
     }
     else
     {
-        @* ---------- New request ---------- *@
-        <KeywardArea Title="@Loc["BreakGlass.Request.Title"]" Icon="shield" RememberKey="keyward.breakglass.request">
-            <p class="muted">@Loc["BreakGlass.Request.Desc"]</p>
-            <div class="row">
-                <select class="vault-select" @bind="requestVaultId" aria-label="@(Loc["BreakGlass.SelectVault"])">
-                    <option value="">@Loc["BreakGlass.SelectVault"]</option>
-                    @foreach (var v in targetVaults)
-                    {
-                        <option value="@v.VaultId">@v.Name</option>
-                    }
-                </select>
-            </div>
-            <div class="row">
-                <textarea class="kw-grow reason-input" rows="3" maxlength="1024" @bind="requestReason" @bind:event="oninput"
-                          placeholder="@(Loc["BreakGlass.Reason.Placeholder"])" aria-label="@(Loc["BreakGlass.Reason.Placeholder"])"></textarea>
-                <button class="btn-sm" @onclick="RequestAsync"
-                        disabled="@(busy || string.IsNullOrEmpty(requestVaultId) || string.IsNullOrWhiteSpace(requestReason))">
-                    @Loc["BreakGlass.Request.Submit"]
-                </button>
-            </div>
-        </KeywardArea>
-
-        @* ---------- Pending requests (dual control) — the count shows on the collapsed area too ---------- *@
-        <KeywardArea Title="@Loc["BreakGlass.Pending.Title"]" Icon="shield" RememberKey="keyward.breakglass.pending"
+        @* ---------- Pending requests (dual control) — first and open: they wait for someone (decision T3540 A) ---------- *@
+        <KeywardArea Title="@Loc["BreakGlass.Pending.Title"]" Icon="shield" RememberKey="keyward.breakglass.pending" InitiallyOpen="true"
                      Notice="@(Pending.Count > 0 ? Loc["Common.Area.Pending", Pending.Count].Value : null)">
             @if (Pending.Count == 0)
             {
@@ -96,8 +74,30 @@
             }
         </KeywardArea>
 
+        @* ---------- New request ---------- *@
+        <KeywardArea Title="@Loc["BreakGlass.Request.Title"]" Icon="shield" RememberKey="keyward.breakglass.request">
+            <p class="muted">@Loc["BreakGlass.Request.Desc"]</p>
+            <div class="row">
+                <select class="vault-select" @bind="requestVaultId" aria-label="@(Loc["BreakGlass.SelectVault"])">
+                    <option value="">@Loc["BreakGlass.SelectVault"]</option>
+                    @foreach (var v in targetVaults)
+                    {
+                        <option value="@v.VaultId">@v.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="row">
+                <textarea class="kw-grow reason-input" rows="3" maxlength="1024" @bind="requestReason" @bind:event="oninput"
+                          placeholder="@(Loc["BreakGlass.Reason.Placeholder"])" aria-label="@(Loc["BreakGlass.Reason.Placeholder"])"></textarea>
+                <button class="btn-sm" @onclick="RequestAsync"
+                        disabled="@(busy || string.IsNullOrEmpty(requestVaultId) || string.IsNullOrWhiteSpace(requestReason))">
+                    @Loc["BreakGlass.Request.Submit"]
+                </button>
+            </div>
+        </KeywardArea>
+
         @* ---------- History (all states; consume action on usable grants) ---------- *@
-        <KeywardArea Title="@Loc["BreakGlass.History.Title"]" Icon="shield" RememberKey="keyward.breakglass.history">
+        <KeywardArea Title="@Loc["BreakGlass.History.Title"]" Icon="shield" RememberKey="keyward.breakglass.history" InitiallyOpen="true">
             @if (NonPending.Count == 0)
             {
                 <div class="empty-state">

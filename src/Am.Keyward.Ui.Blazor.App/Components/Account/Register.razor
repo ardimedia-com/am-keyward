@@ -1,4 +1,5 @@
 @page "/account/register"
+@layout AccountLayout
 @using System.ComponentModel.DataAnnotations
 @using System.Diagnostics
 @using System.Text
@@ -43,15 +44,15 @@ else
 
         <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
             <DataAnnotationsValidator />
-            <div style="display:flex; flex-direction:column; gap:.5rem; max-width:24rem;">
+            <div class="account-form">
                 <label>@Loc["Register.Email"]
-                    <InputText @bind-Value="Input.Email" autocomplete="username" />
+                    <InputText type="email" required @bind-Value="Input.Email" autocomplete="username" />
                 </label>
                 <label>@Loc["Register.Password"]
-                    <InputText type="password" @bind-Value="Input.Password" autocomplete="new-password" />
+                    <InputText type="password" required @bind-Value="Input.Password" autocomplete="new-password" />
                 </label>
                 <label>@Loc["Register.Confirm"]
-                    <InputText type="password" @bind-Value="Input.ConfirmPassword" autocomplete="new-password" />
+                    <InputText type="password" required @bind-Value="Input.ConfirmPassword" autocomplete="new-password" />
                 </label>
                 <ValidationSummary />
                 <button type="submit">@Loc["Register.Submit"]</button>

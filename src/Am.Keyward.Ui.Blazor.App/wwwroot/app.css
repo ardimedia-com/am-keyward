@@ -184,6 +184,8 @@ input:focus, select:focus, textarea:focus {
     border-color: var(--primary);
 }
 
+.account-form { display: flex; flex-direction: column; gap: .8rem; }
+
 /* The account forms: a caption keeps its distance to the field it wraps, a stretched button centres its text. */
 main form[method="post"] label > input:not([type="checkbox"], [type="radio"]) { margin-top: .3rem; }
 main form[method="post"] button[type="submit"] { justify-content: center; }

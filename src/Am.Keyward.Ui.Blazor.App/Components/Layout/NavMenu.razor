@@ -4,20 +4,13 @@
    and this button is hidden (see MainLayout.razor.css), so the same button always brings the labels back. *@
 <div class="nav-brand">
     <a href="">
-        <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true" style="vertical-align:-4px; margin-right:.4rem;">
-            <rect width="64" height="64" rx="14" fill="#4f46e5" />
-            <path fill="#ffffff" fill-rule="evenodd" d="M32 12a12 12 0 110 24 12 12 0 010-24zm0 6a6 6 0 100 12 6 6 0 000-12z" />
-            <g fill="#ffffff">
-                <rect x="29" y="33" width="6" height="19" rx="2" />
-                <rect x="35" y="38" width="8" height="4.5" rx="1.5" />
-                <rect x="35" y="46" width="5.5" height="4.5" rx="1.5" />
-            </g>
-        </svg><span class="brand-name">@KeywardOptions.ProductName</span>
+        <ProductBrand />
     </a>
-    <button type="button" class="nav-collapse" @onclick="OnToggle"
-            title="@ToggleLabel" aria-label="@ToggleLabel"
-            aria-expanded="@((!Collapsed).ToString().ToLowerInvariant())">
-        <KeywardIcon Name="@(Collapsed ? "panel-left-open" : "panel-left-close")" Size="16" />
+    <button type="button" class="nav-collapse" data-kw-toggle-nav
+            title="@CollapseLabel" aria-label="@CollapseLabel" aria-expanded="true"
+            data-label-collapse="@CollapseLabel" data-label-expand="@Loc["Common.Pane.Expand"]">
+        <span class="icon-nav-close"><KeywardIcon Name="panel-left-close" Size="16" /></span>
+        <span class="icon-nav-open"><KeywardIcon Name="panel-left-open" Size="16" /></span>
     </button>
 </div>
 
@@ -31,10 +24,5 @@
 </nav>
 
 @code {
-    /// <summary>Whether the sidebar renders as an icon rail (the layout owns the state and the class).</summary>
-    [Parameter] public bool Collapsed { get; set; }
-
-    [Parameter] public EventCallback OnToggle { get; set; }
-
-    private string ToggleLabel => Collapsed ? Loc["Common.Pane.Expand"] : Loc["Common.Pane.Collapse"];
+    private string CollapseLabel => Loc["Common.Pane.Collapse"];
 }

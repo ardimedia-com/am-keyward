@@ -1,4 +1,4 @@
-// Per-browser theme (dark mode + colour theme): purely client-side, stored in localStorage and applied as
+// Per-browser theme (dark mode + colour theme) and the collapsed sidebar: purely client-side, stored in localStorage and applied as
 // a class / data attribute on <html>. The topbar controls call these functions directly (plain onclick, no
 // Blazor circuit needed); the CSS reacts to html.dark / html[data-theme="..."].
 window.keywardTheme = {
@@ -19,8 +19,25 @@ window.keywardTheme = {
         document.documentElement.classList.toggle('dark', dark);
         try { localStorage.setItem(this.darkKey, dark ? '1' : '0'); } catch (e) { /* localStorage unavailable */ }
     },
+    navKey: 'am-keyward.sidebar-collapsed',
+    toggleNav: function () {
+        var collapsed = !document.documentElement.hasAttribute('data-nav-collapsed');
+        try { localStorage.setItem(this.navKey, collapsed ? '1' : '0'); } catch (e) { /* localStorage unavailable */ }
+        this.showNav(collapsed);
+    },
+    showNav: function (collapsed) {
+        document.documentElement.toggleAttribute('data-nav-collapsed', collapsed);
+        var button = document.querySelector('[data-kw-toggle-nav]');
+        if (button) {
+            var label = button.getAttribute(collapsed ? 'data-label-expand' : 'data-label-collapse');
+            button.setAttribute('aria-expanded', String(!collapsed));
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        }
+    },
     apply: function () {
         try {
+            this.showNav(localStorage.getItem(this.navKey) === '1');
             document.documentElement.classList.toggle('dark', localStorage.getItem(this.darkKey) === '1');
             var theme = localStorage.getItem(this.themeKey);
             if (theme) {
@@ -32,7 +49,7 @@ window.keywardTheme = {
     }
 };
 
-// The topbar controls carry data-kw-theme="<name>" / data-kw-toggle-dark instead of inline onclick handlers (the
+// The topbar controls and the sidebar button carry data-kw-theme="<name>" / data-kw-toggle-dark / data-kw-toggle-nav instead of inline onclick handlers (the
 // Content-Security-Policy blocks those); one delegated listener serves them, including after enhanced navigation.
 document.addEventListener('click', function (e) {
     var target = e.target instanceof Element ? e.target : null;
@@ -44,8 +61,15 @@ document.addEventListener('click', function (e) {
     }
     if (target.closest('[data-kw-toggle-dark]')) {
         window.keywardTheme.toggleDark();
+        return;
+    }
+    if (target.closest('[data-kw-toggle-nav]')) {
+        window.keywardTheme.toggleNav();
     }
 });
+
+// The attributes on <html> are set before the first paint (keyward-theme-init.js); the button's label follows here.
+window.keywardTheme.apply();
 
 // Blazor enhanced navigation patches the DOM to match the server response, which carries no theme
 // attributes (they are client-side only) — re-apply after every enhanced load so the theme survives.

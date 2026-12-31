@@ -35,6 +35,10 @@
     cursor: pointer;
 }
 
+.icon-nav-close, .icon-nav-open { display: inline-flex; }
+.icon-nav-open, :root[data-nav-collapsed] .icon-nav-close { display: none; }
+:root[data-nav-collapsed] .icon-nav-open { display: inline-flex; }
+
 .nav-collapse:hover {
     background: var(--sidebar-active-bg);
     color: var(--sidebar-active-fg);

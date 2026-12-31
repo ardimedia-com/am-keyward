@@ -34,7 +34,7 @@ else if (tokens.Count == 0)
 }
 else
 {
-    <KeywardArea Title="@Loc["Stats.Requests.Title", ChartDays]" Icon="chart-column" RememberKey="keyward.applications.stats-requests">
+    <KeywardArea Title="@Loc["Stats.Requests.Title", ChartDays]" Icon="chart-column" RememberKey="keyward.applications.stats-requests" InitiallyOpen="true">
         <p class="muted">@Loc["Stats.Requests.Desc"]</p>
         <div class="list-rows">
             @foreach (var token in tokens.OrderBy(t => EnvironmentOrderOf(t.EnvironmentId)).ThenBy(t => t.Name))

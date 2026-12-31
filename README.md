@@ -435,8 +435,8 @@ arrow), so turn that off there again (`overflow: auto; display: block`). The tre
 split between the entry list and the entry detail (stacked, 50/50 by default) can be dragged — the browser remembers
 both (localStorage `am-keyward.tree-pane-width`, `am-keyward.vault-entries-split`) and clamps them so the second
 pane always stays visible. Secondary areas (settings,
-sharing, import/export, statistics, …) are collapsible `KeywardArea`s: they start collapsed and remember their
-open state per browser in localStorage (`am-area:keyward.…` keys, the prefix am.ui's `AmArea` uses as well). To
+sharing, import/export, …) are collapsible `KeywardArea`s: they start collapsed — only the area a page is opened for
+(the members of a group, the own agent tokens, the requests per day) starts open — and remember their open state per browser in localStorage (`am-area:keyward.…` keys, the prefix am.ui's `AmArea` uses as well). To
 pin the UI language, add `UseRequestLocalization` with your supported cultures; without it the pages follow
 the server culture (en/de/fr/it/es/pt ship built in). The feature routes are the `/amkeyward/*` namespace; use the
 `KeywardRoutes` constants for links.

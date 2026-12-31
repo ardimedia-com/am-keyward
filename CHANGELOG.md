@@ -6,6 +6,13 @@ All notable changes to this project are documented here, following
 ## [Unreleased]
 
 ### Changed
+- **The area a page is opened for starts open** instead of everything collapsed: open requests (now first) and the history on
+  the emergency access page, the requests per day in an application's statistics, the own AI agent tokens. An area someone
+  opened or closed before keeps the state remembered in that browser.
+- **A group shows its members first**, then «Add member»; renaming and deleting come last.
+- Reference shell: signing in, registering, resetting a password, accepting an invitation and confirming an e-mail address are
+  a card in the middle of the page, without the empty sidebar (new `AccountLayout`).
+- Reference shell: on a phone the menu is one line, the product name with the entries as icons.
 - Select fields look the same in every browser: white, with their own arrow and as tall as the fields beside them
   (Safari showed them grey and taller).
 - The state of a monitored client token is translated: «Läuft» / «Ausgefallen» instead of «Up» / «Down» (also in
@@ -14,6 +21,10 @@ All notable changes to this project are documented here, following
 - Reference shell: the account forms use the page's font on their buttons and keep a distance between caption and field.
 
 ### Fixed
+- Reference shell: the button that collapses the sidebar did nothing, because the shell is rendered statically. It works now
+  and the browser remembers the state.
+- Reference shell: an empty field on an account form was reported in English in every language; the browser names it now, in
+  its own language and before anything is sent.
 - On a phone the access log, the list of emergency copies and the shell's user list cut off their last columns, in the
   user list also the actions. Every row is a block there now.
 - On a phone a long section name («Default environments», «AI agent tokens») ran under the «+» button.

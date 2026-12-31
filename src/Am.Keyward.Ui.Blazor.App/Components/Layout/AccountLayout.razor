@@ -1,0 +1,12 @@
+@inherits LayoutComponentBase
+
+@* The pages someone sees without being signed in (sign in, register, reset the password, accept an invitation, confirm
+   the e-mail address): a card in the middle. The sidebar would be empty there — its entries need a sign-in. Language
+   and colours stay in the top bar. *@
+<TopBar />
+<main class="account-main">
+    <div class="account-card">
+        <a class="account-brand" href=""><ProductBrand /></a>
+        @Body
+    </div>
+</main>

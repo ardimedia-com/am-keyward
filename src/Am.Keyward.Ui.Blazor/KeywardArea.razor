@@ -76,8 +76,9 @@
 
     /// <summary>
     /// Whether the area starts open (a stored state for <see cref="RememberKey"/> wins). Default <c>false</c>: Keyward's
-    /// areas start collapsed (decision T87 A) — unlike am.ui's AmArea, whose default is open. Set it for an area that
-    /// appears because of something to act on (pending reveal requests).
+    /// secondary areas start collapsed (decision T87 A) — unlike am.ui's AmArea, whose default is open. Set it for the area
+    /// a page is opened for (decision T3540 A: the members of a group, the own agent tokens) and for one that appears
+    /// because of something to act on (pending reveal requests).
     /// </summary>
     [Parameter] public bool InitiallyOpen { get; set; }
 

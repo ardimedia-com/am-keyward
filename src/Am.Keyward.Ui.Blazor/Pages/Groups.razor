@@ -73,55 +73,8 @@
                 }
                 else
                 {
-                    @if (canManageGroups)
-                    {
-                        <KeywardArea Title="@Loc["Groups.Settings.Title"]" Icon="settings" RememberKey="keyward.groups.settings">
-                            <p class="muted">@Loc["Groups.Settings.Desc"]</p>
-                            <div class="row">
-                                <input class="rename-input" @bind="renameValue" aria-label="@(Loc["Common.Rename"])" />
-                                <button class="btn-ghost btn-sm" @onclick="RenameGroupAsync" disabled="@(busy || string.IsNullOrWhiteSpace(renameValue))">@Loc["Common.Rename"]</button>
-                            </div>
-                            <div class="danger-zone">
-                                @if (confirmDelete)
-                                {
-                                    <span>@Loc["Groups.ConfirmDelete", selected.Name]</span>
-                                    <div class="row confirm-actions">
-                                        <button class="btn-danger btn-sm" @onclick="DeleteGroupAsync" disabled="@busy">@Loc["Common.Yes"]</button>
-                                        <button class="btn-ghost btn-sm" @onclick="() => confirmDelete = false">@Loc["Common.Cancel"]</button>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <button class="btn-danger btn-sm" @onclick="() => confirmDelete = true" disabled="@busy">@Loc["Groups.Delete"]</button>
-                                }
-                            </div>
-                        </KeywardArea>
-                    }
-
-                    @if (CanManageMembers)
-                    {
-                        <KeywardArea Title="@Loc["Groups.AddMember.Title"]" Icon="plus" RememberKey="keyward.groups.add-member">
-                            <p class="muted">@Loc["Groups.Members.Desc"]</p>
-                            <div class="row">
-                                <select class="user-select" @bind="addUserId" aria-label="@(Loc["Groups.Members.SelectUser"])">
-                                    <option value="">@Loc["Groups.Members.SelectUser"]</option>
-                                    @foreach (var c in candidates.Where(c => members?.All(m => m.UserId != c.UserId) ?? true))
-                                    {
-                                        <option value="@c.UserId">@c.DisplayName</option>
-                                    }
-                                </select>
-                                <select class="role-select" @bind="addRole" aria-label="@(Loc["Groups.Role"])">
-                                    @foreach (var r in Enum.GetValues<GroupRole>())
-                                    {
-                                        <option value="@r">@Loc[$"GroupRole.{r}"]</option>
-                                    }
-                                </select>
-                                <button class="btn-ghost btn-sm" @onclick="AddMemberAsync" disabled="@(busy || string.IsNullOrEmpty(addUserId))">@Loc["Groups.Members.Add"]</button>
-                            </div>
-                        </KeywardArea>
-                    }
-
-                    <KeywardArea Title="@MembersTitle" Icon="users-round" RememberKey="keyward.groups.members">
+                    @* What the page is opened for comes first and open; renaming and deleting come last (decision T3540 A). *@
+                    <KeywardArea Title="@MembersTitle" Icon="users-round" RememberKey="keyward.groups.members" InitiallyOpen="true">
                         @if (members is null)
                         {
                             <p class="muted">@Loc["Common.Loading"]</p>
@@ -161,6 +114,54 @@
                             </div>
                         }
                     </KeywardArea>
+
+                    @if (CanManageMembers)
+                    {
+                        <KeywardArea Title="@Loc["Groups.AddMember.Title"]" Icon="plus" RememberKey="keyward.groups.add-member">
+                            <p class="muted">@Loc["Groups.Members.Desc"]</p>
+                            <div class="row">
+                                <select class="user-select" @bind="addUserId" aria-label="@(Loc["Groups.Members.SelectUser"])">
+                                    <option value="">@Loc["Groups.Members.SelectUser"]</option>
+                                    @foreach (var c in candidates.Where(c => members?.All(m => m.UserId != c.UserId) ?? true))
+                                    {
+                                        <option value="@c.UserId">@c.DisplayName</option>
+                                    }
+                                </select>
+                                <select class="role-select" @bind="addRole" aria-label="@(Loc["Groups.Role"])">
+                                    @foreach (var r in Enum.GetValues<GroupRole>())
+                                    {
+                                        <option value="@r">@Loc[$"GroupRole.{r}"]</option>
+                                    }
+                                </select>
+                                <button class="btn-ghost btn-sm" @onclick="AddMemberAsync" disabled="@(busy || string.IsNullOrEmpty(addUserId))">@Loc["Groups.Members.Add"]</button>
+                            </div>
+                        </KeywardArea>
+                    }
+
+                    @if (canManageGroups)
+                    {
+                        <KeywardArea Title="@Loc["Groups.Settings.Title"]" Icon="settings" RememberKey="keyward.groups.settings">
+                            <p class="muted">@Loc["Groups.Settings.Desc"]</p>
+                            <div class="row">
+                                <input class="rename-input" @bind="renameValue" aria-label="@(Loc["Common.Rename"])" />
+                                <button class="btn-ghost btn-sm" @onclick="RenameGroupAsync" disabled="@(busy || string.IsNullOrWhiteSpace(renameValue))">@Loc["Common.Rename"]</button>
+                            </div>
+                            <div class="danger-zone">
+                                @if (confirmDelete)
+                                {
+                                    <span>@Loc["Groups.ConfirmDelete", selected.Name]</span>
+                                    <div class="row confirm-actions">
+                                        <button class="btn-danger btn-sm" @onclick="DeleteGroupAsync" disabled="@busy">@Loc["Common.Yes"]</button>
+                                        <button class="btn-ghost btn-sm" @onclick="() => confirmDelete = false">@Loc["Common.Cancel"]</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button class="btn-danger btn-sm" @onclick="() => confirmDelete = true" disabled="@busy">@Loc["Groups.Delete"]</button>
+                                }
+                            </div>
+                        </KeywardArea>
+                    }
                 }
 
                 @if (status is not null)
