@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.42.2-preview] - 2026-12-31
+
 ### Changed
 
 - **«Add entry» and «Add secret» sit at the list they add to**, not beside the buttons of the entry or key that happens to be
