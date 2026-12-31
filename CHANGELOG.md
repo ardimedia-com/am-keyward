@@ -5,6 +5,14 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **«Add entry» and «Add secret» sit at the list they add to**, not beside the buttons of the entry or key that happens to be
+  open. They are off while a form is open, so a click cannot drop what was typed.
+- **The 2FA key of a login is a text box** that grows with its content, still masked until the eye is clicked: an otpauth link is
+  far longer than one line. A key or link that was copied with line breaks is read as one.
+- **The access log of an entry has its name on the button**, not only an icon (a phone keeps the icon).
+
 ## [0.42.1-preview] - 2026-12-31
 
 ### Changed

@@ -206,7 +206,7 @@ public class VaultSharingTests
         Assert.Contains("Parcel portal", page);
 
         // What changes entries is offered to who may write, not to a reader.
-        string[] changes = byLink ? ["item-move", "btn-danger", "draggable=\"true\""] : ["add-row", "draggable=\"true\""];
+        string[] changes = byLink ? ["add-entry", "item-move", "btn-danger", "draggable=\"true\""] : ["add-entry", "draggable=\"true\""];
         var asWriter = await RenderAsync<VaultWorkspace>(writer);
         foreach (var change in changes)
         {

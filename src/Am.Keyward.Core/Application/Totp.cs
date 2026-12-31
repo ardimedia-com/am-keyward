@@ -61,7 +61,8 @@ public static class Totp
     /// <summary>Reads a Base32 secret or an <c>otpauth://totp/…</c> link. Throws <see cref="ArgumentException"/> with a reason.</summary>
     public static TotpSettings Parse(string input)
     {
-        var text = input?.Trim() ?? "";
+        // A link copied from a mail or a document can be broken over several lines; no key or link contains a line break.
+        var text = (input ?? "").Replace("\r", "").Replace("\n", "").Trim();
         if (text.Length == 0)
         {
             throw new ArgumentException("The 2FA key is empty.");

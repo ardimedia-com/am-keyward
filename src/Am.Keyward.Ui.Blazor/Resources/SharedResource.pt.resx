@@ -160,6 +160,7 @@
   <data name="Vault.Msg.Imported" xml:space="preserve"><value>Importados {0} início(s) de sessão.</value></data>
   <data name="Vault.Msg.Shared" xml:space="preserve"><value>Cofre partilhado.</value></data>
   <data name="Secret.Title" xml:space="preserve"><value>Segredos</value></data>
+  <data name="Common.Add" xml:space="preserve"><value>Adicionar</value></data>
   <data name="Secret.Add" xml:space="preserve"><value>Adicionar chave</value></data>
   <data name="Secret.HideValues" xml:space="preserve"><value>Ocultar valores</value></data>
   <data name="Secret.RevealValues" xml:space="preserve"><value>Mostrar valores</value></data>

@@ -271,7 +271,7 @@
 .keyward-ui ::deep .kw-rotation-editor > .field { margin-bottom: 0; }
 .keyward-ui ::deep .kw-rotation-editor textarea { resize: vertical; font-size: .85rem; }
 @media (max-width: 48rem) {
-    .keyward-ui ::deep .kw-rotation-editor { grid-template-columns: 1fr; }
+    .keyward-ui ::deep .kw-rotation-editor { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The per-environment note, shown in the environment cell as a quiet block; it is a button because a
@@ -450,10 +450,17 @@
     .keyward-ui ::deep .workspace .kw-tab-area-title { display: none; }
     /* The tree is the page here: no rail, whatever was chosen on a wide screen. */
     .keyward-ui ::deep .workspace.level-list > .ws-tree .tree-toggle { display: none; }
-    /* «+ New» in the page head is one tap away; here the entry or key itself comes first. */
-    .keyward-ui ::deep .detail-add { display: none; }
     .keyward-ui ::deep .form-actions > button:first-child { flex: 1; justify-content: center; }
     .keyward-ui.kw-fill ::deep .list-card.search-results-pinned { position: static; max-height: 17rem; }
+}
+
+/* A list's heading with the button that adds to this list. */
+.keyward-ui ::deep .list-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
 }
 
 /* Tree pane (vaults + folders) */
@@ -635,7 +642,8 @@
     margin-top: .75rem;
 }
 @media (max-width: 720px) {
-    .keyward-ui ::deep .detail-grid { grid-template-columns: 1fr; }
+    /* minmax(0, …): a text box that grows with its content must not widen the column past the screen. */
+    .keyward-ui ::deep .detail-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .keyward-ui ::deep .detail-field { display: flex; flex-direction: column; gap: .3rem; }
 /* The caption of a read-only detail value — styled like a form label, but not a <label> (nothing to label). */

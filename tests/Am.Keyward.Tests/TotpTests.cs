@@ -65,6 +65,15 @@ public class TotpTests
     }
 
     [TestMethod, TestCategory("Unit")]
+    public void A_key_or_link_broken_over_several_lines_is_read_as_one()
+    {
+        var link = $"otpauth://totp/DHL%20MyBill:bvd%40bvd.li?secret={Seed256}&issuer=DHL%20MyBill&algorithm=SHA256&digits=8&period=60";
+        var broken = string.Join("\r\n", link.Chunk(20).Select(c => new string(c)));
+        Assert.AreEqual(Totp.Parse(link), Totp.Parse(broken));
+        Assert.AreEqual(Totp.Parse(Seed1), Totp.Parse(Seed1.Insert(8, "\n") + "\n"));
+    }
+
+    [TestMethod, TestCategory("Unit")]
     [DataRow("")]
     [DataRow("not a key!")]
     [DataRow("ABCDEFGH")] // 5 bytes: too short

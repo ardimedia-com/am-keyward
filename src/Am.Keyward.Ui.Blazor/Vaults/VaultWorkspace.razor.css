@@ -126,7 +126,8 @@
     align-items: flex-start;
 }
 
-.input-with-action:has(textarea) button {
+.input-with-action:has(textarea) button,
+.input-with-action:has(textarea) .qr-pick {
     align-self: flex-start;
     padding: .45rem .6rem;
 }
@@ -135,6 +136,11 @@
    browser supports it; elsewhere the field shows as plain text, as before. */
 textarea.kw-masked {
     -webkit-text-security: disc;
+}
+
+/* A key or link has no spaces to break at. */
+textarea#kw-item-totp {
+    overflow-wrap: anywhere;
 }
 
 /* The QR image input is only visually hidden — it stays focusable and in the tab order; its label (the upload
@@ -452,10 +458,6 @@ textarea.kw-masked {
     font-size: .85rem;
 }
 
-.add-row {
-    justify-content: flex-end;
-}
-
 .confirm-actions {
     margin-top: .5rem;
 }
@@ -491,6 +493,19 @@ textarea.kw-masked {
 /* The selected entry: name and actions on one line, then «Details» (always shown) and «Move» (collapsible). */
 .item-detail-head {
     justify-content: space-between;
+}
+
+/* The icon alone does not say what it opens; on a phone the row has no room for the word. */
+.item-audit {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+@media (max-width: 860px) {
+    .item-audit-text {
+        display: none;
+    }
 }
 
 .item-detail-head .item-detail-title {

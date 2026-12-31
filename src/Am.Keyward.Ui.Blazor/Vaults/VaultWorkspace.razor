@@ -153,7 +153,7 @@ else
                         }
                         @if (selectedVaultId is { } auditVaultId && CanViewAudit(auditVaultId))
                         {
-                            <p><a class="btn-ghost btn-sm" href="@KeywardRoutes.AuditForVault(auditVaultId)"><KeywardIcon Name="scroll-text" Size="14" /> @Loc["Vault.AuditTrail"]</a></p>
+                            <p><a class="btn btn-ghost btn-sm" href="@KeywardRoutes.AuditForVault(auditVaultId)"><KeywardIcon Name="scroll-text" Size="14" /> @Loc["Vault.AuditTrail"]</a></p>
                         }
                         <div class="danger-zone">
                             @if (confirmDeleteVault)
@@ -627,12 +627,6 @@ else
         else
         {
             <div class="card">
-                @if (SelectedCanWrite)
-                {
-                    <div class="row add-row">
-                        <button class="btn-sm" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
-                    </div>
-                }
                 <div class="empty-state">
                     <KeywardIcon Name="key" Size="28" />
                     <p>@Loc["Vault.Items.SelectHint"]</p>
@@ -655,7 +649,15 @@ else
             <div class="list-head">
                 @* The vault/folder itself is named by the tab area's title row — this card only says what
                    the list holds. *@
-                <h3 class="list-title">@Loc["Vault.Items.Title"]</h3>
+                <div class="list-head-row">
+                    <h3 class="list-title">@Loc["Vault.Items.Title"]</h3>
+                    @if (SelectedCanWrite)
+                    {
+                        @* Adds to the list, so it sits at the list, not at the open entry. Off while a form is open: a click
+                           would drop what was typed. *@
+                        <button class="btn-sm add-entry" @onclick="StartAddItem" disabled="@(busy || itemMode is "add" or "edit")"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
+                    }
+                </div>
                 @if (ChildFolders(SelectedFolder?.Id).Any())
                 {
                     @* Phone: the tree is a level up, so the folders below the current place are offered here. *@
@@ -731,15 +733,11 @@ else
             <div class="row item-detail-head">
                 <h3 class="item-detail-title"><KeywardIcon Name="@VaultItemLook.Icon(detail!.Type)" Size="18" />@detail.Name</h3>
                 <div class="row">
-                    @if (SelectedCanWrite)
-                    {
-                        <button class="btn-sm detail-add" @onclick="StartAddItem" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
-                    }
                     <button class="icon-btn" title="@Loc["Vault.CopyLink"]" aria-label="@Loc["Vault.CopyLink"]" @onclick="CopyItemLinkAsync"><KeywardIcon Name="@(copiedKey == "link" ? "check" : "link")" Size="15" /></button>
                     @if (CanViewAudit(detail.VaultId))
                     {
                         @* Who opened, showed or copied this entry (T2350): the audit page, filtered to it. *@
-                        <a class="icon-btn" href="@ItemAuditLink(detail)" title="@Loc["Vault.AuditTrail"]" aria-label="@Loc["Vault.AuditTrail"]"><KeywardIcon Name="scroll-text" Size="15" /></a>
+                        <a class="btn btn-ghost btn-sm item-audit" href="@ItemAuditLink(detail)" title="@Loc["Vault.AuditTrail"]" aria-label="@Loc["Vault.AuditTrail"]"><KeywardIcon Name="scroll-text" Size="14" /><span class="item-audit-text">@Loc["Vault.AuditTrail"]</span></a>
                     }
                     @if (SelectedCanWrite)
                     {
@@ -942,7 +940,8 @@ else
             <div class="field" data-kw-qr>
                 <label for="kw-item-totp">@Loc["Vault.Field.Totp"]</label>
                 <div class="input-with-action">
-                    <input id="kw-item-totp" type="@(showTotp ? "text" : "password")" @bind="fTotp" @bind:event="oninput" autocomplete="new-password" spellcheck="false" placeholder="@(Loc["Vault.Totp.Placeholder"])" />
+                    @* A text box, because an otpauth link is far longer than one line; masked like «value / note» below. *@
+                    <textarea id="kw-item-totp" class="kw-grow @(showTotp ? "" : "kw-masked")" rows="2" @bind="fTotp" @bind:event="oninput" autocomplete="off" spellcheck="false" placeholder="@(Loc["Vault.Totp.Placeholder"])"></textarea>
                     @RevealToggle(showTotp, () => ToggleFormSecretAsync(showTotp, AuditedField.Totp, () => showTotp = !showTotp))
                     <input id="kw-item-totp-image" type="file" accept="image/*" data-kw-qr-file class="kw-visually-hidden" aria-label="@Loc["Vault.Totp.FromImage"]" />
                     <label for="kw-item-totp-image" class="icon-btn qr-pick" title="@Loc["Vault.Totp.FromImage"]">
