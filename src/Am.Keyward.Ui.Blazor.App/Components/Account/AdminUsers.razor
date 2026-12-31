@@ -38,8 +38,9 @@
     </form>
 </div>
 
-<div class="card">    <div class="table-scroll">
-        <table>
+<div class="card">
+    <div class="table-scroll">
+        <table class="user-table">
             <thead>
                 <tr>
                     <th>@Loc["Admin.Users.User"]</th>
@@ -52,7 +53,7 @@
                 @foreach (var row in rows)
                 {
                     <tr>
-                        <td>
+                        <td class="user-name">
                             @row.Name
                             @if (row.IsSystemAdmin)
                             {
@@ -97,7 +98,7 @@
                                 <span class="muted">—</span>
                             }
                         </td>
-                        <td>
+                        <td class="user-actions">
                             <div class="row-actions">
                                 @if (row.State == UserState.Invited)
                                 {
@@ -161,7 +162,7 @@
                     @if (ConfirmDelete == row.Id && CanDelete(row) && row.State != UserState.Deleted)
                     {
                         <tr>
-                            <td colspan="4">
+                            <td class="user-actions" colspan="4">
                                 <div class="notice notice-error" style="display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;">
                                     <span>@Loc["Admin.Users.ConfirmDelete", row.Name, RetentionDays]</span>
                                     <form method="post" action="account/admin/users/delete" style="margin:0;">

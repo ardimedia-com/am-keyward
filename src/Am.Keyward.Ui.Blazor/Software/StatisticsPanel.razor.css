@@ -34,10 +34,15 @@
 }
 
 /* Two classes, so they outweigh the shared code / .list-row-name rules of KeywardUi.razor.css. */
-.list-row .ip-address {
+/* An address is shown in full (IPv6 breaks onto a second line) and its tint ends with it. */
+.list-rows > .list-row > .list-row-name.ip-address {
+    flex: 0 1 auto;
     font-size: .85rem;
+    white-space: normal;
 }
 
+/* The alert's sentence is the point of the row: it wraps, never shortens. */
 .list-row .list-row-name.alert-text {
     font-weight: 400;
+    white-space: normal;
 }

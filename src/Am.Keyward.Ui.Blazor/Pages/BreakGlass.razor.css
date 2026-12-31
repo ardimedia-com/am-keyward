@@ -9,3 +9,9 @@
     flex: 1 1 18rem;
     max-width: 44rem;
 }
+
+/* The vault, then the reason with its button: two lines with room between them. */
+.row + .row {
+    margin-top: .6rem;
+    align-items: flex-end;
+}

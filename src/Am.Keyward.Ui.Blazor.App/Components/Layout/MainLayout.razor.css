@@ -81,7 +81,7 @@ main {
     .sidebar.collapsed ::deep .brand-name,
     .sidebar.collapsed ::deep .nav-link span { display: revert; }
     .sidebar.collapsed ::deep .nav-link { justify-content: flex-start; gap: .55rem; padding: .5rem .75rem; }
-    ::deep .nav-collapse { display: none; }
+    .sidebar ::deep .nav-brand .nav-collapse { display: none; }
     .content { padding: 1.25rem; overflow-y: visible; }
     .content:has(> .keyward-ui.kw-fill) { overflow: visible; display: block; }
 }

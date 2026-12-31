@@ -210,6 +210,24 @@
         flex: 1 1 0;
     }
 
+    /* A long section name shortens instead of running under the «+». */
+    .kw-section-anchor {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .kw-head h1.kw-section,
+    .kw-head h1.kw-section button {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .kw-head h1.kw-section button > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .kw-find {
         order: 5;
         flex: 1 1 100%;
@@ -238,6 +256,14 @@
     .kw-head.has-trail .kw-trail .kw-crumb.kw-here {
         max-width: 100%;
         font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    /* The section's name gets the room of the two icons around it. */
+    .kw-trail ::deep > .kw-icon,
+    .kw-head h1.kw-section button > ::deep .kw-icon:first-child {
+        display: none;
     }
 }
 

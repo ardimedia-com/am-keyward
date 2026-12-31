@@ -144,7 +144,7 @@
             else
             {
                 <div class="table-scroll">
-                    <table class="audit-table">
+                    <table class="audit-table kw-stack">
                         <thead>
                             <tr>
                                 <th>@Loc["Audit.Col.Time"]</th>
@@ -169,7 +169,7 @@
                                         }
                                     </td>
                                     <td><span class="badge @ActionBadge(e.Action)">@ActionLabel(e.Action)</span></td>
-                                    <td>
+                                    <td class="kw-stack-wide">
                                         <span class="muted">@ResourceLabel(e.ResourceType)</span>
                                         @if (e.ResourceName is { } name)
                                         {
@@ -185,7 +185,7 @@
                                         }
                                     </td>
                                     @* The reason is free text (an agent may have written it): plain text only, never markup. *@
-                                    <td class="audit-detail">@DetailLabel(e)</td>
+                                    <td class="audit-detail kw-stack-wide">@DetailLabel(e)</td>
                                 </tr>
                             }
                         </tbody>

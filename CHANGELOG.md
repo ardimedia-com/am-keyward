@@ -5,6 +5,23 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+- Select fields look the same in every browser: white, with their own arrow and as tall as the fields beside them
+  (Safari showed them grey and taller).
+- The state of a monitored client token is translated: «Läuft» / «Ausgefallen» instead of «Up» / «Down» (also in
+  French, Italian, Spanish and Portuguese).
+- An alert in an application's statistics shows its whole sentence, a seen IP address its whole value.
+- Reference shell: the account forms use the page's font on their buttons and keep a distance between caption and field.
+
+### Fixed
+- On a phone the access log, the list of emergency copies and the shell's user list cut off their last columns, in the
+  user list also the actions. Every row is a block there now.
+- On a phone a long section name («Default environments», «AI agent tokens») ran under the «+» button.
+- On a phone the arrow of a client token or monitored token wrapped onto a line of its own.
+- The monitoring list left an empty space below its last row.
+- Emergency copy: too much space above each heading, and none between «stored» and the name behind it.
+- Emergency access: the vault field and the reason touched each other.
+
 ## [0.42.2-preview] - 2026-12-31
 
 ### Changed

@@ -1,4 +1,5 @@
-.ec-title {
+/* Outweighs the shared h2 margin of KeywardUi.razor.css. */
+.card > h2.ec-title {
     display: flex;
     align-items: center;
     gap: .5rem;
@@ -26,5 +27,7 @@
 .ec-facts dt { font-weight: 600; }
 
 .ec-facts dd { margin: 0; }
+
+.ec-facts dd > .badge { margin-right: .35rem; }
 
 .ec-time { white-space: nowrap; }

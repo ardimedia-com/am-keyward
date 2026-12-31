@@ -203,6 +203,16 @@
     border: 1px solid var(--kw-border);
     border-radius: var(--kw-radius);
 }
+/* A select drawn by ourselves: Safari gives the native one a grey face and a height of its own beside the other fields. */
+.keyward-ui ::deep select {
+    appearance: none;
+    padding-right: 1.9rem;
+    text-overflow: ellipsis;
+    background:
+        linear-gradient(45deg, transparent 50%, var(--kw-muted-text) 50%) calc(100% - .95rem) 55% / .32rem .32rem no-repeat,
+        linear-gradient(-45deg, transparent 50%, var(--kw-muted-text) 50%) calc(100% - .63rem) 55% / .32rem .32rem no-repeat,
+        var(--kw-surface);
+}
 .keyward-ui ::deep input:focus, .keyward-ui ::deep select:focus, .keyward-ui ::deep textarea:focus {
     outline: 2px solid var(--kw-ring);
     outline-offset: 1px;
@@ -257,6 +267,25 @@
 .keyward-ui ::deep td { padding: .6rem .75rem; border-bottom: 1px solid var(--kw-border); vertical-align: middle; }
 .keyward-ui ::deep tr:last-child td { border-bottom: none; }
 .keyward-ui ::deep .row-actions { display: flex; gap: .4rem; }
+@media (max-width: 720px) {
+    /* A table whose rows become blocks on a phone, so no column is cut off: the cells flow, a .kw-stack-wide one takes a
+       line of its own. The headings stay for screen readers only. */
+    .keyward-ui ::deep table.kw-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .keyward-ui ::deep table.kw-stack,
+    .keyward-ui ::deep table.kw-stack tbody { display: block; }
+    .keyward-ui ::deep table.kw-stack tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .25rem .75rem;
+        padding: .7rem 0;
+        border-bottom: 1px solid var(--kw-border);
+    }
+    .keyward-ui ::deep table.kw-stack tr:last-child { border-bottom: 0; }
+    .keyward-ui ::deep table.kw-stack td { display: block; max-width: 100%; padding: 0; border: 0; overflow-wrap: anywhere; }
+    .keyward-ui ::deep table.kw-stack td.kw-stack-wide { flex: 1 0 100%; }
+    .keyward-ui ::deep table.kw-stack td:empty { display: none; }
+}
 
 /* Rotation editor (secret value: expiry date + note), revealed under its environment row. Full-width inside
    the table so the note gets room, visually attached to the row it belongs to. */
@@ -402,6 +431,8 @@
     display: flex;
     flex-direction: column;
 }
+/* In a tab that is as tall as its content the card is too: no empty space below the last row. */
+.keyward-ui.kw-fill ::deep .kw-tab-area:not(.kw-tab-area-fill) .list-card { min-height: 0; }
 .keyward-ui.kw-fill ::deep .list-card .list-head { flex-shrink: 0; padding-bottom: .5rem; }
 .keyward-ui.kw-fill ::deep .list-card .list-rows {
     flex: 1 1 auto;
@@ -601,6 +632,9 @@
     /* The icon already says what kind of entry it is; the room goes to the name. */
     .keyward-ui ::deep .list-row-meta > .badge.item-type { display: none; }
     .keyward-ui ::deep div.list-row > .list-row-meta { flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
+    /* The arrow of a row that opens something stays at the right edge instead of wrapping onto a line of its own. */
+    .keyward-ui ::deep div.list-row:has(> .list-row-meta > .kw-icon:last-child) { position: relative; padding-right: 2.4rem; }
+    .keyward-ui ::deep div.list-row > .list-row-meta > .kw-icon:last-child { position: absolute; right: .8rem; top: calc(50% - .5rem); }
 }
 .keyward-ui ::deep div.list-row:last-child,
 .keyward-ui ::deep button.list-row:last-child { border-bottom: none; }

@@ -709,10 +709,10 @@
   <data name="Monitor.Snooze.Set" xml:space="preserve"><value>Pausar</value></data>
   <data name="Monitor.Snooze.Clear" xml:space="preserve"><value>Reanudar ahora</value></data>
   <data name="Monitor.State.Off" xml:space="preserve"><value>Sin supervisar</value></data>
-  <data name="Monitor.State.Up" xml:space="preserve"><value>Up</value></data>
-  <data name="Monitor.State.Down" xml:space="preserve"><value>Down</value></data>
+  <data name="Monitor.State.Up" xml:space="preserve"><value>Activo</value></data>
+  <data name="Monitor.State.Down" xml:space="preserve"><value>Caído</value></data>
   <data name="Monitor.State.Snoozed" xml:space="preserve"><value>Pausado</value></data>
-  <data name="Monitor.DownSince" xml:space="preserve"><value>down desde {0}</value></data>
+  <data name="Monitor.DownSince" xml:space="preserve"><value>caído desde {0}</value></data>
   <data name="Monitor.NextDeadline" xml:space="preserve"><value>próximo plazo {0}</value></data>
   <data name="Monitor.Rel.In" xml:space="preserve"><value>en {0}</value></data>
   <data name="Monitor.Rel.Overdue" xml:space="preserve"><value>atrasado desde hace {0}</value></data>

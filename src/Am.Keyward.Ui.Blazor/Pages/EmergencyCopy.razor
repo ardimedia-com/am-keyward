@@ -169,7 +169,7 @@
             else
             {
                 <div class="table-scroll">
-                    <table>
+                    <table class="kw-stack">
                         <thead>
                             <tr>
                                 <th>@Loc["Audit.Col.Time"]</th>
@@ -183,7 +183,7 @@
                                 <tr>
                                     <td class="ec-time"><LocalTime Utc="run.At" /></td>
                                     <td>@Loc[run.Nightly ? "EmergencyCopy.Runs.Nightly" : "EmergencyCopy.Runs.Download"]</td>
-                                    <td>@(EmergencyCopyDetail.Describe(run.Detail, Loc) ?? run.Detail)</td>
+                                    <td class="kw-stack-wide">@(EmergencyCopyDetail.Describe(run.Detail, Loc) ?? run.Detail)</td>
                                 </tr>
                             }
                         </tbody>

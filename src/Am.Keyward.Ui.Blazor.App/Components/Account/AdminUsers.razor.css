@@ -5,3 +5,56 @@
     margin-top: .2rem;
     font-size: .78rem;
 }
+
+/* On a phone every user is a block: the name, status and role below it, then the actions — nothing is cut off. */
+@media (max-width: 720px) {
+    .user-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .user-table,
+    .user-table tbody {
+        display: block;
+    }
+
+    .user-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .4rem .6rem;
+        padding: .8rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .user-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .user-table td {
+        display: block;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .user-table td.user-name,
+    .user-table td.user-actions {
+        flex: 1 0 100%;
+    }
+
+    .user-table td.user-name {
+        font-weight: 500;
+    }
+
+    .user-table .row-actions {
+        flex-wrap: wrap;
+    }
+
+    .user-table .row-actions .btn-sm {
+        min-height: 44px;
+    }
+}
