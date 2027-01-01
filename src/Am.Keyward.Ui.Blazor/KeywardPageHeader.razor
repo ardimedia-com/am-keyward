@@ -18,6 +18,17 @@
         @if (Section == KeywardSection.Start)
         {
             <h1 class="kw-section"><KeywardIcon Name="house" /><span>@Loc["Nav.Home"]</span></h1>
+            @if (offer.Work.Count + offer.Management.Count + offer.ManagementLinks.Count > 0)
+            {
+                @* The same menu as on every other page, at the same place. *@
+                <KeywardIcon Name="chevron-right" Size="14" />
+                <div class="kw-menu-anchor kw-section-anchor" @onkeydown="CloseOnEscape">
+                    <button type="button" class="kw-crumb" aria-haspopup="true" aria-expanded="@(menu == "section" ? "true" : "false")" title="@Loc["Head.Sections"]" @onclick="@(() => Toggle("section"))">
+                        <span>@Loc["Start.Sections"]</span><KeywardIcon Name="chevron-down" Size="14" />
+                    </button>
+                    @SectionMenu
+                </div>
+            }
         }
         else
         {
@@ -29,27 +40,7 @@
                         <KeywardIcon Name="@Section.Icon()" /><span>@Loc[Section.LabelKey()]</span><KeywardIcon Name="chevron-down" Size="15" />
                     </button>
                 </h1>
-                @if (menu == "section")
-                {
-                    <div class="kw-menu">
-                        @foreach (var section in offer.Work)
-                        {
-                            @SectionLink(section)
-                        }
-                        @if (offer.Management.Count + offer.ManagementLinks.Count > 0)
-                        {
-                            <hr />
-                        }
-                        @foreach (var section in offer.Management)
-                        {
-                            @SectionLink(section)
-                        }
-                        @foreach (var link in offer.ManagementLinks)
-                        {
-                            <a href="@link.Href"><KeywardIcon Name="@link.Icon" /><span>@link.Title()</span></a>
-                        }
-                    </div>
-                }
+                @SectionMenu
             </div>
             @for (var i = 0; i < Trail.Count; i++)
             {
@@ -197,6 +188,33 @@
     private void OnSearchChanged() => InvokeAsync(StateHasChanged);
 
     private Task OnSearchInputAsync(ChangeEventArgs e) => Search.SetTextAsync(e.Value?.ToString() ?? "");
+
+    private RenderFragment SectionMenu => __builder =>
+    {
+        if (menu != "section")
+        {
+            return;
+        }
+
+        <div class="kw-menu">
+            @foreach (var section in offer.Work)
+            {
+                @SectionLink(section)
+            }
+            @if (offer.Management.Count + offer.ManagementLinks.Count > 0)
+            {
+                <hr />
+            }
+            @foreach (var section in offer.Management)
+            {
+                @SectionLink(section)
+            }
+            @foreach (var link in offer.ManagementLinks)
+            {
+                <a href="@link.Href"><KeywardIcon Name="@link.Icon" /><span>@link.Title()</span></a>
+            }
+        </div>
+    };
 
     private RenderFragment SectionLink(KeywardSection section) => __builder =>
     {
