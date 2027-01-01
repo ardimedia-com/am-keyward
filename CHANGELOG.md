@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.44.0-preview] - 2027-01-01
+
 ### Added
 - **The pages that are not opened every day start with a description** of what they are for: emergency copy, default
   environments, emergency access, audit trail, groups and AI agent tokens. It is open at first; closed once, it stays closed
