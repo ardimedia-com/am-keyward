@@ -4,8 +4,8 @@
      · "All items"     -> every item of the vault (title pinned, rows scroll)
      · folder selected -> the folder's areas (properties, import, add entry) followed by its items
    Opening an item shows a two-column detail grid with copy/reveal. The one search (KeywardSearch, its field is in the page
-   head) shows its results here: they stay while entries are opened from them (the detail shows below the list), until
-   the search is cleared or something in the tree is picked.
+   head) shows its results in the place of the tree: they stay while entries are opened from them, until the search is
+   cleared.
    On a phone one level is on screen at a time — tree, entries, entry — and the page head's arrow goes one back. *@
 @inject IVaultService VaultService
 @inject IAuditViewService AuditView
@@ -43,33 +43,34 @@ else
     }
 
     <div class="workspace @LevelClass">
-        @* ---------- Left: vault tree with nested folders ---------- *@
-        <KeywardTreePane Title="@Loc["Vault.List.Title"]">
+        @* ---------- Left: vault tree with nested folders, or the results of a search ---------- *@
+        @if (Search.Active)
+        {
+            <KeywardSearchPane OnOpen="OpenSearchHitAsync" Disabled="@busy" HitOpen="@EntryPaneOpen" />
+        }
+        else
+        {
+            <KeywardTreePane Title="@Loc["Vault.List.Title"]">
 
-            @* Two coloured areas, so it is plain at a glance whose vault it is: personal (yours alone) and team (the
-               organisation's). Each has its own «+», which already decides the kind of the new vault (T3530 B). *@
-            @VaultGroup(false)
-            @VaultGroup(true)
-        </KeywardTreePane>
+                @* Two coloured areas, so it is plain at a glance whose vault it is: personal (yours alone) and team (the
+                   organisation's). Each has its own «+», which already decides the kind of the new vault (T3530 B). *@
+                @VaultGroup(false)
+                @VaultGroup(true)
+            </KeywardTreePane>
+        }
 
-        @* ---------- Right: search results / explanation / areas / item list / item detail ---------- *@
+        @* ---------- Right: explanation / areas / item list / item detail ---------- *@
         <section class="ws-main">
             @if (Search.Active)
             {
-                @* The results stay while entries are opened from them: list on top, the picked entry below, sharing the
-                   height like the «Einträge» tab. Until one is open, the list has the whole height. *@
+                @* The results on the left stay while entries are opened from them; the picked one has the whole height. *@
                 @if (EntryPaneOpen)
                 {
-                    <div class="entries-split">
-                        <div class="entries-list">@SearchResults</div>
-                        <KeywardSplitter Direction="KeywardSplitDirection.Rows" Variable="--kw-entries-height" StorageKey="am-keyward.vault-entries-split"
-                                         Default="0.5" MinFirst="140" MinSecond="160" Label="@Loc["Common.Splitter.Height"]" />
-                        <div class="entries-detail">@EntryPane</div>
-                    </div>
+                    @EntryPane
                 }
                 else
                 {
-                    @SearchResults
+                    <KeywardSearchHint />
                 }
             }
             else if (selectedVaultId is null)
@@ -635,11 +636,8 @@ else
         }
     };
 
-    // Something is open below the search results (an entry, or a form with unsaved input that a search must not hide).
+    // Something is open beside the search results (an entry, or a form with unsaved input that a search must not hide).
     private bool EntryPaneOpen => itemMode == "add" || (itemMode is "view" or "edit" && detail is not null);
-
-    // The results of the one search; what belongs to the applications opens there.
-    private RenderFragment SearchResults => @<KeywardSearchResults OnOpen="OpenSearchHitAsync" Disabled="@busy" />;
 
     // The item list as a card whose heading stays pinned while ONLY the rows scroll (see the
     // .list-card rules in KeywardUi.razor.css).
@@ -1741,7 +1739,7 @@ else
         return mine;
     }
 
-    /// <summary>Opens an entry below the results, which stay: the next hit is one click away. The tree follows to the entry's
+    /// <summary>Opens an entry beside the results, which stay: the next hit is one click away. The tree (hidden meanwhile) follows to the entry's
     /// vault and folder, so clearing the search leaves the user exactly there. A vault takes the place of the results.</summary>
     private async Task<bool> TryOpenHitAsync(object hit)
     {

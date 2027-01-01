@@ -1307,6 +1307,7 @@
   <data name="Search.Title" xml:space="preserve"><value>Resultados de la búsqueda</value></data>
   <data name="Search.Count" xml:space="preserve"><value>{0} encontrados: las contraseñas nunca se buscan.</value></data>
   <data name="Search.Empty" xml:space="preserve"><value>Nada coincide con tu búsqueda.</value></data>
+  <data name="Search.PickHint" xml:space="preserve"><value>Elige un resultado y sus detalles aparecerán aquí.</value></data>
   <data name="Start.Recent" xml:space="preserve"><value>Usado recientemente</value></data>
   <data name="Start.Recent.Empty" xml:space="preserve"><value>Aquí aparece lo que abres, copias o cambias.</value></data>
   <data name="Start.Attention" xml:space="preserve"><value>Requiere atención</value></data>

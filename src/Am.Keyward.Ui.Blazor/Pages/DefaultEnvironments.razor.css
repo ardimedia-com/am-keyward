@@ -1,10 +1,6 @@
 /* Default environments (administration page). The shared look comes from KeywardUi.razor.css; rules that must
    outweigh a shared one (list spacing, notice margins) carry an extra class. */
 
-.card.envs-card {
-    max-width: 48rem;
-}
-
 .list-rows.env-list {
     margin: .5rem 0;
 }

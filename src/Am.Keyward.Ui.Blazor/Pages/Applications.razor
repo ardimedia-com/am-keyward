@@ -38,44 +38,45 @@
     else
     {
         <div class="workspace @LevelClass">
-            @* ---------- Left: the applications + create ---------- *@
-            <KeywardTreePane Title="@Loc["Page.Apps.Title"]">
+            @* ---------- Left: the applications + create, or the results of a search ---------- *@
+            @if (Search.Active)
+            {
+                <KeywardSearchPane OnOpen="OpenSearchHitAsync" Disabled="@busy" HitOpen="@HitOpen" />
+            }
+            else
+            {
+                <KeywardTreePane Title="@Loc["Page.Apps.Title"]">
 
-                @foreach (var a in apps)
-                {
-                    <button class="tree-node @(a.Id == selectedAppId ? "active" : "")" title="@a.Name" @onclick="() => OnAppClickAsync(a.Id)">
-                        <KeywardIcon Name="package" /><span class="tree-label">@a.Name</span>
-                        <span class="tree-count">@a.SecretCount</span>
-                    </button>
-                }
+                    @foreach (var a in apps)
+                    {
+                        <button class="tree-node @(a.Id == selectedAppId ? "active" : "")" title="@a.Name" @onclick="() => OnAppClickAsync(a.Id)">
+                            <KeywardIcon Name="package" /><span class="tree-label">@a.Name</span>
+                            <span class="tree-count">@a.SecretCount</span>
+                        </button>
+                    }
 
-                @if (apps.Count == 0)
-                {
-                    <p class="muted tree-empty">@Loc["App.Empty"]</p>
-                }
+                    @if (apps.Count == 0)
+                    {
+                        <p class="muted tree-empty">@Loc["App.Empty"]</p>
+                    }
 
-                @if (canManage)
-                {
-                    <button class="tree-node tree-new @(creating ? "active" : "")" title="@Loc["App.New.Title"]" @onclick="StartNewApp">
-                        <KeywardIcon Name="plus" /><span class="tree-label">@Loc["App.New.Title"]</span>
-                    </button>
-                    <button class="tree-node @(importing ? "active" : "")" title="@Loc["Import.Open"]" @onclick="StartImport">
-                        <KeywardIcon Name="upload" /><span class="tree-label">@Loc["Import.Open"]</span>
-                    </button>
-                }
-            </KeywardTreePane>
+                    @if (canManage)
+                    {
+                        <button class="tree-node tree-new @(creating ? "active" : "")" title="@Loc["App.New.Title"]" @onclick="StartNewApp">
+                            <KeywardIcon Name="plus" /><span class="tree-label">@Loc["App.New.Title"]</span>
+                        </button>
+                        <button class="tree-node @(importing ? "active" : "")" title="@Loc["Import.Open"]" @onclick="StartImport">
+                            <KeywardIcon Name="upload" /><span class="tree-label">@Loc["Import.Open"]</span>
+                        </button>
+                    }
+                </KeywardTreePane>
+            }
 
             @* ---------- Right: the selected application's tabs ---------- *@
             <section class="ws-main">
-                @if (Search.Active)
+                @if (Search.Active && !HitOpen)
                 {
-                    @* The results stay while hits are opened from them; the opened application shows below. *@
-                    <KeywardSearchResults OnOpen="OpenSearchHitAsync" Disabled="@busy" Class="@(Search.Opened is ApplicationSearchHit ? "search-results-pinned" : null)" />
-                }
-
-                @if (Search.Active && Search.Opened is not ApplicationSearchHit)
-                {
-                    @* Only the results until a hit is opened. *@
+                    <KeywardSearchHint />
                 }
                 else if (importing)
                 {
@@ -401,7 +402,7 @@
         Navigation.NewRequested -= OnNewRequested;
     }
 
-    /// <summary>A search hit was picked: opens it here below the results, which stay, or returns false when it belongs to
+    /// <summary>A search hit was picked: opens it here beside the results, which stay, or returns false when it belongs to
     /// the vaults page.</summary>
     private async Task<bool> OpenSearchHitAsync(object hit)
     {

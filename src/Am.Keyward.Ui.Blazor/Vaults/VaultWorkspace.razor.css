@@ -32,7 +32,7 @@
     margin-bottom: 0;
 }
 
-/* Narrow screens: one page scroll and one level at a time — the list, or the entry opened from it. Under a search both show. */
+/* Narrow screens: one page scroll and one level at a time — the list, or the entry opened from it. */
 @media (max-width: 860px) {
     .entries-split {
         flex: none;
@@ -45,19 +45,12 @@
     }
 
     .workspace:not(.level-entry) .entries-detail,
-    .workspace.level-entry:not(.searching) .entries-list {
+    .workspace.level-entry .entries-list {
         display: none;
     }
 
     .list-head .folder-chips {
         display: flex;
-    }
-
-    /* Under a search the opened entry follows the results: a short list, so both are on the screen. The card is rendered
-       by KeywardSearchResults, hence ::deep. */
-    .workspace.searching .entries-split > .entries-list > ::deep .list-card {
-        min-height: 0;
-        max-height: 17rem;
     }
 
     .entries-detail {

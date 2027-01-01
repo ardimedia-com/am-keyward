@@ -66,7 +66,7 @@
         var current = hit.Equals(Search.Opened);
         <button class="list-row @(current ? "selected" : "")" aria-current="@(current ? "true" : null)" @onclick="() => OpenAsync(hit)" disabled="@Disabled">
             <KeywardIcon Name="@icon" Size="17" />
-            <span class="list-row-name">@name</span>
+            <span class="list-row-name" title="@name">@name</span>
             <span class="list-row-meta">
                 @if (place is not null)
                 {

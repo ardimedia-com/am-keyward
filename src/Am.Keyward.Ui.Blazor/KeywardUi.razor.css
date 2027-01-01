@@ -451,17 +451,16 @@
 /* On a page that cannot open hits itself the results take the place of its content, which stays as it is underneath. */
 .keyward-ui ::deep .search-results-page ~ * { display: none; }
 
-/* A search keeps its results while a hit is opened. On the applications page the results stay on top of the pane and the
-   opened application scrolls below them; the vaults page splits the pane with a handle instead (VaultWorkspace.razor.css). */
-.keyward-ui.kw-fill ::deep .list-card.search-results-pinned {
-    flex: none;
+/* On a master-detail page the results take the place of the tree (KeywardSearchPane), with a width of their own. */
+.keyward-ui ::deep .workspace.searching { grid-template-columns: var(--kw-results-width, 380px) auto minmax(0, 1fr); }
+.keyward-ui ::deep .ws-results {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     min-height: 0;
-    max-height: 45%;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin-bottom: 1rem;
 }
+.keyward-ui ::deep .ws-results > .card.list-card { min-height: 0; margin: 0; padding: 1rem; }
+.keyward-ui.kw-fill ::deep .ws-results .list-card .list-rows { flex: 0 1 auto; }
 /* «Save» stays on screen however long the form is. */
 .keyward-ui ::deep .form-actions {
     position: sticky;
@@ -482,7 +481,10 @@
     /* The tree is the page here: no rail, whatever was chosen on a wide screen. */
     .keyward-ui ::deep .workspace.level-list > .ws-tree .tree-toggle { display: none; }
     .keyward-ui ::deep .form-actions > button:first-child { flex: 1; justify-content: center; }
-    .keyward-ui.kw-fill ::deep .list-card.search-results-pinned { position: static; max-height: 17rem; }
+    /* The opened hit follows the results: a short list, so both are on the screen. */
+    .keyward-ui ::deep .workspace.searching { grid-template-columns: minmax(0, 1fr); }
+    .keyward-ui ::deep .ws-results.hit-open > .card.list-card { max-height: 17rem; }
+    .keyward-ui ::deep .search-hint { display: none; }
 }
 
 /* A list's heading with the button that adds to this list. */

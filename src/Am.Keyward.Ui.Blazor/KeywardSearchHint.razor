@@ -1,0 +1,22 @@
+@* What the detail pane says while there are results and none is open yet. *@
+@implements IDisposable
+@inject KeywardSearch Search
+@inject IStringLocalizer<SharedResource> Loc
+
+@if (Search.Hits is { Count: > 0 })
+{
+    <div class="card search-hint">
+        <div class="empty-state">
+            <KeywardIcon Name="search" Size="28" />
+            <p>@Loc["Search.PickHint"]</p>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Search.Changed += OnSearchChanged;
+
+    public void Dispose() => Search.Changed -= OnSearchChanged;
+
+    private void OnSearchChanged() => InvokeAsync(StateHasChanged);
+}

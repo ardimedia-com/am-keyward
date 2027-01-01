@@ -1,0 +1,19 @@
+@* While a search is on, its results take the place of the tree on the left: one narrow list to click through, and the
+   whole height beside it for what is open. Clearing the search brings the tree back. Own width, remembered per browser. *@
+@inject IStringLocalizer<SharedResource> Loc
+
+<aside class="ws-results @(HitOpen ? "hit-open" : "")">
+    <KeywardSearchResults OnOpen="OnOpen" Disabled="Disabled" Class="search-results-side" />
+</aside>
+<KeywardSplitter Variable="--kw-results-width" StorageKey="am-keyward.search-pane-width" Default="380" MinFirst="240" MinSecond="360"
+                 Label="@Loc["Common.Splitter.Width"]" />
+
+@code {
+    /// <summary>Opens a hit on this page; returns false when it belongs to another one.</summary>
+    [Parameter, EditorRequired] public Func<object, Task<bool>>? OnOpen { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Something is open beside the results; on a phone it follows below them, so their list gets short.</summary>
+    [Parameter] public bool HitOpen { get; set; }
+}

@@ -5,6 +5,12 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+- **Search results take the place of the tree on the left**, on the vaults and the applications page; the picked entry has the
+  whole height beside them. The list has its own width, which can be dragged and is remembered. Clearing the search brings
+  the tree back. On a phone the results stay above the opened entry.
+- The help text of a page, the default environments and the profile (reference shell) use the full width.
+
 ## [0.42.3-preview] - 2026-12-31
 
 ### Changed
