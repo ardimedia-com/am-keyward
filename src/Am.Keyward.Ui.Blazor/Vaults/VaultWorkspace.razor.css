@@ -49,10 +49,6 @@
         display: none;
     }
 
-    .list-head .folder-chips {
-        display: flex;
-    }
-
     .entries-detail {
         flex: none;
         overflow-y: visible;
@@ -201,10 +197,16 @@ textarea#kw-item-totp {
     font-weight: 400;
 }
 
-/* Personal and team vaults are two coloured areas in the tree (decision T3530 B). The button selectors are long on
+/* Personal and team vaults are two coloured areas in the list of all vaults (decision T3530 B). The button selectors are long on
    purpose: they have to beat the general button and tree-node rules in KeywardUi.razor.css. */
+.vault-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    align-items: start;
+    gap: .75rem;
+}
+
 .vault-group {
-    margin-bottom: .75rem;
     padding: .45rem;
     border: 1px solid color-mix(in srgb, var(--vault-kind) 30%, transparent);
     border-radius: var(--kw-radius);
@@ -215,10 +217,6 @@ textarea#kw-item-totp {
 .dark .vault-group {
     border-color: color-mix(in srgb, var(--vault-kind) 40%, transparent);
     background: color-mix(in srgb, var(--vault-kind) 14%, transparent);
-}
-
-.vault-group:last-child {
-    margin-bottom: 0;
 }
 
 .vault-group.personal {
@@ -282,20 +280,6 @@ textarea#kw-item-totp {
     background: color-mix(in srgb, var(--vault-kind) 14%, transparent);
 }
 
-/* What is open stands out from the tinted area: the card's own surface with a bar in the colour of the area. */
-.workspace .vault-group button.tree-node.active,
-.workspace .vault-group button.vault-group-add.active {
-    background: var(--kw-surface);
-    box-shadow: inset 3px 0 0 var(--vault-kind), var(--kw-shadow);
-    color: var(--kw-text);
-    font-weight: 700;
-}
-
-.workspace .vault-group button.vault-group-add.active {
-    box-shadow: var(--kw-shadow);
-    color: var(--vault-kind);
-}
-
 @media (max-width: 860px) {
     .workspace .vault-group button.vault-group-add {
         width: 44px;
@@ -343,28 +327,6 @@ textarea#kw-item-totp {
 
 .vault-kind button:last-child {
     --vault-kind: var(--kw-team);
-}
-
-/* The rail: only the vault icons, still in two areas, and the «+» on top of each. */
-.ws-tree.collapsed .vault-group {
-    padding: .2rem;
-}
-
-.ws-tree.collapsed .vault-group-head {
-    justify-content: center;
-    padding: 0;
-}
-
-/* Folders keep their indent as an inline style; the rail has no room for it. */
-.ws-tree.collapsed .vault-group button.tree-child {
-    margin-left: 0 !important;
-    padding-left: 0 !important;
-}
-
-.ws-tree.collapsed .vault-group-icon,
-.ws-tree.collapsed .vault-group-text,
-.ws-tree.collapsed .tree-group-empty {
-    display: none;
 }
 
 /* Framed areas inside a card: «Sharing» (people, then AI agent tokens) and an entry's details. */
@@ -422,9 +384,9 @@ textarea#kw-item-totp {
     margin: 0;
 }
 
-/* The folders below the current place: only where the tree is a level up (phone). */
+/* The folders below the current place. */
 .list-head .folder-chips {
-    display: none;
+    display: flex;
     flex-wrap: wrap;
     gap: .4rem;
     margin-top: .6rem;
@@ -434,6 +396,11 @@ textarea#kw-item-totp {
     display: inline-flex;
     align-items: center;
     gap: .3rem;
+}
+
+.chip-count {
+    color: var(--kw-muted-text);
+    font-weight: 400;
 }
 
 /* «Create a vault» card: the name, and the clickable suggestions for it. */

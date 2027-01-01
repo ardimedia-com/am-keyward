@@ -430,10 +430,11 @@ every Keyward page, containing an `svg.kw-icon` and a text `<span>`). The vault/
 Fill="true">`: in a plain layout they render with a normal page scroll; for the pinned header + independently
 scrolling panes, make your content container a fixed-height flex column and add `.your-content:has(>
 .keyward-ui.kw-fill) { overflow: hidden; display: flex; flex-direction: column; }` (see the reference shell's
-`MainLayout.razor.css`); below 860px Keyward shows one level at a time (the list, then what was picked, with a back
-arrow), so turn that off there again (`overflow: auto; display: block`). The tree pane's width and, in a vault, the
-split between the entry list and the entry detail (stacked, 50/50 by default) can be dragged — the browser remembers
-both (localStorage `am-keyward.tree-pane-width`, `am-keyward.vault-entries-split`) and clamps them so the second
+`MainLayout.razor.css`); below 860px the page scrolls as a whole, so turn that off there again
+(`overflow: auto; display: block`). Keyward shows one level at a time: the list of vaults, applications or groups, then
+what was picked; the page head has a menu per level to switch without going back. The width of the search results and, in
+a vault, the split between the entry list and the entry detail (stacked, 50/50 by default) can be dragged — the browser remembers
+both (localStorage `am-keyward.search-pane-width`, `am-keyward.vault-entries-split`) and clamps them so the second
 pane always stays visible. Secondary areas (settings,
 sharing, import/export, …) are collapsible `KeywardArea`s: they start collapsed — only the area a page is opened for
 (the members of a group, the own agent tokens, the requests per day) starts open — and remember their open state per browser in localStorage (`am-area:keyward.…` keys, the prefix am.ui's `AmArea` uses as well). To

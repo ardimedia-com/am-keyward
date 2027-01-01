@@ -357,23 +357,23 @@
 /* Icons (inline SVG, KeywardIcon) */
 .keyward-ui ::deep .kw-icon { flex-shrink: 0; vertical-align: -2px; }
 
-/* Master-detail workspace: tree pane left, the width handle (KeywardSplitter, rendered by KeywardTreePane), content
-   right; stacks on narrow screens. --kw-tree-width is set by the handle (remembered per browser). The collapsed pane
-   (KeywardTreePane's rail) narrows the column via :has(), so the pane owns its own state and no page has to mirror a
-   class onto the grid. The handle is the 1rem gap between the columns. */
+/* One level at a time, at any width: the list of all (KeywardTreePane), or what was picked in it. Only the results of a
+   search stand beside what is opened from them (KeywardSearchPane), with a width of their own. */
 .keyward-ui ::deep .workspace {
     display: grid;
-    grid-template-columns: var(--kw-tree-width, 300px) auto minmax(0, 1fr);
-    column-gap: 0;
-    row-gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
     align-items: start;
+    align-content: start;
 }
-.keyward-ui ::deep .workspace:has(.ws-tree.collapsed) {
-    grid-template-columns: var(--kw-tree-rail, 3.1rem) auto minmax(0, 1fr);
+.keyward-ui ::deep .workspace.searching {
+    grid-template-columns: var(--kw-results-width, 380px) auto minmax(0, 1fr);
+    column-gap: 0;
 }
+.keyward-ui ::deep .workspace.level-list > .ws-main > *:not(.notice),
+.keyward-ui ::deep .workspace.level-list > .ws-main:not(:has(> .notice)) { display: none; }
 @media (max-width: 860px) {
-    .keyward-ui ::deep .workspace,
-    .keyward-ui ::deep .workspace:has(.ws-tree.collapsed) { grid-template-columns: 1fr; }
+    .keyward-ui ::deep .workspace.searching { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Two-pane master-detail INSIDE a tab (Daten: key list + values; used by SecretsPanel). List left, detail
@@ -403,9 +403,14 @@
 .keyward-ui.kw-fill ::deep .workspace {
     flex: 1 1 auto;
     min-height: 0;
-    align-items: stretch;
+    overflow-y: auto;
 }
-.keyward-ui.kw-fill ::deep .ws-tree { overflow-y: auto; min-height: 0; }
+.keyward-ui.kw-fill ::deep .workspace.level-content {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    align-content: stretch;
+    overflow: visible;
+}
 .keyward-ui.kw-fill ::deep .ws-main {
     overflow-y: auto;
     min-height: 0;
@@ -443,7 +448,7 @@
 @media (max-width: 860px) {
     /* Stacked panes: back to one page scroll. */
     .keyward-ui.kw-fill { display: block; }
-    .keyward-ui.kw-fill ::deep .ws-tree,
+    .keyward-ui.kw-fill ::deep .workspace.level-content { grid-template-rows: none; }
     .keyward-ui.kw-fill ::deep .ws-main { overflow-y: visible; }
     .keyward-ui.kw-fill ::deep .ws-main > .kw-tab-area-fill { flex: none; }
 }
@@ -451,8 +456,6 @@
 /* On a page that cannot open hits itself the results take the place of its content, which stays as it is underneath. */
 .keyward-ui ::deep .search-results-page ~ * { display: none; }
 
-/* On a master-detail page the results take the place of the tree (KeywardSearchPane), with a width of their own. */
-.keyward-ui ::deep .workspace.searching { grid-template-columns: var(--kw-results-width, 380px) auto minmax(0, 1fr); }
 .keyward-ui ::deep .ws-results {
     display: flex;
     flex-direction: column;
@@ -473,16 +476,11 @@
     background: var(--kw-surface);
 }
 @media (max-width: 860px) {
-    /* One level at a time: the tree, or what was picked in it; the page head's arrow goes back. A notice always shows. */
-    .keyward-ui ::deep .workspace.level-content > .ws-tree,
-    .keyward-ui ::deep .workspace.level-list > .ws-main > *:not(.notice),
+    /* An open entry is a level of its own here; the page head names it, and its arrow goes back. */
     .keyward-ui ::deep .workspace.level-entry .kw-tab-area-bar,
     .keyward-ui ::deep .workspace .kw-tab-area-title { display: none; }
-    /* The tree is the page here: no rail, whatever was chosen on a wide screen. */
-    .keyward-ui ::deep .workspace.level-list > .ws-tree .tree-toggle { display: none; }
     .keyward-ui ::deep .form-actions > button:first-child { flex: 1; justify-content: center; }
     /* The opened hit follows the results: a short list, so both are on the screen. */
-    .keyward-ui ::deep .workspace.searching { grid-template-columns: minmax(0, 1fr); }
     .keyward-ui ::deep .ws-results.hit-open > .card.list-card { max-height: 17rem; }
     .keyward-ui ::deep .search-hint { display: none; }
 }
@@ -496,7 +494,7 @@
     gap: .5rem;
 }
 
-/* Tree pane (vaults + folders) */
+/* The list of all vaults, applications or groups */
 .keyward-ui ::deep .ws-tree {
     background: var(--kw-surface);
     border: 1px solid var(--kw-border);
@@ -517,51 +515,14 @@
     white-space: nowrap;
 }
 
-/* Pane header: title + collapse toggle on one line (the title is dropped in the rail). */
-.keyward-ui ::deep .ws-tree-head {
-    display: flex;
-    align-items: flex-start;
-    gap: .25rem;
+/* Applications and groups: as many columns as fit. */
+.keyward-ui ::deep .tree-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+    gap: .5rem;
 }
-.keyward-ui ::deep .ws-tree-head .ws-tree-title { flex: 1 1 auto; min-width: 0; }
-/* Two-class selector on purpose: the general `::deep button` rule paints every button as a filled primary
-   button and out-specifies a bare `.tree-toggle` (same trick as .kw-tabs .kw-tab). */
-.keyward-ui ::deep button.tree-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 1.85rem;
-    height: 1.85rem;
-    padding: 0;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--kw-muted-text);
-    box-shadow: none;
-    cursor: pointer;
-}
-.keyward-ui ::deep button.tree-toggle:hover { background: var(--kw-muted); color: var(--kw-text); border: none; }
-
-/* Collapsed = icon rail: everything but the node icons and the toggle is hidden, so the detail pane gets
-   the width back while the selected item stays switchable. Tree nodes keep their title attribute as the
-   tooltip (the pages set it). */
-.keyward-ui ::deep .ws-tree.collapsed {
-    padding: .6rem .3rem;
-    overflow-x: hidden;
-}
-.keyward-ui ::deep .ws-tree.collapsed .ws-tree-head { justify-content: center; margin-bottom: .35rem; }
-.keyward-ui ::deep .ws-tree.collapsed .tree-label,
-.keyward-ui ::deep .ws-tree.collapsed .tree-count,
-.keyward-ui ::deep .ws-tree.collapsed .tree-create,
-.keyward-ui ::deep .ws-tree.collapsed .tree-children,
-.keyward-ui ::deep .ws-tree.collapsed input,
-.keyward-ui ::deep .ws-tree.collapsed p { display: none; }
-.keyward-ui ::deep .ws-tree.collapsed button.tree-node {
-    justify-content: center;
-    gap: 0;
-    padding: .45rem 0;
-}
+.keyward-ui ::deep .tree-grid > button.tree-node { padding: .7rem .8rem; border: 1px solid var(--kw-border); }
+.keyward-ui ::deep .tree-grid > button.tree-node:hover { border: 1px solid var(--kw-primary); }
 .keyward-ui ::deep button.tree-node {
     display: flex;
     width: 100%;
@@ -578,19 +539,10 @@
     text-align: left;
 }
 .keyward-ui ::deep button.tree-node:hover { background: var(--kw-muted); border: none; }
-.keyward-ui ::deep button.tree-node.active {
-    background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
-    color: var(--kw-primary);
-}
 .keyward-ui ::deep button.tree-node .kw-icon { color: var(--kw-muted-text); flex-shrink: 0; }
-.keyward-ui ::deep button.tree-node.active .kw-icon { color: var(--kw-primary); }
 /* The rows' buttons have a tight line height; a clipped label needs room for the descenders (g, p, y). */
 .keyward-ui ::deep .tree-label, .keyward-ui ::deep .list-row-name { line-height: 1.4; }
 .keyward-ui ::deep .tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Indent comes as an inline style per tree depth (subfolders nest one step further each level). */
-.keyward-ui ::deep .tree-child { font-size: .85rem; font-weight: 400; }
-/* Container for one level of child nodes (e.g. an application's secrets/tokens): indents the whole block. */
-.keyward-ui ::deep .tree-children { padding-left: 1.1rem; }
 .keyward-ui ::deep .tree-count { margin-left: auto; font-size: .75rem; color: var(--kw-muted-text); display: inline-flex; align-items: center; }
 .keyward-ui ::deep .tree-create {
     display: flex;
@@ -787,9 +739,9 @@
     border-radius: var(--kw-radius);
 }
 
-/* Drag & drop: a list row can be dragged onto a tree node (folder = move into it, vault = its root) */
+/* Drag & drop: entries and folders can be dragged onto the folders offered above the entry list */
 .keyward-ui ::deep button.list-row[draggable="true"] { cursor: grab; }
-.keyward-ui ::deep button.tree-node.drag-over {
+.keyward-ui ::deep button.chip.drag-over {
     outline: 2px dashed var(--kw-primary);
     outline-offset: -2px;
     background: color-mix(in srgb, var(--kw-primary) 8%, transparent);

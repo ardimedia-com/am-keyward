@@ -1149,9 +1149,6 @@
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>This entry no longer exists, or you have no access to it. If you need it, ask the person who sent you the link.</value>
   </data>
-  <data name="Vault.Move.CrossKind" xml:space="preserve">
-    <value>Between a personal and a team vault, move with «Move to:» in the open entry — so it never happens by accident.</value>
-  </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Users</value>
   </data>

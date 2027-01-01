@@ -1023,9 +1023,6 @@
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>Este item já não existe ou não tem acesso a ele. Se precisar dele, pergunte à pessoa que lhe enviou o link.</value>
   </data>
-  <data name="Vault.Move.CrossKind" xml:space="preserve">
-    <value>Entre um cofre pessoal e um de equipa, mova com «Mover para:» no item aberto — assim nunca acontece por engano.</value>
-  </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Utilizadores</value>
   </data>

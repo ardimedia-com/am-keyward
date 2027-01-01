@@ -1023,9 +1023,6 @@
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>Este elemento ya no existe o no tienes acceso a él. Si lo necesitas, pregunta a la persona que te envió el enlace.</value>
   </data>
-  <data name="Vault.Move.CrossKind" xml:space="preserve">
-    <value>Entre una bóveda personal y una de equipo, mueve con «Mover a:» en el elemento abierto — así nunca ocurre por descuido.</value>
-  </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Usuarios</value>
   </data>

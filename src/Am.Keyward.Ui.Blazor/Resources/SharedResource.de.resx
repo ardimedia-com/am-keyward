@@ -1149,9 +1149,6 @@
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>Diesen Eintrag gibt es nicht mehr oder du hast keinen Zugriff darauf. Brauchst du ihn, frag die Person, von der du den Link hast.</value>
   </data>
-  <data name="Vault.Move.CrossKind" xml:space="preserve">
-    <value>Zwischen einem persönlichen und einem Team-Tresor verschiebst du mit «Verschieben nach:» im geöffneten Eintrag — so passiert es nie aus Versehen.</value>
-  </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Benutzer</value>
   </data>

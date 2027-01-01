@@ -1023,9 +1023,6 @@
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>Questo elemento non esiste più o non hai accesso. Se ti serve, chiedi alla persona che ti ha inviato il link.</value>
   </data>
-  <data name="Vault.Move.CrossKind" xml:space="preserve">
-    <value>Tra una cassaforte personale e una del team sposti con «Sposta in:» nell'elemento aperto — così non succede mai per sbaglio.</value>
-  </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Utenti</value>
   </data>

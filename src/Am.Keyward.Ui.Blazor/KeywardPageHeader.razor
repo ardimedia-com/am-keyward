@@ -1,6 +1,6 @@
 @* The head of every page (decision T3519 A): where you are — «Start › [section ▾] › vault › folder» —, the one search over
-   vaults and applications, and «+ New». The section is a menu, so every section is two clicks from every other and the
-   host needs one menu entry for Keyward. On a phone, one level is on screen at a time: from the second level on, the head
+   vaults and applications, and «+ New». Section, vault, folder and application are menus, so everything is two clicks from
+   everything else, without a list beside the content; the host needs one menu entry for Keyward. On a phone, one level is on screen at a time: from the second level on, the head
    shows a back arrow and the name of what is open instead of the trail. *@
 @implements IDisposable
 @inject KeywardNavigation Navigation
@@ -54,15 +54,44 @@
             @for (var i = 0; i < Trail.Count; i++)
             {
                 var crumb = Trail[i];
-                var last = i == Trail.Count - 1;
+                var here = crumb == Trail.LastOrDefault(c => !c.Placeholder);
+                var key = $"crumb-{i}";
                 <KeywardIcon Name="chevron-right" Size="14" />
-                @if (last || crumb.OnClick is null)
+                @if (crumb.Menu is null)
                 {
-                    <span class="kw-crumb @(last ? "kw-here" : "")" aria-current="@(last ? "page" : null)" title="@crumb.Text">@crumb.Text</span>
+                    <span class="kw-crumb @(here ? "kw-here" : "")" aria-current="@(here ? "page" : null)" title="@crumb.Text">@crumb.Text</span>
                 }
                 else
                 {
-                    <button type="button" class="kw-crumb" title="@crumb.Text" @onclick="() => crumb.OnClick.Value.InvokeAsync()">@crumb.Text</button>
+                    <div class="kw-menu-anchor kw-crumb-anchor @(here ? "kw-here" : "")" @onkeydown="CloseOnEscape">
+                        <button type="button" class="kw-crumb" title="@crumb.Text" aria-haspopup="true" aria-expanded="@(menu == key ? "true" : "false")" aria-current="@(here ? "page" : null)" @onclick="() => Toggle(key)">
+                            <span>@crumb.Text</span><KeywardIcon Name="chevron-down" Size="14" />
+                        </button>
+                        @if (menu == key)
+                        {
+                            <div class="kw-menu">
+                                @foreach (var group in crumb.Menu)
+                                {
+                                    <div class="kw-menu-group @group.Class">
+                                        @if (group.Title is not null)
+                                        {
+                                            <div class="kw-menu-title">@group.Title</div>
+                                        }
+                                        @foreach (var item in group.Items)
+                                        {
+                                            <button type="button" class="@(item.Active ? "active" : null)" aria-current="@(item.Active ? "true" : null)" style="@(item.Depth > 0 ? $"padding-left:{0.7 + item.Depth * 1.1:0.0#}rem".Replace(',', '.') : null)" @onclick="() => PickAsync(item)">
+                                                <KeywardIcon Name="@item.Icon" Size="16" /><span>@item.Text</span>
+                                                @if (item.Count is { } count)
+                                                {
+                                                    <span class="kw-menu-count">@count</span>
+                                                }
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
                 }
             }
         }
@@ -134,6 +163,9 @@
     /// <summary>One level back: the arrow a phone shows as soon as there is a <see cref="Trail"/>.</summary>
     [Parameter] public EventCallback OnBack { get; set; }
 
+    /// <summary>The page's own section was picked in the section menu: back to its first level, where everything is listed.</summary>
+    [Parameter] public EventCallback OnHome { get; set; }
+
     /// <summary>The page shows the search results itself, beside what is opened from them.</summary>
     [Parameter] public bool OwnResults { get; set; }
 
@@ -168,13 +200,23 @@
 
     private RenderFragment SectionLink(KeywardSection section) => __builder =>
     {
-        <a href="@section.Route()" class="@(section == Section ? "active" : null)" aria-current="@(section == Section ? "page" : null)" @onclick="LeaveBySection"><KeywardIcon Name="@section.Icon()" /><span>@Loc[section.LabelKey()]</span></a>
+        <a href="@section.Route()" class="@(section == Section ? "active" : null)" aria-current="@(section == Section ? "page" : null)" @onclick="() => LeaveBySectionAsync(section)" @onclick:preventDefault="@(section == Section)"><KeywardIcon Name="@section.Icon()" /><span>@Loc[section.LabelKey()]</span></a>
     };
 
-    private void LeaveBySection()
+    private async Task LeaveBySectionAsync(KeywardSection section)
     {
         Close();
         Search.Clear();
+        if (section == Section)
+        {
+            await OnHome.InvokeAsync(); // the address stays the same, so there is nothing to navigate to
+        }
+    }
+
+    private Task PickAsync(KeywardCrumbItem item)
+    {
+        Close();
+        return item.OnClick.InvokeAsync();
     }
 
     private void Toggle(string which) => menu = menu == which ? null : which;

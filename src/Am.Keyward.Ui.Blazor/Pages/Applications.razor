@@ -23,7 +23,7 @@
    the former separate /amkeyward/secrets and /amkeyward/tokens pages are gone. Read-only users see only the
    Umgebungen list (no tab bar); the manage tabs are for managers, and the services enforce this again. *@
 <KeywardUi Fill="true">
-    <KeywardPageHeader Section="KeywardSection.Applications" Description="@Loc["Page.Apps.Desc"]" Trail="Trail" OnBack="Back" OwnResults="true">
+    <KeywardPageHeader Section="KeywardSection.Applications" Description="@Loc["Page.Apps.Desc"]" Trail="Trail" OnBack="Back" OnHome="LeaveApp" OwnResults="true">
         <p>@Loc["Page.Apps.Help"]</p>
     </KeywardPageHeader>
 
@@ -38,41 +38,43 @@
     else
     {
         <div class="workspace @LevelClass">
-            @* ---------- Left: the applications + create, or the results of a search ---------- *@
+            @* ---------- All applications until one is picked; the results of a search stay on the left ---------- *@
             @if (Search.Active)
             {
                 <KeywardSearchPane OnOpen="OpenSearchHitAsync" Disabled="@busy" HitOpen="@HitOpen" />
             }
-            else
+            else if (!creating && !importing && SelectedApp is null)
             {
                 <KeywardTreePane Title="@Loc["Page.Apps.Title"]">
+                    <div class="tree-grid">
 
-                    @foreach (var a in apps)
-                    {
-                        <button class="tree-node @(a.Id == selectedAppId ? "active" : "")" title="@a.Name" @onclick="() => OnAppClickAsync(a.Id)">
-                            <KeywardIcon Name="package" /><span class="tree-label">@a.Name</span>
-                            <span class="tree-count">@a.SecretCount</span>
-                        </button>
-                    }
+                        @foreach (var a in apps)
+                        {
+                            <button class="tree-node" title="@a.Name" @onclick="() => OnAppClickAsync(a.Id)">
+                                <KeywardIcon Name="package" /><span class="tree-label">@a.Name</span>
+                                <span class="tree-count">@a.SecretCount</span>
+                            </button>
+                        }
 
-                    @if (apps.Count == 0)
-                    {
-                        <p class="muted tree-empty">@Loc["App.Empty"]</p>
-                    }
+                        @if (apps.Count == 0)
+                        {
+                            <p class="muted tree-empty">@Loc["App.Empty"]</p>
+                        }
 
-                    @if (canManage)
-                    {
-                        <button class="tree-node tree-new @(creating ? "active" : "")" title="@Loc["App.New.Title"]" @onclick="StartNewApp">
-                            <KeywardIcon Name="plus" /><span class="tree-label">@Loc["App.New.Title"]</span>
-                        </button>
-                        <button class="tree-node @(importing ? "active" : "")" title="@Loc["Import.Open"]" @onclick="StartImport">
-                            <KeywardIcon Name="upload" /><span class="tree-label">@Loc["Import.Open"]</span>
-                        </button>
-                    }
+                        @if (canManage)
+                        {
+                            <button class="tree-node tree-new" title="@Loc["App.New.Title"]" @onclick="StartNewApp">
+                                <KeywardIcon Name="plus" /><span class="tree-label">@Loc["App.New.Title"]</span>
+                            </button>
+                            <button class="tree-node" title="@Loc["Import.Open"]" @onclick="StartImport">
+                                <KeywardIcon Name="upload" /><span class="tree-label">@Loc["Import.Open"]</span>
+                            </button>
+                        }
+                    </div>
                 </KeywardTreePane>
             }
 
-            @* ---------- Right: the selected application's tabs ---------- *@
+            @* ---------- The selected application's tabs ---------- *@
             <section class="ws-main">
                 @if (Search.Active && !HitOpen)
                 {
@@ -339,9 +341,34 @@
                 return [];
             }
 
-            KeywardCrumb application = new(app.Name, EventCallback.Factory.Create(this, () => OnAppClickAsync(app.Id)));
+            KeywardCrumb application = new(app.Name, AppMenu());
             return KeyOpen ? [application, new(openKey!)] : [application];
         }
+    }
+
+    // All applications, then what makes new ones.
+    private IReadOnlyList<KeywardCrumbGroup> AppMenu()
+    {
+        KeywardCrumbGroup all = new([.. apps!.Select(a => new KeywardCrumbItem(
+            a.Name, "package", EventCallback.Factory.Create(this, () => OnAppClickAsync(a.Id)), a.Id == selectedAppId, a.SecretCount))]);
+        return !canManage ? [all] :
+        [
+            all,
+            new(
+            [
+                new(Loc["App.New.Title"], "plus", EventCallback.Factory.Create(this, StartNewApp)),
+                new(Loc["Import.Open"], "upload", EventCallback.Factory.Create(this, StartImport)),
+            ]),
+        ];
+    }
+
+    private void LeaveApp()
+    {
+        creating = importing = false;
+        selectedAppId = null;
+        UiState.SelectedProjectId = null;
+        openKey = null;
+        SyncUrl();
     }
 
     /// <summary>One level back (the arrow on a phone): key → application or results → list.</summary>
@@ -361,10 +388,7 @@
         }
         else
         {
-            selectedAppId = null;
-            UiState.SelectedProjectId = null;
-            openKey = null;
-            SyncUrl();
+            LeaveApp();
         }
     }
 

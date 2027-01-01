@@ -1,12 +1,11 @@
-@* Master-detail vault workspace. Left: a tree of vaults with their folder hierarchy ("All items" + nested
-   folders, item counts). Right: content depends on the tree selection —
+@* Vault workspace, one level at a time: all vaults, then what was picked. The vault and folder menus in the page head lead
+   to the others. The content depends on what is picked —
      · vault selected  -> intro + work areas (folders, import, add entry, settings/sharing), NO list
      · "All items"     -> every item of the vault (title pinned, rows scroll)
      · folder selected -> the folder's areas (properties, import, add entry) followed by its items
    Opening an item shows a two-column detail grid with copy/reveal. The one search (KeywardSearch, its field is in the page
-   head) shows its results in the place of the tree: they stay while entries are opened from them, until the search is
-   cleared.
-   On a phone one level is on screen at a time — tree, entries, entry — and the page head's arrow goes one back. *@
+   head) shows its results on the left: they stay while entries are opened from them, until the search is cleared.
+   On a phone the open entry is a level of its own, and the page head's arrow goes one back. *@
 @inject IVaultService VaultService
 @inject IAuditViewService AuditView
 @inject IGroupService GroupService
@@ -21,7 +20,7 @@
 @inject ILogger<VaultWorkspace> Logger
 @implements IAsyncDisposable
 
-<KeywardPageHeader Section="KeywardSection.Vaults" Description="@Loc["Page.Vaults.Desc"]" Trail="Trail" OnBack="BackAsync" OwnResults="true">
+<KeywardPageHeader Section="KeywardSection.Vaults" Description="@Loc["Page.Vaults.Desc"]" Trail="Trail" OnBack="BackAsync" OnHome="LeaveVault" OwnResults="true">
     <p>@Loc["Vault.Help.Personal"]</p>
     <p>@Loc["Vault.Help.Team"]</p>
 </KeywardPageHeader>
@@ -43,23 +42,25 @@ else
     }
 
     <div class="workspace @LevelClass">
-        @* ---------- Left: vault tree with nested folders, or the results of a search ---------- *@
+        @* ---------- All vaults until one is picked; the results of a search stay on the left ---------- *@
         @if (Search.Active)
         {
             <KeywardSearchPane OnOpen="OpenSearchHitAsync" Disabled="@busy" HitOpen="@EntryPaneOpen" />
         }
-        else
+        else if (selectedVaultId is null && !(creatingVault && vaults.Count > 0))
         {
             <KeywardTreePane Title="@Loc["Vault.List.Title"]">
 
                 @* Two coloured areas, so it is plain at a glance whose vault it is: personal (yours alone) and team (the
                    organisation's). Each has its own «+», which already decides the kind of the new vault (T3530 B). *@
-                @VaultGroup(false)
-                @VaultGroup(true)
+                <div class="vault-groups">
+                    @VaultGroup(false)
+                    @VaultGroup(true)
+                </div>
             </KeywardTreePane>
         }
 
-        @* ---------- Right: explanation / areas / item list / item detail ---------- *@
+        @* ---------- What was picked: explanation / areas / item list / item detail ---------- *@
         <section class="ws-main">
             @if (Search.Active)
             {
@@ -284,6 +285,22 @@ else
                                     <button class="btn-ghost btn-sm" @onclick="AddFolderAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newFolderName))">@Loc["Vault.Folders.Add"]</button>
                                 </span>
                             </div>
+                            <div class="field folder-field">
+                                <label for="kw-folder-move">@Loc["Vault.Move.Label"]</label>
+                                <span class="row">
+                                    <select id="kw-folder-move" @bind="folderMoveVaultId" @bind:after="LoadFolderMoveTargetsAsync" class="move-select" disabled="@busy">
+                                        @MoveVaultOptions
+                                    </select>
+                                    <select @bind="folderMoveParentId" aria-label="@(Loc["Vault.Field.Folder"])" class="move-select">
+                                        <option value="">@Loc["Vault.Field.NoFolder"]</option>
+                                        @foreach (var (folder, depth) in Flattened(folderMoveTargets, except: current.Id))
+                                        {
+                                            <option value="@folder.Id">@(new string('\u00a0', depth * 3))@folder.Name</option>
+                                        }
+                                    </select>
+                                    <button class="btn-ghost btn-sm" @onclick="() => MoveFolderAsync(current)" disabled="@(busy || (folderMoveVaultId == selectedVaultId.ToString() && folderMoveParentId == (current.ParentFolderId?.ToString() ?? "")))">@Loc["Vault.Move.Action"]</button>
+                                </span>
+                            </div>
                             <div class="danger-zone">
                                 @if (confirmDeleteFolderId == current.Id)
                                 {
@@ -388,30 +405,15 @@ else
                 <span class="vault-group-name" id="@labelId">@(team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"])</span>
                 <span class="vault-group-hint">@(team ? Loc["Vault.Group.TeamHint"] : Loc["Vault.Group.PersonalHint"])</span>
             </span>
-            <button type="button" class="vault-group-add @(creatingVault && newVaultForTeam == team ? "active" : "")" title="@newVaultLabel" aria-label="@newVaultLabel"
+            <button type="button" class="vault-group-add" title="@newVaultLabel" aria-label="@newVaultLabel"
                     @onclick="() => StartNewVault(team)"><KeywardIcon Name="plus" Size="16" /></button>
         </div>
         @foreach (var v in group)
         {
-            <button class="tree-node @(v.Id == selectedVaultId && treeSel == "vault" ? "active" : "") @(dragOverKey == v.Id.ToString() ? "drag-over" : "")"
-                    title="@v.Name"
-                    @onclick="() => OnVaultClickAsync(v.Id)"
-                    @ondragover:preventDefault="true" @ondragenter="() => dragOverKey = v.Id.ToString()" @ondragleave="() => dragOverKey = null"
-                    @ondrop="() => DropOnVaultAsync(v.Id)">
+            <button class="tree-node" title="@v.Name" @onclick="() => OnVaultClickAsync(v.Id)">
                 <KeywardIcon Name="@(team ? "users" : "lock")" /><span class="tree-label">@v.Name</span>
-                @if (v.Id == selectedVaultId)
-                {
-                    <span class="tree-count">@(items?.Count ?? 0)</span>
-                }
-                else
-                {
-                    <span class="tree-count"><KeywardIcon Name="chevron-right" Size="13" /></span>
-                }
+                <span class="tree-count"><KeywardIcon Name="chevron-right" Size="13" /></span>
             </button>
-            @if (v.Id == selectedVaultId)
-            {
-                @FolderTree(null, 1)
-            }
         }
         @if (group.Count == 0)
         {
@@ -490,12 +492,17 @@ else
     private readonly HashSet<Guid> selectedItemIds = [];
     private Guid? selectionAnchorId;
 
-    // drag & drop (list row / folder node -> tree node) and the explicit move panel in the detail view
+    // drag & drop (entry or folder -> one of the folders below the current place) and the explicit move panel in the detail view
     private Guid? dragItemId;
     private Guid? dragFolderId;
-    private string? dragOverKey;
+    private Guid? dragOverFolderId;
     private string moveVaultId = "";
     private string moveFolderId = "";
+
+    // Where the folder on screen moves to (its properties): a vault, and a folder there or its top level.
+    private string folderMoveVaultId = "";
+    private string folderMoveParentId = "";
+    private IReadOnlyList<VaultFolderSummary> folderMoveTargets = [];
     private IReadOnlyList<VaultFolderSummary> moveFolders = [];
 
     // forms
@@ -582,24 +589,6 @@ else
     // The list heading: "Vault" or "Vault · Folder".
     private string ContentTitle => SelectedFolder is { } folder ? $"{SelectedVaultName} · {folder.Name}" : SelectedVaultName;
 
-    // Recursive folder nodes for the tree (depth drives the indent; each level nests one step deeper).
-    private RenderFragment FolderTree(Guid? parentId, int depth) => __builder =>
-    {
-        foreach (var f in ChildFolders(parentId))
-        {
-            var padding = $"{1.7 + (depth - 1) * 1.1:0.0#}rem".Replace(',', '.');
-            <button class="tree-node tree-child @(treeSel == f.Id.ToString() ? "active" : "") @(dragOverKey == f.Id.ToString() ? "drag-over" : "")" style="padding-left:@padding"
-                    draggable="@(SelectedCanWrite ? "true" : "false")" @onclick="() => OnFolderClick(f.Id)"
-                    @ondragstart="() => dragFolderId = f.Id" @ondragend="() => { dragFolderId = null; dragOverKey = null; }"
-                    @ondragover:preventDefault="true" @ondragenter="() => dragOverKey = f.Id.ToString()" @ondragleave="() => dragOverKey = null"
-                    @ondrop="() => DropOnFolderAsync(f.Id)">
-                <KeywardIcon Name="folder" Size="14" /><span class="tree-label">@f.Name</span>
-                <span class="tree-count">@FolderItemCount(f.Id)</span>
-            </button>
-            @FolderTree(f.Id, depth + 1)
-        }
-    };
-
     // What is below the list — in the «Einträge» tab and under the search results: the add form, the edit form, the
     // selected entry, or a hint to pick one.
     private RenderFragment EntryPane => __builder =>
@@ -658,11 +647,15 @@ else
                 </div>
                 @if (ChildFolders(SelectedFolder?.Id).Any())
                 {
-                    @* Phone: the tree is a level up, so the folders below the current place are offered here. *@
+                    @* The folders below the current place: to open them, and to drop entries (or another folder) on. *@
                     <div class="folder-chips">
                         @foreach (var folder in ChildFolders(SelectedFolder?.Id))
                         {
-                            <button class="chip" @onclick="() => OnFolderClick(folder.Id)"><KeywardIcon Name="folder" Size="13" />@folder.Name</button>
+                            <button class="chip @(dragOverFolderId == folder.Id ? "drag-over" : "")" @onclick="() => OnFolderClick(folder.Id)"
+                                    draggable="@(SelectedCanWrite ? "true" : "false")"
+                                    @ondragstart="() => dragFolderId = folder.Id" @ondragend="EndDrag"
+                                    @ondragover:preventDefault="true" @ondragenter="() => dragOverFolderId = folder.Id" @ondragleave="() => dragOverFolderId = null"
+                                    @ondrop="() => DropOnFolderAsync(folder.Id)"><KeywardIcon Name="folder" Size="13" />@folder.Name <span class="chip-count">@FolderItemCount(folder.Id)</span></button>
                         }
                     </div>
                 }
@@ -676,7 +669,7 @@ else
                         </select>
                         <select @bind="moveFolderId" aria-label="@(Loc["Vault.Field.Folder"])" class="bulk-select">
                             <option value="">@Loc["Vault.Field.NoFolder"]</option>
-                            @foreach (var (folder, depth) in FlattenedMoveFolders())
+                            @foreach (var (folder, depth) in Flattened(moveFolders))
                             {
                                 <option value="@folder.Id">@(new string(' ', depth * 3))@folder.Name</option>
                             }
@@ -704,7 +697,7 @@ else
                     {
                         <button class="list-row @(selectedItemIds.Contains(item.Id) || item.Id == detail?.Id ? "selected" : "")" aria-current="@(item.Id == detail?.Id ? "true" : null)" draggable="@(SelectedCanWrite ? "true" : "false")"
                                 @onclick="e => RowClickAsync(e, item)" disabled="@busy"
-                                @ondragstart="() => dragItemId = item.Id" @ondragend="() => { dragItemId = null; dragOverKey = null; }">
+                                @ondragstart="() => dragItemId = item.Id" @ondragend="EndDrag">
                             <KeywardIcon Name="@VaultItemLook.Icon(item.Type)" Size="17" />
                             <span class="list-row-name">@item.Name</span>
                             <span class="list-row-meta">
@@ -848,7 +841,7 @@ else
                         </select>
                         <select @bind="moveFolderId" aria-label="@(Loc["Vault.Field.Folder"])" class="move-select">
                             <option value="">@Loc["Vault.Field.NoFolder"]</option>
-                            @foreach (var (folder, depth) in FlattenedMoveFolders())
+                            @foreach (var (folder, depth) in Flattened(moveFolders))
                             {
                                 <option value="@folder.Id">@(new string(' ', depth * 3))@folder.Name</option>
                             }
@@ -910,7 +903,7 @@ else
             <label for="kw-item-folder">@Loc["Vault.Field.Folder"]</label>
             <select id="kw-item-folder" @bind="fFolderId">
                 <option value="">@Loc["Vault.Field.NoFolder"]</option>
-                @foreach (var (folder, depth) in FlattenedFolders())
+                @foreach (var (folder, depth) in Flattened(folders))
                 {
                     <option value="@folder.Id">@(new string(' ', depth * 3))@folder.Name</option>
                 }
@@ -1140,11 +1133,15 @@ else
                 return [];
             }
 
-            List<KeywardCrumb> trail = [new(SelectedVaultName, EventCallback.Factory.Create(this, () => OnVaultClickAsync(vaultId)))];
+            List<KeywardCrumb> trail = [new(SelectedVaultName, [VaultMenu(false), VaultMenu(true)])];
             for (var folder = SelectedFolder; folder is not null; folder = folders.FirstOrDefault(f => f.Id == folder.ParentFolderId))
             {
-                var folderId = folder.Id;
-                trail.Insert(1, new(folder.Name, EventCallback.Factory.Create(this, () => OnFolderClick(folderId))));
+                trail.Insert(1, new(folder.Name, FolderMenu(vaultId)));
+            }
+
+            if (SelectedFolder is null && folders.Count > 0)
+            {
+                trail.Add(new(Loc["Vault.Items.FolderAll"], FolderMenu(vaultId), Placeholder: true));
             }
 
             if (EntryPaneOpen && ActiveTab == "entries")
@@ -1155,6 +1152,27 @@ else
             return trail;
         }
     }
+
+    // The personal or the team vaults, and a new one of that kind.
+    private KeywardCrumbGroup VaultMenu(bool team) => new(
+        [
+            .. (team ? teamVaults : personalVaults).Select(v => new KeywardCrumbItem(
+                v.Name, team ? "users" : "lock", EventCallback.Factory.Create(this, () => OnVaultClickAsync(v.Id)), v.Id == selectedVaultId)),
+            new(team ? Loc["Vault.New.Team"] : Loc["Vault.New.Personal"], "plus", EventCallback.Factory.Create(this, () => StartNewVault(team))),
+        ],
+        team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"],
+        team ? "team" : "personal");
+
+    // All folders of the vault, as deep as they lie, below «All folders» (= the vault itself).
+    private IReadOnlyList<KeywardCrumbGroup> FolderMenu(Guid vaultId) =>
+    [
+        new(
+        [
+            new(Loc["Vault.Items.FolderAll"], "layers", EventCallback.Factory.Create(this, () => OnVaultClickAsync(vaultId)), SelectedFolder is null, items?.Count),
+            .. Flattened(folders).Select(f => new KeywardCrumbItem(
+                f.Folder.Name, "folder", EventCallback.Factory.Create(this, () => OnFolderClick(f.Folder.Id)), f.Folder.Id == SelectedFolder?.Id, FolderItemCount(f.Folder.Id), f.Depth)),
+        ]),
+    ];
 
     /// <summary>One level back (the arrow on a phone): form → entry → list or results → parent folder → vault → tree.</summary>
     private Task BackAsync()
@@ -1283,6 +1301,7 @@ else
         HideSecrets();
         confirmDeleteFolderId = null;
         folderRenameValue = SelectedFolder?.Name ?? "";
+        ResetFolderMove();
         // Adding from a folder targets that folder by default.
         ResetItemForm();
     }
@@ -1808,17 +1827,40 @@ else
             : [];
     }, true);
 
-    private IEnumerable<(VaultFolderSummary Folder, int Depth)> FlattenedMoveFolders(Guid? parentId = null, int depth = 0)
+    // The folder on screen stays where it is until another place is picked.
+    private void ResetFolderMove()
     {
-        foreach (var f in moveFolders.Where(x => x.ParentFolderId == parentId).OrderBy(x => x.Name))
-        {
-            yield return (f, depth);
-            foreach (var child in FlattenedMoveFolders(f.Id, depth + 1))
-            {
-                yield return child;
-            }
-        }
+        folderMoveVaultId = selectedVaultId?.ToString() ?? "";
+        folderMoveParentId = SelectedFolder?.ParentFolderId?.ToString() ?? "";
+        folderMoveTargets = folders;
     }
+
+    private Task LoadFolderMoveTargetsAsync() => RunAsync(async () =>
+    {
+        folderMoveParentId = "";
+        folderMoveTargets = Guid.TryParse(folderMoveVaultId, out var vid)
+            ? (vid == selectedVaultId ? folders : await VaultService.ListFoldersAsync(actorUserId!.Value, vid))
+            : [];
+    }, true);
+
+    /// <summary>Moves the folder on screen with all it holds; the page follows it, also into another vault.</summary>
+    private Task MoveFolderAsync(VaultFolderSummary folder) => RunAsync(async () =>
+    {
+        if (!Guid.TryParse(folderMoveVaultId, out var targetVault)) return;
+        Guid? targetParent = Guid.TryParse(folderMoveParentId, out var parent) ? parent : null;
+        var movedId = await VaultService.MoveFolderAsync(actorUserId!.Value, folder.Id, targetVault, targetParent);
+        if (targetVault == selectedVaultId)
+        {
+            await ReloadContentsAsync();
+        }
+        else
+        {
+            await SelectVaultAsync(targetVault);
+        }
+
+        SelectFolder(movedId.ToString());
+        Ok(Loc["Vault.Msg.FolderMoved"]);
+    }, true);
 
     private Task MoveCurrentAsync() => RunAsync(async () =>
     {
@@ -1835,48 +1877,18 @@ else
     private IReadOnlyList<Guid> DraggedItemIds =>
         dragItemId is { } id ? (selectedItemIds.Contains(id) ? [.. selectedItemIds] : [id]) : [];
 
-    private Task DropOnVaultAsync(Guid vaultId) => RunAsync(async () =>
+    private void EndDrag()
     {
-        // Between a personal and a team vault only through the explicit «Move to» field: a drag must never hand a
-        // private entry to the organisation, or take one out of it, by accident.
-        if (IsTeamVault(vaultId) != SelectedIsTeam)
-        {
-            dragItemId = null;
-            dragFolderId = null;
-            dragOverKey = null;
-            status = (Loc["Vault.Move.CrossKind"], true);
-            return;
-        }
-
-        if (dragFolderId is { } movedFolder)
-        {
-            dragFolderId = null;
-            dragOverKey = null;
-            await VaultService.MoveFolderAsync(actorUserId!.Value, movedFolder, vaultId, null);
-            if (treeSel == movedFolder.ToString() && vaultId != selectedVaultId)
-            {
-                treeSel = "vault";
-            }
-            await ReloadContentsAsync();
-            Ok(Loc["Vault.Msg.FolderMoved"]);
-            return;
-        }
-
-        var ids = DraggedItemIds;
         dragItemId = null;
-        dragOverKey = null;
-        await VaultService.MoveItemsAsync(actorUserId!.Value, ids, vaultId, null);
-        ClearSelection();
-        await ReloadContentsAsync();
-        Ok(Loc["Vault.Msg.Moved"]);
-    }, dragItemId is not null || dragFolderId is not null);
+        dragFolderId = null;
+        dragOverFolderId = null;
+    }
 
     private Task DropOnFolderAsync(Guid folderId) => RunAsync(async () =>
     {
         if (dragFolderId is { } movedFolder)
         {
-            dragFolderId = null;
-            dragOverKey = null;
+            EndDrag();
             if (movedFolder == folderId)
             {
                 return; // dropped on itself
@@ -1889,8 +1901,7 @@ else
         }
 
         var ids = DraggedItemIds;
-        dragItemId = null;
-        dragOverKey = null;
+        EndDrag();
         await VaultService.MoveItemsAsync(actorUserId!.Value, ids, selectedVaultId!.Value, folderId);
         ClearSelection();
         await ReloadContentsAsync();
@@ -1985,13 +1996,15 @@ else
     private IEnumerable<VaultFolderSummary> ChildFolders(Guid? parentId) =>
         folders.Where(f => f.ParentFolderId == parentId).OrderBy(f => f.Name);
 
-    /// <summary>The folder tree flattened depth-first, with each folder's depth (for indented lists).</summary>
-    private IEnumerable<(VaultFolderSummary Folder, int Depth)> FlattenedFolders(Guid? parentId = null, int depth = 0)
+    /// <summary>A vault's folders depth-first, with each folder's depth (for indented lists); <paramref name="except"/> leaves
+    /// out a folder with everything below it.</summary>
+    private static IEnumerable<(VaultFolderSummary Folder, int Depth)> Flattened(
+        IReadOnlyList<VaultFolderSummary> all, Guid? parentId = null, int depth = 0, Guid? except = null)
     {
-        foreach (var f in ChildFolders(parentId))
+        foreach (var f in all.Where(f => f.ParentFolderId == parentId && f.Id != except).OrderBy(f => f.Name))
         {
             yield return (f, depth);
-            foreach (var child in FlattenedFolders(f.Id, depth + 1))
+            foreach (var child in Flattened(all, f.Id, depth + 1, except))
             {
                 yield return child;
             }

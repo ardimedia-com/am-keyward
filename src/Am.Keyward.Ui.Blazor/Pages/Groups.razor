@@ -13,7 +13,7 @@
 @* Same master-detail pattern as the vault pages: the groups as a tree on the left, the selected group's
    work areas (settings, add member) and its member list on the right. *@
 <KeywardUi Fill="true">
-    <KeywardPageHeader Section="KeywardSection.Groups" Description="@Loc["Page.Groups.Desc"]" Trail="@(SelectedGroup is { } open ? [new KeywardCrumb(open.Name)] : [])" OnBack="@(() => selectedGroupId = null)" />
+    <KeywardPageHeader Section="KeywardSection.Groups" Description="@Loc["Page.Groups.Desc"]" Trail="@(SelectedGroup is { } open ? [new KeywardCrumb(open.Name, GroupMenu())] : [])" OnBack="@(() => selectedGroupId = null)" OnHome="@(() => selectedGroupId = null)" />
 
     @if (noAccount)
     {
@@ -26,32 +26,37 @@
     else
     {
         <div class="workspace @(SelectedGroup is null && groups.Count > 0 ? "level-list" : SelectedGroup is null ? "" : "level-content")">
-            @* ---------- Left: group tree + create ---------- *@
-            <KeywardTreePane Title="@Loc["Page.Groups.Title"]">
+            @* ---------- All groups + create, until one is picked ---------- *@
+            @if (SelectedGroup is null)
+            {
+                <KeywardTreePane Title="@Loc["Page.Groups.Title"]">
+                    <div class="tree-grid">
 
-                @foreach (var g in groups)
-                {
-                    <button class="tree-node @(g.Id == selectedGroupId ? "active" : "")" title="@g.Name" @onclick="() => OnGroupClickAsync(g.Id)">
-                        <KeywardIcon Name="users-round" /><span class="tree-label">@g.Name</span>
-                        <span class="tree-count">@g.MemberCount</span>
-                    </button>
-                }
+                        @foreach (var g in groups)
+                        {
+                            <button class="tree-node" title="@g.Name" @onclick="() => OnGroupClickAsync(g.Id)">
+                                <KeywardIcon Name="users-round" /><span class="tree-label">@g.Name</span>
+                                <span class="tree-count">@g.MemberCount</span>
+                            </button>
+                        }
 
-                @if (groups.Count == 0)
-                {
-                    <p class="muted tree-empty">@Loc["Groups.Empty"]</p>
-                }
+                        @if (groups.Count == 0)
+                        {
+                            <p class="muted tree-empty">@Loc["Groups.Empty"]</p>
+                        }
 
-                @if (canManageGroups)
-                {
-                    <div class="tree-create">
-                        <input @bind="newGroupName" @bind:event="oninput" placeholder="@(Loc["Groups.New.Placeholder"])" aria-label="@(Loc["Groups.New.Placeholder"])" />
-                        <button class="btn-sm" @onclick="CreateGroupAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newGroupName))" title="@Loc["Groups.Create"]"><KeywardIcon Name="plus" /></button>
                     </div>
-                }
-            </KeywardTreePane>
+                    @if (canManageGroups)
+                    {
+                        <div class="tree-create">
+                            <input @bind="newGroupName" @bind:event="oninput" placeholder="@(Loc["Groups.New.Placeholder"])" aria-label="@(Loc["Groups.New.Placeholder"])" />
+                            <button class="btn-sm" @onclick="CreateGroupAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newGroupName))" title="@Loc["Groups.Create"]"><KeywardIcon Name="plus" /></button>
+                        </div>
+                    }
+                </KeywardTreePane>
+            }
 
-            @* ---------- Right: explanation / areas + member list ---------- *@
+            @* ---------- The picked one: explanation / areas + member list ---------- *@
             <section class="ws-main">
                 @if (selectedGroupId is null || SelectedGroup is not { } selected)
                 {
@@ -196,6 +201,9 @@
 
     private (string Text, bool IsError)? status;
     private bool busy;
+
+    private IReadOnlyList<KeywardCrumbGroup> GroupMenu() =>
+        [new([.. groups!.Select(g => new KeywardCrumbItem(g.Name, "users-round", EventCallback.Factory.Create(this, () => OnGroupClickAsync(g.Id)), g.Id == selectedGroupId, g.MemberCount))])];
 
     private GroupSummary? SelectedGroup => groups?.FirstOrDefault(g => g.Id == selectedGroupId);
 

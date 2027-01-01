@@ -1023,9 +1023,6 @@
   <data name="Vault.Link.NotAvailable" xml:space="preserve">
     <value>Cet élément n'existe plus ou vous n'y avez pas accès. Si vous en avez besoin, demandez à la personne qui vous a envoyé le lien.</value>
   </data>
-  <data name="Vault.Move.CrossKind" xml:space="preserve">
-    <value>Entre un coffre personnel et un coffre d'équipe, déplacez avec « Déplacer vers : » dans l'élément ouvert — ainsi cela n'arrive jamais par mégarde.</value>
-  </data>
   <data name="Vault.Share.UsersArea" xml:space="preserve">
     <value>Utilisateurs</value>
   </data>

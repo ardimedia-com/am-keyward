@@ -5,10 +5,22 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+- **Vault, folder, application and group are menus in the page head**, like the section: every other one is two clicks away,
+  with its number of entries; a new vault, application or group can be created from there too.
+- A folder can be moved to another folder or vault in its settings; until now only by dragging it.
+- The start page groups what was used last by vault and application, or by time (today, yesterday, earlier). A button
+  switches, the browser remembers the choice.
+
 ### Changed
-- **Search results take the place of the tree on the left**, on the vaults and the applications page; the picked entry has the
-  whole height beside them. The list has its own width, which can be dragged and is remembered. Clearing the search brings
-  the tree back. On a phone the results stay above the opened entry.
+- **No list beside the content any more**: the vaults, applications and groups pages first show everything as a list across
+  the page, then only what was picked. The folders of a vault are above its entries at every screen width; entries and
+  folders are dragged onto them there.
+- **Start page**: the sections beside the administration, each in a card of its own; below them «Needs attention» on the left
+  and «Last used» on the right. On a phone the administration comes last.
+- **Search results are on the left**, on the vaults and the applications page; the picked entry has the whole height beside
+  them. The list has its own width, which can be dragged and is remembered. On a phone the results stay above the opened
+  entry.
 - The help text of a page, the default environments and the profile (reference shell) use the full width.
 
 ## [0.42.3-preview] - 2026-12-31
