@@ -131,7 +131,7 @@ public sealed class StartPageService(
                      .Select(i => new { i.Id, i.Name, i.Type, i.VaultId, i.PublicId })
                      .ToListAsync(ct).ConfigureAwait(false))
         {
-            entries[i.Id] = new RecentEntry(RecentEntryKind.VaultItem, i.Name, vaultNames[i.VaultId], default, i.Type, i.PublicId);
+            entries[i.Id] = new RecentEntry(RecentEntryKind.VaultItem, i.Name, vaultNames[i.VaultId], default, i.Type, i.PublicId, VaultId: i.VaultId);
         }
 
         if (canManageApplications)

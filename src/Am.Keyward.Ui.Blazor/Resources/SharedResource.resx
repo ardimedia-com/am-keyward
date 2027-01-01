@@ -100,8 +100,6 @@
   <data name="Common.Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Common.Reveal" xml:space="preserve"><value>Reveal</value></data>
   <data name="Common.Hide" xml:space="preserve"><value>Hide</value></data>
-  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Collapse list</value></data>
-  <data name="Common.Pane.Expand" xml:space="preserve"><value>Expand list</value></data>
   <data name="Common.Area.Pending" xml:space="preserve"><value>{0} pending</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Common.Name" xml:space="preserve"><value>Name</value></data>
@@ -109,6 +107,8 @@
   <data name="Common.Type" xml:space="preserve"><value>Type</value></data>
   <data name="Common.Environment" xml:space="preserve"><value>Environment</value></data>
   <data name="Common.Error" xml:space="preserve"><value>Error: </value></data>
+  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Collapse list</value></data>
+  <data name="Common.Pane.Expand" xml:space="preserve"><value>Expand list</value></data>
   <data name="Vault.List.Title" xml:space="preserve"><value>Your vaults</value></data>
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Team vaults belong to the tenant and are shared with people via grants. You see the ones you own or were given access to. Sharing a vault lets a colleague read or edit its items.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Personal vaults are yours alone — nobody else can see them. Use them for your own logins, notes and secrets.</value></data>
@@ -1439,6 +1439,12 @@
   <data name="Start.DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
   <data name="Start.OneDayLeft" xml:space="preserve"><value>1 day left</value></data>
   <data name="Start.Overdue" xml:space="preserve"><value>overdue</value></data>
+  <data name="Start.Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="Start.ByTime" xml:space="preserve"><value>Group by time</value></data>
+  <data name="Start.ByPlace" xml:space="preserve"><value>Group by vault and application</value></data>
+  <data name="Start.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Start.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Start.Earlier" xml:space="preserve"><value>Earlier</value></data>
   <data name="Start.Fact.Vaults" xml:space="preserve"><value>Vaults: {0} · entries: {1}</value></data>
   <data name="Start.Fact.Applications" xml:space="preserve"><value>Created: {0}</value></data>
   <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Active: {0}</value></data>

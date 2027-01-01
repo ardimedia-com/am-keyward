@@ -9,11 +9,14 @@
 @inject IStringLocalizer<SharedResource> Loc
 @inject KeywardUiOptions KeywardOptions
 @inject ILogger<Start> Logger
+@inject KeywardBrowserStorage Storage
+@inject BrowserTimeService Time
+@implements IDisposable
 
 <PageTitle>@KeywardOptions.ProductName</PageTitle>
 
-@* The start page (decision T3519 A): a tile per section, what was used last, what runs out soon, and the management pages
-   small at the end. Names and dates only — opening something is one click, and that is what the audit trail records. *@
+@* The start page (decisions T3519 A, T3557): the sections beside the management pages, below them what runs out soon beside
+   what was used last — grouped by vault and application, or by time. On a phone the management pages come last. Names and dates only — opening something is one click, and that is what the audit trail records. *@
 <KeywardUi>
     <KeywardPageHeader Section="KeywardSection.Start" />
 
@@ -28,47 +31,43 @@
             <div class="notice notice-error" role="alert">@error</div>
         }
 
-        <nav class="start-tiles" aria-label="@Loc["Head.Sections"]">
-            @foreach (var section in offer.Work)
+        <div class="start-grid">
+            <nav class="card start-card start-sections" aria-labelledby="start-sections-title">
+                <h2 class="start-heading" id="start-sections-title"><KeywardIcon Name="layers" Size="18" />@Loc["Start.Sections"]</h2>
+                <div class="start-tiles">
+                    @foreach (var section in offer.Work)
+                    {
+                        <a class="start-tile" href="@section.Route()">
+                            <span class="start-tile-icon"><KeywardIcon Name="@section.Icon()" Size="20" /></span>
+                            <span class="start-tile-text">
+                                <span class="start-tile-title">@Loc[section.LabelKey()]</span>
+                                <span class="start-tile-fact">@Fact(section)</span>
+                            </span>
+                        </a>
+                    }
+                </div>
+            </nav>
+
+            @if (offer.Management.Count + offer.ManagementLinks.Count > 0)
             {
-                <a class="start-tile" href="@section.Route()">
-                    <span class="start-tile-icon"><KeywardIcon Name="@section.Icon()" Size="22" /></span>
-                    <span class="start-tile-text">
-                        <span class="start-tile-title">@Loc[section.LabelKey()]</span>
-                        <span class="start-tile-fact">@Fact(section)</span>
-                    </span>
-                </a>
+                <nav class="card start-card start-management" aria-labelledby="start-management-title">
+                    <h2 class="start-heading" id="start-management-title"><KeywardIcon Name="settings" Size="18" />@Loc["Nav.Group.Admin"]</h2>
+                    <div class="start-tiles">
+                        @foreach (var section in offer.Management)
+                        {
+                            @ManagementTile(section.Route(), section.Icon(), Loc[section.LabelKey()])
+                        }
+                        @foreach (var link in offer.ManagementLinks)
+                        {
+                            @ManagementTile(link.Href, link.Icon, link.Title())
+                        }
+                    </div>
+                </nav>
             }
-        </nav>
 
-        @if (data is { } start)
-        {
-            <div class="start-lists">
-                <section class="card start-card">
-                    <h2 class="start-heading"><KeywardIcon Name="history" Size="18" />@Loc["Start.Recent"]</h2>
-                    @if (Recent(start).ToList() is { Count: > 0 } recent)
-                    {
-                        <div class="list-rows">
-                            @foreach (var entry in recent)
-                            {
-                                <a class="start-row" href="@Link(entry)">
-                                    <KeywardIcon Name="@(entry.ItemType is { } type ? VaultItemLook.Icon(type) : "key")" Size="17" />
-                                    <span class="start-row-text">
-                                        <span class="start-row-name">@entry.Name</span>
-                                        <span class="start-row-place">@entry.Container</span>
-                                    </span>
-                                    <span class="start-row-when"><LocalTime Utc="entry.UsedAt" Format="dd.MM. HH:mm" /></span>
-                                </a>
-                            }
-                        </div>
-                    }
-                    else
-                    {
-                        <p class="muted">@Loc["Start.Recent.Empty"]</p>
-                    }
-                </section>
-
-                <section class="card start-card">
+            @if (data is { } start)
+            {
+                <section class="card start-card start-list">
                     <h2 class="start-heading"><KeywardIcon Name="bell" Size="18" />@Loc["Start.Attention"]</h2>
                     @if (Attention(start).ToList() is { Count: > 0 } attention)
                     {
@@ -92,27 +91,60 @@
                         <p class="muted">@Loc["Start.Attention.Empty", IStartPageService.AttentionDays]</p>
                     }
                 </section>
-            </div>
-        }
-        else if (error is null)
-        {
-            <p class="muted">@Loc["Common.Loading"]</p>
-        }
 
-        @if (offer.Management.Count + offer.ManagementLinks.Count > 0)
-        {
-            <nav class="start-management" aria-label="@Loc["Nav.Group.Admin"]">
-                <h2 class="start-management-title">@Loc["Nav.Group.Admin"]</h2>
-                @foreach (var section in offer.Management)
-                {
-                    <a class="btn btn-ghost btn-sm" href="@section.Route()"><KeywardIcon Name="@section.Icon()" />@Loc[section.LabelKey()]</a>
-                }
-                @foreach (var link in offer.ManagementLinks)
-                {
-                    <a class="btn btn-ghost btn-sm" href="@link.Href"><KeywardIcon Name="@link.Icon" />@link.Title()</a>
-                }
-            </nav>
-        }
+                <section class="card start-card start-list">
+                    <div class="start-heading-row">
+                        <h2 class="start-heading"><KeywardIcon Name="history" Size="18" />@Loc["Start.Recent"]</h2>
+                        @if (start.Recent.Count > 0)
+                        {
+                            string switchLabel = recentByTime ? Loc["Start.ByPlace"] : Loc["Start.ByTime"];
+                            <button type="button" class="icon-btn start-switch" title="@switchLabel" aria-label="@switchLabel" @onclick="SwitchRecentAsync"><KeywardIcon Name="@(recentByTime ? "folder" : "calendar-clock")" Size="18" /></button>
+                        }
+                    </div>
+                    @if (RecentGroups(start).ToList() is { Count: > 0 } groups)
+                    {
+                        @foreach (var group in groups)
+                        {
+                            <div class="list-rows start-group">
+                                <h3 class="start-group-title">
+                                    @if (group.Icon is not null)
+                                    {
+                                        <KeywardIcon Name="@group.Icon" Size="15" />
+                                    }
+                                    <span class="start-group-name">@group.Title</span>
+                                    @if (group.Kind is not null)
+                                    {
+                                        <span class="start-group-kind">@group.Kind</span>
+                                    }
+                                </h3>
+                                @foreach (var entry in group.Entries)
+                                {
+                                    <a class="start-row" href="@Link(entry)">
+                                        <KeywardIcon Name="@(entry.ItemType is { } type ? VaultItemLook.Icon(type) : "key")" Size="17" />
+                                        <span class="start-row-line">
+                                            <span class="start-row-name">@entry.Name</span>
+                                            @if (recentByTime)
+                                            {
+                                                <span class="start-row-place">@entry.Container</span>
+                                            }
+                                        </span>
+                                        <span class="start-row-when"><LocalTime Utc="entry.UsedAt" Format="@group.TimeFormat" /></span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="muted">@Loc["Start.Recent.Empty"]</p>
+                    }
+                </section>
+            }
+            else if (error is null)
+            {
+                <p class="muted">@Loc["Common.Loading"]</p>
+            }
+        </div>
     }
 </KeywardUi>
 
@@ -121,6 +153,9 @@
     private KeywardOffer offer = KeywardOffer.Nothing;
     private StartPageData? data;
     private string? error;
+    private bool recentByTime; // remembered per browser
+
+    private const string RecentByTimeKey = "am-keyward.start-recent-by-time";
 
     protected override async Task OnInitializedAsync()
     {
@@ -130,10 +165,12 @@
             return;
         }
 
+        Time.Changed += OnTimeZoneResolved;
         try
         {
             offer = await Navigation.LoadAsync();
             StateHasChanged(); // the tiles work before the numbers are there
+            recentByTime = await Storage.ReadStateAsync(RecentByTimeKey) ?? false;
             data = await StartPage.GetAsync(userId, Workspace.TenantId);
         }
         catch (Exception ex)
@@ -141,6 +178,47 @@
             error = UserFacingError.Describe(ex, Loc, Logger);
         }
     }
+
+    public void Dispose() => Time.Changed -= OnTimeZoneResolved;
+
+    // «Today» is the viewer's day, known once the browser has told its time zone.
+    private void OnTimeZoneResolved() => InvokeAsync(StateHasChanged);
+
+    private Task SwitchRecentAsync()
+    {
+        recentByTime = !recentByTime;
+        return Storage.WriteFlagAsync(RecentByTimeKey, recentByTime);
+    }
+
+    private sealed record RecentGroup(string Title, string? Icon, string? Kind, string TimeFormat, IReadOnlyList<RecentEntry> Entries);
+
+    // Newest first in both: GroupBy keeps the order in which the groups and their entries appear.
+    private IEnumerable<RecentGroup> RecentGroups(StartPageData start)
+    {
+        if (recentByTime)
+        {
+            var today = Time.ToLocal(DateTimeOffset.UtcNow).Date;
+            return Recent(start)
+                .GroupBy(r => Math.Clamp((today - Time.ToLocal(r.UsedAt).Date).Days, 0, 2))
+                .Select(g => new RecentGroup(
+                    Loc[g.Key switch { 0 => "Start.Today", 1 => "Start.Yesterday", _ => "Start.Earlier" }], null, null,
+                    g.Key < 2 ? "HH:mm" : "dd.MM. HH:mm", [.. g]));
+        }
+
+        return Recent(start)
+            .GroupBy(r => r.VaultId ?? r.ApplicationId)
+            .Select(g => g.First().Kind == RecentEntryKind.VaultItem
+                ? new RecentGroup(g.First().Container, "lock", Loc["Audit.Resource.Vault"], "dd.MM. HH:mm", [.. g])
+                : new RecentGroup(g.First().Container, "package", Loc["App.Search.Field.Application"], "dd.MM. HH:mm", [.. g]));
+    }
+
+    private RenderFragment ManagementTile(string href, string icon, string title) => __builder =>
+    {
+        <a class="start-tile" href="@href">
+            <span class="start-tile-icon"><KeywardIcon Name="@icon" Size="17" /></span>
+            <span class="start-tile-title">@title</span>
+        </a>
+    };
 
     private string Fact(KeywardSection section) => section switch
     {

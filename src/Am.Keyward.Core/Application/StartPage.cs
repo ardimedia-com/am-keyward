@@ -26,7 +26,8 @@ public sealed record RecentEntry(
     DateTimeOffset UsedAt,
     ItemType? ItemType = null,
     Guid? PublicId = null,
-    Guid? ApplicationId = null);
+    Guid? ApplicationId = null,
+    Guid? VaultId = null);
 
 /// <summary>What an <see cref="AttentionEntry"/> is about.</summary>
 public enum AttentionKind

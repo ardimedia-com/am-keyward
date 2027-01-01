@@ -100,8 +100,6 @@
   <data name="Common.Rename" xml:space="preserve"><value>Renommer</value></data>
   <data name="Common.Reveal" xml:space="preserve"><value>Révéler</value></data>
   <data name="Common.Hide" xml:space="preserve"><value>Masquer</value></data>
-  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Réduire la liste</value></data>
-  <data name="Common.Pane.Expand" xml:space="preserve"><value>Développer la liste</value></data>
   <data name="Common.Area.Pending" xml:space="preserve"><value>{0} en attente</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Oui</value></data>
   <data name="Common.Name" xml:space="preserve"><value>Nom</value></data>
@@ -109,6 +107,8 @@
   <data name="Common.Type" xml:space="preserve"><value>Type</value></data>
   <data name="Common.Environment" xml:space="preserve"><value>Environnement</value></data>
   <data name="Common.Error" xml:space="preserve"><value>Erreur : </value></data>
+  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Réduire la liste</value></data>
+  <data name="Common.Pane.Expand" xml:space="preserve"><value>Développer la liste</value></data>
   <data name="Vault.List.Title" xml:space="preserve"><value>Vos coffres</value></data>
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Les coffres d'équipe appartiennent au locataire et sont partagés avec des personnes via des autorisations. Vous voyez ceux que vous possédez ou auxquels on vous a donné accès. Partager un coffre permet à un collègue de lire ou de modifier ses éléments.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Les coffres personnels n'appartiennent qu'à vous — personne d'autre ne peut les voir. Utilisez-les pour vos propres identifiants, notes et secrets.</value></data>
@@ -1315,6 +1315,12 @@
   <data name="Start.DaysLeft" xml:space="preserve"><value>encore {0} jours</value></data>
   <data name="Start.OneDayLeft" xml:space="preserve"><value>encore 1 jour</value></data>
   <data name="Start.Overdue" xml:space="preserve"><value>en retard</value></data>
+  <data name="Start.Sections" xml:space="preserve"><value>Espaces</value></data>
+  <data name="Start.ByTime" xml:space="preserve"><value>Grouper par date</value></data>
+  <data name="Start.ByPlace" xml:space="preserve"><value>Grouper par coffre et application</value></data>
+  <data name="Start.Today" xml:space="preserve"><value>Aujourd’hui</value></data>
+  <data name="Start.Yesterday" xml:space="preserve"><value>Hier</value></data>
+  <data name="Start.Earlier" xml:space="preserve"><value>Plus tôt</value></data>
   <data name="Start.Fact.Vaults" xml:space="preserve"><value>Coffres : {0} · entrées : {1}</value></data>
   <data name="Start.Fact.Applications" xml:space="preserve"><value>Créées : {0}</value></data>
   <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Actifs : {0}</value></data>

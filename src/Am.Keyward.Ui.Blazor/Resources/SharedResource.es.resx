@@ -100,8 +100,6 @@
   <data name="Common.Rename" xml:space="preserve"><value>Cambiar nombre</value></data>
   <data name="Common.Reveal" xml:space="preserve"><value>Mostrar</value></data>
   <data name="Common.Hide" xml:space="preserve"><value>Ocultar</value></data>
-  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Contraer la lista</value></data>
-  <data name="Common.Pane.Expand" xml:space="preserve"><value>Expandir la lista</value></data>
   <data name="Common.Area.Pending" xml:space="preserve"><value>{0} pendiente(s)</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Sí</value></data>
   <data name="Common.Name" xml:space="preserve"><value>Nombre</value></data>
@@ -109,6 +107,8 @@
   <data name="Common.Type" xml:space="preserve"><value>Tipo</value></data>
   <data name="Common.Environment" xml:space="preserve"><value>Entorno</value></data>
   <data name="Common.Error" xml:space="preserve"><value>Error: </value></data>
+  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Contraer la lista</value></data>
+  <data name="Common.Pane.Expand" xml:space="preserve"><value>Expandir la lista</value></data>
   <data name="Vault.List.Title" xml:space="preserve"><value>Tus bóvedas</value></data>
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Las bóvedas de equipo pertenecen al inquilino y se comparten con personas mediante permisos. Ves las que posees o a las que te han dado acceso. Compartir una bóveda permite a un colega leer o editar sus elementos.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Las bóvedas personales son solo tuyas — nadie más puede verlas. Úsalas para tus propios inicios de sesión, notas y secretos.</value></data>
@@ -1315,6 +1315,12 @@
   <data name="Start.DaysLeft" xml:space="preserve"><value>quedan {0} días</value></data>
   <data name="Start.OneDayLeft" xml:space="preserve"><value>queda 1 día</value></data>
   <data name="Start.Overdue" xml:space="preserve"><value>vencido</value></data>
+  <data name="Start.Sections" xml:space="preserve"><value>Áreas</value></data>
+  <data name="Start.ByTime" xml:space="preserve"><value>Agrupar por fecha</value></data>
+  <data name="Start.ByPlace" xml:space="preserve"><value>Agrupar por bóveda y aplicación</value></data>
+  <data name="Start.Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="Start.Yesterday" xml:space="preserve"><value>Ayer</value></data>
+  <data name="Start.Earlier" xml:space="preserve"><value>Antes</value></data>
   <data name="Start.Fact.Vaults" xml:space="preserve"><value>Cajas fuertes: {0} · entradas: {1}</value></data>
   <data name="Start.Fact.Applications" xml:space="preserve"><value>Creadas: {0}</value></data>
   <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Activos: {0}</value></data>

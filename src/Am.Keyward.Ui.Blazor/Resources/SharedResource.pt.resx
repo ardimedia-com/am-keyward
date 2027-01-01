@@ -100,8 +100,6 @@
   <data name="Common.Rename" xml:space="preserve"><value>Mudar o nome</value></data>
   <data name="Common.Reveal" xml:space="preserve"><value>Mostrar</value></data>
   <data name="Common.Hide" xml:space="preserve"><value>Ocultar</value></data>
-  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Recolher a lista</value></data>
-  <data name="Common.Pane.Expand" xml:space="preserve"><value>Expandir a lista</value></data>
   <data name="Common.Area.Pending" xml:space="preserve"><value>{0} pendente(s)</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Sim</value></data>
   <data name="Common.Name" xml:space="preserve"><value>Nome</value></data>
@@ -109,6 +107,8 @@
   <data name="Common.Type" xml:space="preserve"><value>Tipo</value></data>
   <data name="Common.Environment" xml:space="preserve"><value>Ambiente</value></data>
   <data name="Common.Error" xml:space="preserve"><value>Erro: </value></data>
+  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Recolher a lista</value></data>
+  <data name="Common.Pane.Expand" xml:space="preserve"><value>Expandir a lista</value></data>
   <data name="Vault.List.Title" xml:space="preserve"><value>Os seus cofres</value></data>
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Os cofres da equipa pertencem ao inquilino e são partilhados com pessoas através de permissões. Vê aqueles que possui ou aos quais lhe foi concedido acesso. Partilhar um cofre permite que um colega leia ou edite os respetivos itens.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Os cofres pessoais são só seus — mais ninguém os pode ver. Utilize-os para os seus próprios inícios de sessão, notas e segredos.</value></data>
@@ -1315,6 +1315,12 @@
   <data name="Start.DaysLeft" xml:space="preserve"><value>faltam {0} dias</value></data>
   <data name="Start.OneDayLeft" xml:space="preserve"><value>falta 1 dia</value></data>
   <data name="Start.Overdue" xml:space="preserve"><value>em atraso</value></data>
+  <data name="Start.Sections" xml:space="preserve"><value>Áreas</value></data>
+  <data name="Start.ByTime" xml:space="preserve"><value>Agrupar por data</value></data>
+  <data name="Start.ByPlace" xml:space="preserve"><value>Agrupar por cofre e aplicação</value></data>
+  <data name="Start.Today" xml:space="preserve"><value>Hoje</value></data>
+  <data name="Start.Yesterday" xml:space="preserve"><value>Ontem</value></data>
+  <data name="Start.Earlier" xml:space="preserve"><value>Antes</value></data>
   <data name="Start.Fact.Vaults" xml:space="preserve"><value>Cofres: {0} · entradas: {1}</value></data>
   <data name="Start.Fact.Applications" xml:space="preserve"><value>Criadas: {0}</value></data>
   <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Ativos: {0}</value></data>

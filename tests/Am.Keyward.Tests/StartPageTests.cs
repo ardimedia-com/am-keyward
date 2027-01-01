@@ -88,6 +88,7 @@ public class StartPageTests
         CollectionAssert.AreEqual(new[] { "Firewall", "Library" }, start.Recent.Select(r => r.Name).ToList());
         CollectionAssert.AreEqual(new[] { "IT", "Private" }, start.Recent.Select(r => r.Container).ToList());
         Assert.IsTrue(start.Recent.All(r => r.Kind == RecentEntryKind.VaultItem && r.PublicId is not null));
+        Assert.AreEqual(w.TeamVaultId, start.Recent[0].VaultId);
         Assert.AreEqual(ItemType.Login, start.Recent[0].ItemType);
         Assert.AreEqual(2, start.VaultCount);
         Assert.AreEqual(3, start.EntryCount);

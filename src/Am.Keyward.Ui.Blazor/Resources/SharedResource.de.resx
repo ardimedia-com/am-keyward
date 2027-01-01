@@ -100,8 +100,6 @@
   <data name="Common.Rename" xml:space="preserve"><value>Umbenennen</value></data>
   <data name="Common.Reveal" xml:space="preserve"><value>Anzeigen</value></data>
   <data name="Common.Hide" xml:space="preserve"><value>Verbergen</value></data>
-  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Liste einklappen</value></data>
-  <data name="Common.Pane.Expand" xml:space="preserve"><value>Liste ausklappen</value></data>
   <data name="Common.Area.Pending" xml:space="preserve"><value>{0} offen</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Ja</value></data>
   <data name="Common.Name" xml:space="preserve"><value>Name</value></data>
@@ -109,6 +107,8 @@
   <data name="Common.Type" xml:space="preserve"><value>Typ</value></data>
   <data name="Common.Environment" xml:space="preserve"><value>Umgebung</value></data>
   <data name="Common.Error" xml:space="preserve"><value>Fehler: </value></data>
+  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Liste einklappen</value></data>
+  <data name="Common.Pane.Expand" xml:space="preserve"><value>Liste ausklappen</value></data>
   <data name="Vault.List.Title" xml:space="preserve"><value>Deine Tresore</value></data>
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Team-Tresore gehören dem Mandanten und werden über Berechtigungen mit Personen geteilt. Du siehst jene, die dir gehören oder auf die dir Zugriff gewährt wurde. Wenn du einen Tresor teilst, kann ein Kollege seine Einträge lesen oder bearbeiten.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Persönliche Tresore gehören nur dir — niemand sonst kann sie sehen. Verwende sie für deine eigenen Logins, Notizen und Secrets.</value></data>
@@ -1439,6 +1439,12 @@
   <data name="Start.DaysLeft" xml:space="preserve"><value>noch {0} Tage</value></data>
   <data name="Start.OneDayLeft" xml:space="preserve"><value>noch 1 Tag</value></data>
   <data name="Start.Overdue" xml:space="preserve"><value>überfällig</value></data>
+  <data name="Start.Sections" xml:space="preserve"><value>Bereiche</value></data>
+  <data name="Start.ByTime" xml:space="preserve"><value>Nach Zeit gruppieren</value></data>
+  <data name="Start.ByPlace" xml:space="preserve"><value>Nach Tresor und Applikation gruppieren</value></data>
+  <data name="Start.Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Start.Yesterday" xml:space="preserve"><value>Gestern</value></data>
+  <data name="Start.Earlier" xml:space="preserve"><value>Früher</value></data>
   <data name="Start.Fact.Vaults" xml:space="preserve"><value>Tresore: {0} · Einträge: {1}</value></data>
   <data name="Start.Fact.Applications" xml:space="preserve"><value>Angelegt: {0}</value></data>
   <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Aktiv: {0}</value></data>

@@ -1,21 +1,48 @@
-/* The start page: tiles, two lists side by side (below each other on a phone), management links. Colours come from the
-   --kw-* tokens; .start-heading carries the card class in front, so it outweighs the shared h2 margins. */
+/* The start page: four cards in two columns (one on a phone). Colours come from the --kw-* tokens; .start-heading carries the
+   card class in front, so it outweighs the shared h2 margins. */
+.start-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.start-grid > .card.start-card {
+    margin: 0;
+}
+
+/* A list is as tall as what it holds; the two cards on top are equally tall. */
+.start-grid > .start-list {
+    align-self: start;
+}
+
+/* Who has nothing to manage gets the sections across the page. */
+.start-sections:not(:has(+ .start-management)) {
+    grid-column: 1 / -1;
+}
+
 .start-tiles {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+}
+
+.start-sections:not(:has(+ .start-management)) > .start-tiles {
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: .75rem;
-    margin-bottom: 1rem;
+}
+
+.start-management > .start-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .start-tiles > a.start-tile {
     display: flex;
     align-items: center;
-    gap: .8rem;
-    padding: 1rem;
+    gap: .7rem;
+    min-height: 3.9rem;
+    padding: .6rem .75rem;
     border: 1px solid var(--kw-border);
     border-radius: var(--kw-radius);
     background: var(--kw-surface);
-    box-shadow: var(--kw-shadow);
     color: var(--kw-text);
     text-decoration: none;
 }
@@ -27,10 +54,17 @@
 
 .start-tile-icon {
     display: inline-flex;
-    padding: .6rem;
+    flex: none;
+    padding: .5rem;
     border-radius: var(--kw-radius);
     background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
     color: var(--kw-primary);
+}
+
+/* Administration is there, but not what one comes for. */
+.start-management .start-tile-icon {
+    background: var(--kw-muted);
+    color: var(--kw-muted-text);
 }
 
 .start-tile-text,
@@ -42,7 +76,10 @@
 }
 
 .start-tile-title {
+    min-width: 0;
     font-weight: 600;
+    overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 .start-tile-fact,
@@ -51,23 +88,82 @@
     font-size: .82rem;
 }
 
-.start-lists {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 1rem;
-}
-
-.start-lists > section.card.start-card {
-    margin: 0;
-}
-
-.card > h2.start-heading {
+.card h2.start-heading {
     display: flex;
     align-items: center;
     gap: .5rem;
     margin: 0 0 .6rem;
     font-size: 1rem;
+}
+
+.start-heading-row {
+    position: relative;
+    padding-right: 2.5rem;
+}
+
+/* Centred on the heading's line whatever its size — a phone makes it bigger — and without making the row taller. */
+.start-heading-row > .icon-btn.start-switch {
+    position: absolute;
+    top: .75rem;
+    right: -.3rem;
+    margin: 0;
+    transform: translateY(-50%);
+}
+
+.start-list > .list-rows.start-group {
+    margin: 0;
+}
+
+.start-list > .start-group + .start-group {
+    margin-top: .7rem;
+}
+
+.start-group > h3.start-group-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    padding: .4rem .8rem;
+    border-bottom: 1px solid var(--kw-border);
+    background: var(--kw-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.start-group-title > ::deep .kw-icon {
+    color: var(--kw-muted-text);
+}
+
+.start-group-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.start-group-kind {
+    margin-left: auto;
+    color: var(--kw-muted-text);
+    font-size: .8rem;
+    font-weight: 400;
+}
+
+/* Name and place on one line. */
+.start-row-line {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.start-row-line > .start-row-name {
+    flex: 0 1 auto;
+}
+
+.start-row-line > .start-row-place {
+    flex: 0 2 auto;
 }
 
 .card.start-card p {
@@ -118,34 +214,24 @@
     font-size: .8rem;
 }
 
-.start-management {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem;
-    margin-top: 1.25rem;
-}
-
-.start-management > h2.start-management-title {
-    margin: 0 .4rem 0 0;
-    color: var(--kw-muted-text);
-    font-size: .85rem;
-    font-weight: 600;
-}
-
 @media (max-width: 860px) {
-    .start-tiles {
+    .start-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .8rem;
+    }
+
+    .start-grid > .start-management {
+        order: 1;
+    }
+
+    .start-sections > .start-tiles,
+    .start-management > .start-tiles {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .start-tiles > a.start-tile {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: .6rem;
-        padding: .85rem;
-    }
-
-    .start-lists {
-        grid-template-columns: minmax(0, 1fr);
+        gap: .5rem;
+        padding: .5rem;
+        font-size: .9rem;
     }
 }

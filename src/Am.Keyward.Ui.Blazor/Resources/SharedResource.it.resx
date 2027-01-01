@@ -100,8 +100,6 @@
   <data name="Common.Rename" xml:space="preserve"><value>Rinomina</value></data>
   <data name="Common.Reveal" xml:space="preserve"><value>Mostra</value></data>
   <data name="Common.Hide" xml:space="preserve"><value>Nascondi</value></data>
-  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Comprimi l'elenco</value></data>
-  <data name="Common.Pane.Expand" xml:space="preserve"><value>Espandi l'elenco</value></data>
   <data name="Common.Area.Pending" xml:space="preserve"><value>{0} in sospeso</value></data>
   <data name="Common.Yes" xml:space="preserve"><value>Sì</value></data>
   <data name="Common.Name" xml:space="preserve"><value>Nome</value></data>
@@ -109,6 +107,8 @@
   <data name="Common.Type" xml:space="preserve"><value>Tipo</value></data>
   <data name="Common.Environment" xml:space="preserve"><value>Ambiente</value></data>
   <data name="Common.Error" xml:space="preserve"><value>Errore: </value></data>
+  <data name="Common.Pane.Collapse" xml:space="preserve"><value>Comprimi l'elenco</value></data>
+  <data name="Common.Pane.Expand" xml:space="preserve"><value>Espandi l'elenco</value></data>
   <data name="Vault.List.Title" xml:space="preserve"><value>Le tue casseforti</value></data>
   <data name="Vault.List.DescTeam" xml:space="preserve"><value>Le casseforti del team appartengono al tenant e vengono condivise con le persone tramite autorizzazioni. Vedi quelle di cui sei proprietario o a cui ti è stato dato accesso. Condividere una cassaforte consente a un collega di leggere o modificare i suoi elementi.</value></data>
   <data name="Vault.List.DescPersonal" xml:space="preserve"><value>Le casseforti personali sono solo tue — nessun altro può vederle. Usale per i tuoi accessi, note e segreti.</value></data>
@@ -1315,6 +1315,12 @@
   <data name="Start.DaysLeft" xml:space="preserve"><value>ancora {0} giorni</value></data>
   <data name="Start.OneDayLeft" xml:space="preserve"><value>ancora 1 giorno</value></data>
   <data name="Start.Overdue" xml:space="preserve"><value>scaduto</value></data>
+  <data name="Start.Sections" xml:space="preserve"><value>Aree</value></data>
+  <data name="Start.ByTime" xml:space="preserve"><value>Raggruppa per data</value></data>
+  <data name="Start.ByPlace" xml:space="preserve"><value>Raggruppa per cassaforte e applicazione</value></data>
+  <data name="Start.Today" xml:space="preserve"><value>Oggi</value></data>
+  <data name="Start.Yesterday" xml:space="preserve"><value>Ieri</value></data>
+  <data name="Start.Earlier" xml:space="preserve"><value>Prima</value></data>
   <data name="Start.Fact.Vaults" xml:space="preserve"><value>Casseforti: {0} · voci: {1}</value></data>
   <data name="Start.Fact.Applications" xml:space="preserve"><value>Create: {0}</value></data>
   <data name="Start.Fact.AgentTokens" xml:space="preserve"><value>Attivi: {0}</value></data>
