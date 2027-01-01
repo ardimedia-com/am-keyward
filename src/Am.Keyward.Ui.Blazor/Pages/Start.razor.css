@@ -58,7 +58,7 @@
     padding: .5rem;
     border-radius: var(--kw-radius);
     background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
-    color: var(--kw-primary);
+    color: var(--kw-primary-text);
 }
 
 /* Administration is there, but not what one comes for. */

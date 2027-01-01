@@ -156,7 +156,7 @@
     padding: 0 .3rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--kw-primary, #2563eb) 14%, transparent);
-    color: var(--kw-primary, #2563eb);
+    color: var(--kw-primary-text, #2563eb);
     font-size: .7rem;
     font-weight: 600;
 }

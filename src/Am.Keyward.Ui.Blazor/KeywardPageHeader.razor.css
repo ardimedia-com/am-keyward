@@ -51,7 +51,7 @@
 
 .kw-head .kw-trail a.kw-crumb:hover,
 .kw-head .kw-trail button.kw-crumb:hover {
-    color: var(--kw-primary);
+    color: var(--kw-primary-text);
     text-decoration: none;
 }
 
@@ -91,7 +91,7 @@
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.4;
-    color: var(--kw-primary);
+    color: var(--kw-primary-text);
 }
 
 .kw-head h1.kw-section:not(:has(button)),
@@ -208,7 +208,7 @@
 .kw-head .kw-menu a.active,
 .kw-head .kw-menu button.active {
     background: color-mix(in srgb, var(--kw-primary) 10%, transparent);
-    color: var(--kw-primary);
+    color: var(--kw-primary-text);
 }
 
 .kw-crumb-anchor > .kw-menu {

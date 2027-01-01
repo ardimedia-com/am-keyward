@@ -12,5 +12,5 @@
 }
 
 .totp-left.ending {
-    color: var(--kw-warning);
+    color: var(--kw-warning-text);
 }

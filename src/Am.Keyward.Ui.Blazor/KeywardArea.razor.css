@@ -99,19 +99,19 @@
 
 .kw-area-notice-success {
     background: color-mix(in srgb, var(--kw-success, #15803d) 12%, transparent);
-    color: var(--kw-success, #15803d);
+    color: var(--kw-success-text, #15803d);
     border-color: color-mix(in srgb, var(--kw-success, #15803d) 30%, transparent);
 }
 
 .kw-area-notice-warning {
     background: color-mix(in srgb, var(--kw-warning, #b45309) 14%, transparent);
-    color: var(--kw-warning, #b45309);
+    color: var(--kw-warning-text, #b45309);
     border-color: color-mix(in srgb, var(--kw-warning, #b45309) 30%, transparent);
 }
 
 .kw-area-notice-danger {
     background: color-mix(in srgb, var(--kw-danger, #b91c1c) 12%, transparent);
-    color: var(--kw-danger, #b91c1c);
+    color: var(--kw-danger-text, #b91c1c);
     border-color: color-mix(in srgb, var(--kw-danger, #b91c1c) 30%, transparent);
 }
 

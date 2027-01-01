@@ -218,7 +218,7 @@
 }
 
 .status-active {
-    color: var(--kw-success);
+    color: var(--kw-success-text);
 }
 
 .status-inactive {
@@ -258,7 +258,7 @@
     align-items: flex-start;
     gap: .4rem;
     margin: 0;
-    color: var(--kw-warning);
+    color: var(--kw-warning-text);
     font-size: .85rem;
     font-weight: 500;
     overflow-wrap: anywhere;

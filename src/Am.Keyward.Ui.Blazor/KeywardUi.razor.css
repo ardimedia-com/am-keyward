@@ -26,7 +26,7 @@
     --kw-surface: var(--card, #ffffff);
     --kw-muted: var(--muted, #f1f3f5);
     --kw-text: var(--foreground, #1c2024);
-    --kw-muted-text: var(--muted-foreground, #6b7280);
+    --kw-muted-text: color-mix(in oklab, var(--muted-foreground, #6b7280) 85%, var(--kw-text));
     --kw-border: var(--border, #e3e6ea);
 
     --kw-primary: var(--primary, #4f46e5);
@@ -37,6 +37,14 @@
     --kw-danger: var(--destructive, #b91c1c);
     --kw-warning: var(--warning, #b45309);
     --kw-info: var(--info, #0369a1);
+
+    /* The same colours as small text, often on a tint of themselves. A theme's accent is made for a filled button; as text
+       it can be too pale, so it takes some of the text colour: darker in the light mode, lighter in the dark one. */
+    --kw-primary-text: color-mix(in oklab, var(--kw-primary) 75%, var(--kw-text));
+    --kw-success-text: color-mix(in oklab, var(--kw-success) 82%, var(--kw-text));
+    --kw-danger-text: color-mix(in oklab, var(--kw-danger) 82%, var(--kw-text));
+    --kw-warning-text: color-mix(in oklab, var(--kw-warning) 82%, var(--kw-text));
+    --kw-info-text: color-mix(in oklab, var(--kw-info) 82%, var(--kw-text));
 
     /* Whose vault it is. Keyward's own pair, not taken from the host: a theme's accent can be any colour, and these two
        must always differ from each other. */
@@ -63,7 +71,7 @@
     --kw-surface: var(--card, #1a1f27);
     --kw-muted: var(--muted, #242b35);
     --kw-text: var(--foreground, #e7eaee);
-    --kw-muted-text: var(--muted-foreground, #98a1ad);
+    --kw-muted-text: color-mix(in oklab, var(--muted-foreground, #98a1ad) 85%, var(--kw-text));
     --kw-border: var(--border, #2d3541);
 
     --kw-primary: var(--primary, #6366f1);
@@ -110,7 +118,7 @@
 .keyward-ui ::deep h3 { font-size: 1rem; font-weight: 600; }
 .keyward-ui ::deep h1:focus, .keyward-ui ::deep h1:focus-visible { outline: none; }
 
-.keyward-ui ::deep a { color: var(--kw-primary); text-decoration: none; }
+.keyward-ui ::deep a { color: var(--kw-primary-text); text-decoration: none; }
 .keyward-ui ::deep a:hover { text-decoration: underline; }
 
 .keyward-ui ::deep code {
@@ -243,7 +251,7 @@
 .keyward-ui ::deep .btn-danger,
 .keyward-ui ::deep button.btn-danger {
     background: transparent;
-    color: var(--kw-danger);
+    color: var(--kw-danger-text);
     border: 1px solid color-mix(in srgb, var(--kw-danger) 35%, transparent);
 }
 .keyward-ui ::deep .btn-danger:hover,
@@ -300,7 +308,7 @@
 .keyward-ui ::deep .stack { display: flex; flex-direction: column; gap: .6rem; }
 .keyward-ui ::deep .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .keyward-ui ::deep .form-narrow { max-width: 28rem; }
-.keyward-ui ::deep .validation-message, .keyward-ui ::deep .field-validation-error { color: var(--kw-danger); font-size: .8rem; }
+.keyward-ui ::deep .validation-message, .keyward-ui ::deep .field-validation-error { color: var(--kw-danger-text); font-size: .8rem; }
 
 /* Cards / panels */
 .keyward-ui ::deep .card {
@@ -391,12 +399,12 @@
     cursor: pointer;
 }
 .keyward-ui ::deep button.kw-env-note:hover { background: none; text-decoration: underline; }
-.keyward-ui ::deep .kw-env-note-empty { font-style: italic; opacity: .7; }
+.keyward-ui ::deep .kw-env-note-empty { font-style: italic; }
 
 /* Rotation state chips — quiet until the value actually needs attention. */
 .keyward-ui ::deep .kw-rot-ok { color: var(--kw-muted-text); }
-.keyward-ui ::deep .kw-rot-due { color: var(--kw-warning); font-weight: 600; }
-.keyward-ui ::deep .kw-rot-overdue { color: var(--kw-danger); font-weight: 600; }
+.keyward-ui ::deep .kw-rot-due { color: var(--kw-warning-text); font-weight: 600; }
+.keyward-ui ::deep .kw-rot-overdue { color: var(--kw-danger-text); font-weight: 600; }
 
 /* Badges */
 .keyward-ui ::deep .badge {
@@ -411,14 +419,14 @@
     color: var(--kw-muted-text);
     border: 1px solid var(--kw-border);
 }
-.keyward-ui ::deep .badge-success { background: color-mix(in srgb, var(--kw-success) 12%, transparent); color: var(--kw-success); border-color: color-mix(in srgb, var(--kw-success) 30%, transparent); }
-.keyward-ui ::deep .badge-danger  { background: color-mix(in srgb, var(--kw-danger) 12%, transparent);  color: var(--kw-danger);  border-color: color-mix(in srgb, var(--kw-danger) 30%, transparent); }
-.keyward-ui ::deep .badge-warning { background: color-mix(in srgb, var(--kw-warning) 14%, transparent); color: var(--kw-warning); border-color: color-mix(in srgb, var(--kw-warning) 30%, transparent); }
-.keyward-ui ::deep .badge-info    { background: color-mix(in srgb, var(--kw-info) 12%, transparent);    color: var(--kw-info);    border-color: color-mix(in srgb, var(--kw-info) 30%, transparent); }
+.keyward-ui ::deep .badge-success { background: color-mix(in srgb, var(--kw-success) 12%, transparent); color: var(--kw-success-text); border-color: color-mix(in srgb, var(--kw-success) 30%, transparent); }
+.keyward-ui ::deep .badge-danger  { background: color-mix(in srgb, var(--kw-danger) 12%, transparent);  color: var(--kw-danger-text);  border-color: color-mix(in srgb, var(--kw-danger) 30%, transparent); }
+.keyward-ui ::deep .badge-warning { background: color-mix(in srgb, var(--kw-warning) 14%, transparent); color: var(--kw-warning-text); border-color: color-mix(in srgb, var(--kw-warning) 30%, transparent); }
+.keyward-ui ::deep .badge-info    { background: color-mix(in srgb, var(--kw-info) 12%, transparent);    color: var(--kw-info-text);    border-color: color-mix(in srgb, var(--kw-info) 30%, transparent); }
 
 /* Inline notices */
 .keyward-ui ::deep .notice { padding: .6rem .8rem; border-radius: var(--kw-radius); font-size: .85rem; margin: .5rem 0; border: 1px solid var(--kw-border); background: var(--kw-muted); }
-.keyward-ui ::deep .notice-error { background: color-mix(in srgb, var(--kw-danger) 10%, transparent); color: var(--kw-danger); border-color: color-mix(in srgb, var(--kw-danger) 30%, transparent); }
+.keyward-ui ::deep .notice-error { background: color-mix(in srgb, var(--kw-danger) 10%, transparent); color: var(--kw-danger-text); border-color: color-mix(in srgb, var(--kw-danger) 30%, transparent); }
 .keyward-ui ::deep .notice-reveal { background: color-mix(in srgb, var(--kw-primary) 8%, transparent); border-color: color-mix(in srgb, var(--kw-primary) 30%, transparent); }
 
 /* Icons (inline SVG, KeywardIcon) */
@@ -742,7 +750,7 @@
     cursor: pointer;
     flex-shrink: 0;
 }
-.keyward-ui ::deep .icon-btn:hover { background: color-mix(in srgb, var(--kw-primary) 12%, transparent); color: var(--kw-primary); border: none; }
+.keyward-ui ::deep .icon-btn:hover { background: color-mix(in srgb, var(--kw-primary) 12%, transparent); color: var(--kw-primary-text); border: none; }
 
 /* Clickable name-suggestion chips (prefill the create field) */
 .keyward-ui ::deep button.chip {
@@ -757,7 +765,7 @@
 .keyward-ui ::deep button.chip:hover {
     background: var(--kw-muted);
     border-color: var(--kw-primary);
-    color: var(--kw-primary);
+    color: var(--kw-primary-text);
 }
 
 /* Friendly empty state */

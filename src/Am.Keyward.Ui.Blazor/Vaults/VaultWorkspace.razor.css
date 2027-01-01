@@ -339,7 +339,7 @@ textarea#kw-item-totp {
 }
 
 .field-error {
-    color: var(--kw-danger);
+    color: var(--kw-danger-text);
 }
 
 /* The item list's heading; two classes, so it outweighs the shared h3 margin of KeywardUi.razor.css. */

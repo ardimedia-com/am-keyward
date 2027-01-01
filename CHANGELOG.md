@@ -5,6 +5,11 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+- Small text in a theme's colour is easier to read: the section in the page head, menus, links, badges, state labels and
+  secondary text take some of the text colour, darker in light mode, lighter in dark mode. Measured on every page in two
+  coloured themes: 4.5:1 or more, except on a filled button, whose two colours both come from the host's theme.
+
 ## [0.44.1-preview] - 2027-01-01
 
 ### Added
