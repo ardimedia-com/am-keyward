@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.43.0-preview] - 2027-01-01
+
 ### Added
 - **Vault, folder, application and group are menus in the page head**, like the section: every other one is two clicks away,
   with its number of entries; a new vault, application or group can be created from there too.
