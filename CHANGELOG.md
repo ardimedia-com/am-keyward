@@ -5,6 +5,18 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+- `--kw-field-border` and `--kw-field-bg`: a host that styles every field by element selectors sets them, so that Keyward's
+  selects and text boxes match the inputs (README, Theming).
+
+### Fixed
+- The values of a key were squeezed on many desktops: the field for a new value showed half a word and a renewal date ran
+  into the next column. Where the five columns do not fit, every environment is now a card with two facts beside each other.
+- A dark bar behind «Add a note» under the mouse, and on a phone after a tap.
+- «Applications» was broken inside the word on the start page of a phone.
+- «Delete…» stood lower than «Save» in the details of a client token.
+- Who may only read a vault was told to create an entry.
+
 ## [0.44.0-preview] - 2027-01-01
 
 ### Added

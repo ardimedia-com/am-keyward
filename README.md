@@ -423,8 +423,12 @@ shadcn design-token contract first — `--background`, `--card`, `--muted`, `--f
 `--border`, `--primary`, `--primary-foreground`, `--destructive`, `--success`, `--warning`, `--info`, `--ring`,
 `--radius`, plus an optional `--primary-hover` — so a host on that contract themes Keyward completely, dark mode
 included; without it Keyward's own palette applies. To restyle only Keyward, redefine the `--kw-*` variables on
-`.keyward-ui`; dark mode / color themes react to `html.dark` / `html[data-theme="…"]` if your host toggles
+`.keyward-ui`. A host that styles every field by element selectors also sets `--kw-field-border` and `--kw-field-bg` on
+an ancestor, so that selects and text boxes match the inputs; dark mode / color themes react to `html.dark` / `html[data-theme="…"]` if your host toggles
 them (see the reference shell's `js/keyward-theme.js`) — with no toggling you get the light default.
+**Spacing:** the host gives the pages their outer padding. Where the page scrolls as one, put the bottom padding on
+`.keyward-ui` and not on the scroll container: a form's action bar sticks to the container's padding edge, and the form
+would show through below it.
 **Navigation contract:** `KeywardNav` ships no styling; the host styles `.nav-link` (a NavLink that is `active` on
 every Keyward page, containing an `svg.kw-icon` and a text `<span>`). The vault/application pages use `<KeywardUi
 Fill="true">`: in a plain layout they render with a normal page scroll; for the pinned header + independently

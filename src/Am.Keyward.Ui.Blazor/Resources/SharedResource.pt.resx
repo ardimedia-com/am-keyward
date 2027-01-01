@@ -649,6 +649,7 @@
   <data name="BreakGlassStatus.Expired" xml:space="preserve"><value>Expirado</value></data>
   <data name="Nav.BreakGlass" xml:space="preserve"><value>Acesso de emergência</value></data>
   <data name="Vault.Items.SelectHint" xml:space="preserve"><value>Escolha uma entrada - ou crie uma nova.</value></data>
+  <data name="Vault.Items.SelectHintReadOnly" xml:space="preserve"><value>Escolha uma entrada.</value></data>
   <data name="App.Tab.Application" xml:space="preserve"><value>Aplicação</value></data>
   <data name="App.Tab.Environments" xml:space="preserve"><value>Ambientes</value></data>
   <data name="App.Tab.Data" xml:space="preserve"><value>Dados</value></data>

@@ -61,6 +61,7 @@ select.kw-expiry {
 }
 
 .row.detail-head {
+    align-items: flex-start;
     justify-content: space-between;
 }
 

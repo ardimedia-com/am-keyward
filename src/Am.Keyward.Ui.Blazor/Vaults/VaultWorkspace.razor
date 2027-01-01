@@ -584,7 +584,7 @@ else
             <div class="card">
                 <div class="empty-state">
                     <KeywardIcon Name="key" Size="28" />
-                    <p>@Loc["Vault.Items.SelectHint"]</p>
+                    <p>@Loc[SelectedCanWrite ? "Vault.Items.SelectHint" : "Vault.Items.SelectHintReadOnly"]</p>
                 </div>
             </div>
         }

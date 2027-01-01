@@ -234,4 +234,10 @@
         padding: .5rem;
         font-size: .9rem;
     }
+
+    /* Two tiles beside each other leave no room for a framed icon: «Applikationen» has to fit in one line. */
+    .start-tiles .start-tile-icon {
+        padding: 0;
+        background: none;
+    }
 }
