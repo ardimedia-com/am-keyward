@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.44.3-preview] - 2027-01-01
+
 ### Changed
 - The version and the introduction of the provisioning report are less pale.
 
