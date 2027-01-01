@@ -47,7 +47,7 @@ else
         {
             <KeywardSearchPane OnOpen="OpenSearchHitAsync" Disabled="@busy" HitOpen="@EntryPaneOpen" />
         }
-        else if (selectedVaultId is null && !(creatingVault && vaults.Count > 0))
+        else if (selectedVaultId is null)
         {
             <KeywardTreePane Title="@Loc["Vault.List.Title"]">
 
@@ -74,38 +74,7 @@ else
                     <KeywardSearchHint />
                 }
             }
-            else if (selectedVaultId is null)
-            {
-                <div class="card">
-                    <h3>@Loc["Vault.CreateCard.Title"]</h3>
-                    @VaultKindSwitch
-                    <p class="muted">@(newVaultForTeam ? Loc["Vault.CreateCard.DescTeam"] : Loc["Vault.CreateCard.DescPersonal"])</p>
-                    <div class="row new-vault">
-                        <input @bind="newVaultName" @bind:event="oninput" placeholder="@(newVaultForTeam ? Loc["Vault.NewNameTeam"] : Loc["Vault.NewNamePersonal"])" aria-label="@(newVaultForTeam ? Loc["Vault.NewNameTeam"] : Loc["Vault.NewNamePersonal"])" />
-                        <button @onclick="CreateVaultAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newVaultName))">@Loc["Vault.Create"]</button>
-                    </div>
-                    <div class="row name-suggestions">
-                        <span class="muted small-label">@Loc["Vault.Suggest.Label"]</span>
-                        @foreach (var suggestion in SuggestedNames)
-                        {
-                            <button class="chip" @onclick="() => newVaultName = suggestion">@suggestion</button>
-                        }
-                    </div>
-                    @if (vaults.Count == 0)
-                    {
-                        <div class="empty-state">
-                            <KeywardIcon Name="@(newVaultForTeam ? "users" : "lock")" Size="28" />
-                            <p>@Loc["Vault.List.Empty"]</p>
-                            <button @onclick="CreateDefaultVaultAsync" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Default.Cta", DefaultVaultName]</button>
-                        </div>
-                    }
-                    else
-                    {
-                        <p class="muted select-hint">@Loc["Vault.SelectHint"]</p>
-                    }
-                </div>
-            }
-            else
+            else if (selectedVaultId is not null)
             {
                 @* ---------- Vault/folder selected: TABBED — «Einträge» (two-pane: list left, entry detail /
                    add form right) / «Tresor-Einstellungen» (the work areas). Bar + content render as ONE
@@ -267,22 +236,16 @@ else
                 @* Folders and import change the vault: for who may write to it. *@
                 @if (SelectedCanWrite)
                 {
-                    <KeywardArea Title="@FoldersTitle" Icon="folder" RememberKey="keyward.vaults.folders">
-                        @if (SelectedFolder is { } current)
-                        {
-                            @* Only the folder the user is on: rename it, add a subfolder, or delete it. *@
+                    @if (SelectedFolder is { } current)
+                    {
+                        @* Only the folder the user is on: rename, move or delete it. New ones are added at the list of entries. *@
+                        <KeywardArea Title="@Loc["Vault.Folders.Properties"]" Icon="folder" RememberKey="keyward.vaults.folders">
+                            <p class="muted">@Loc["Vault.Folders.Desc"]</p>
                             <div class="field folder-field">
                                 <label for="kw-folder-rename">@Loc["Common.Name"]</label>
                                 <span class="row">
                                     <input id="kw-folder-rename" @bind="folderRenameValue" />
                                     <button class="btn-ghost btn-sm" @onclick="() => RenameFolderAsync(current.Id)" disabled="@(busy || string.IsNullOrWhiteSpace(folderRenameValue))">@Loc["Common.Rename"]</button>
-                                </span>
-                            </div>
-                            <div class="field folder-field">
-                                <label for="kw-folder-sub">@Loc["Vault.Folders.NewSub"]</label>
-                                <span class="row">
-                                    <input id="kw-folder-sub" @bind="newFolderName" />
-                                    <button class="btn-ghost btn-sm" @onclick="AddFolderAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newFolderName))">@Loc["Vault.Folders.Add"]</button>
                                 </span>
                             </div>
                             <div class="field folder-field">
@@ -315,16 +278,8 @@ else
                                     <button class="btn-danger btn-sm" @onclick="() => confirmDeleteFolderId = current.Id" disabled="@busy">@Loc["Common.DeleteEllipsis"]</button>
                                 }
                             </div>
-                        }
-                        else
-                        {
-                            <p class="muted">@Loc["Vault.Folders.Desc"]</p>
-                            <div class="row">
-                                <input @bind="newFolderName" placeholder="@(Loc["Vault.Folders.NewName"])" aria-label="@(Loc["Vault.Folders.NewName"])" class="input-narrow" />
-                                <button class="btn-ghost btn-sm" @onclick="AddFolderAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newFolderName))">@Loc["Vault.Folders.Add"]</button>
-                            </div>
-                        }
-                    </KeywardArea>
+                        </KeywardArea>
+                    }
 
                     <KeywardArea Title="@Loc["Vault.Import.Title"]" Icon="upload" RememberKey="keyward.vaults.import">
                         <p class="muted">@Loc["Vault.Import.Desc"]</p>
@@ -405,9 +360,23 @@ else
                 <span class="vault-group-name" id="@labelId">@(team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"])</span>
                 <span class="vault-group-hint">@(team ? Loc["Vault.Group.TeamHint"] : Loc["Vault.Group.PersonalHint"])</span>
             </span>
-            <button type="button" class="vault-group-add" title="@newVaultLabel" aria-label="@newVaultLabel"
-                    @onclick="() => StartNewVault(team)"><KeywardIcon Name="plus" Size="16" /></button>
+            <button type="button" class="vault-group-add" title="@newVaultLabel" aria-label="@newVaultLabel" disabled="@(creatingVault && newVaultForTeam == team)"
+                    @onclick="() => StartNewVault(team)"><KeywardIcon Name="plus" Size="16" />@Loc["Vault.CreateCard.Title"]</button>
         </div>
+        @if (creatingVault && newVaultForTeam == team)
+        {
+            <div class="new-vault">
+                <KeywardInlineAdd @bind-Value="newVaultName" Placeholder="@(team ? Loc["Vault.NewNameTeam"] : Loc["Vault.NewNamePersonal"])" Action="@Loc["Vault.Create"]" Disabled="@busy" OnAdd="CreateVaultAsync" OnCancel="LeaveVault" />
+                <div class="row name-suggestions">
+                    <span class="muted small-label">@Loc["Vault.Suggest.Label"]</span>
+                    @foreach (var suggestion in SuggestedNames(team))
+                    {
+                        <button class="chip" @onclick="() => newVaultName = suggestion">@suggestion</button>
+                    }
+                </div>
+                <p class="muted small-label">@(team ? Loc["Vault.CreateCard.DescTeam"] : Loc["Vault.CreateCard.DescPersonal"])</p>
+            </div>
+        }
         @foreach (var v in group)
         {
             <button class="tree-node" title="@v.Name" @onclick="() => OnVaultClickAsync(v.Id)">
@@ -418,17 +387,13 @@ else
         @if (group.Count == 0)
         {
             <p class="muted tree-group-empty">@Loc["Vault.List.Empty"]</p>
+            @if (vaults!.Count == 0 && !creatingVault)
+            {
+                @* The very first vault in one click, under the first suggested name. *@
+                <button class="btn-ghost btn-sm" @onclick="() => CreateDefaultVaultAsync(team)" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Vault.Default.Cta", SuggestedNames(team)[0]]</button>
+            }
         }
         </section>
-    };
-
-    // Private or team, for the new vault.
-    private RenderFragment VaultKindSwitch => __builder =>
-    {
-        <div class="vault-kind" role="group" aria-label="@Loc["Vault.CreateCard.Title"]">
-            <button type="button" class="@(newVaultForTeam ? null : "active")" aria-pressed="@(newVaultForTeam ? "false" : "true")" @onclick="() => newVaultForTeam = false"><KeywardIcon Name="lock" Size="13" />@Loc["Vault.Group.Personal"]</button>
-            <button type="button" class="@(newVaultForTeam ? "active" : null)" aria-pressed="@(newVaultForTeam ? "true" : "false")" @onclick="() => newVaultForTeam = true"><KeywardIcon Name="users" Size="13" />@Loc["Vault.Group.Team"]</button>
-        </div>
     };
 
     // Move targets — the vaults the user may write to — grouped by owner, so moving into or out of a personal vault is never a surprise.
@@ -507,10 +472,11 @@ else
 
     // forms
     private string newVaultName = "";
-    private bool creatingVault; // «New vault» was asked for: its card shows, also on a phone
+    private bool creatingVault; // «New vault» was asked for: its form shows in the area of its kind
     private string vaultRenameValue = "";
     private bool confirmDeleteVault;
     private string newFolderName = "";
+    private bool addingFolder;
     private string folderRenameValue = "";
     private Guid? confirmDeleteFolderId;
 
@@ -584,7 +550,6 @@ else
     private string ShareTitle => shares is { Count: > 0 } ? $"{Loc["Vault.Share.Title"]} ({shares.Count})" : Loc["Vault.Share.Title"];
 
     // On a folder the area edits THAT folder; on the vault it creates top-level folders.
-    private string FoldersTitle => SelectedFolder is not null ? Loc["Vault.Folders.Properties"] : Loc["Vault.Folders.Title"];
 
     // The list heading: "Vault" or "Vault · Folder".
     private string ContentTitle => SelectedFolder is { } folder ? $"{SelectedVaultName} · {folder.Name}" : SelectedVaultName;
@@ -642,9 +607,16 @@ else
                     {
                         @* Adds to the list, so it sits at the list, not at the open entry. Off while a form is open: a click
                            would drop what was typed. *@
-                        <button class="btn-sm add-entry" @onclick="StartAddItem" disabled="@(busy || itemMode is "add" or "edit")"><KeywardIcon Name="plus" />@Loc["Vault.Items.Add"]</button>
+                        <div class="list-actions">
+                            <button class="btn-ghost btn-sm" title="@Loc["Vault.Folders.Add"]" aria-label="@Loc["Vault.Folders.Add"]" @onclick="StartAddFolder" disabled="@(busy || addingFolder)"><KeywardIcon Name="folder" /><span class="long">@Loc["Vault.Folders.Add"]</span><span class="short">@Loc["Vault.Folders.Title"]</span></button>
+                            <button class="btn-sm add-entry" title="@Loc["Vault.Items.Add"]" aria-label="@Loc["Vault.Items.Add"]" @onclick="StartAddItem" disabled="@(busy || itemMode is "add" or "edit")"><KeywardIcon Name="plus" /><span class="long">@Loc["Vault.Items.Add"]</span><span class="short">@Loc["Head.New.Entry"]</span></button>
+                        </div>
                     }
                 </div>
+                @if (SelectedCanWrite && addingFolder)
+                {
+                    <KeywardInlineAdd @bind-Value="newFolderName" Placeholder="@(SelectedFolder is null ? Loc["Vault.Folders.NewName"] : Loc["Vault.Folders.NewSub"])" Action="@Loc["Common.Add"]" Disabled="@busy" OnAdd="AddFolderAsync" OnCancel="CancelAddFolder" />
+                }
                 @if (ChildFolders(SelectedFolder?.Id).Any())
                 {
                     @* The folders below the current place: to open them, and to drop entries (or another folder) on. *@
@@ -1103,6 +1075,7 @@ else
     {
         selectedVaultId = null;
         creatingVault = false;
+        newVaultName = "";
         itemMode = "list";
         detail = null;
         HideSecrets();
@@ -1114,7 +1087,7 @@ else
     // all of them side by side. Without any vault both the tree and the «New vault» card show.
     private string LevelClass =>
         Search.Active ? (EntryPaneOpen ? "searching level-content level-entry" : "searching level-content")
-        : selectedVaultId is null ? (creatingVault ? "level-content" : vaults is { Count: > 0 } ? "level-list" : "")
+        : selectedVaultId is null ? "level-list"
         : EntryPaneOpen && ActiveTab == "entries" ? "level-content level-entry"
         : "level-content";
 
@@ -1123,17 +1096,12 @@ else
     {
         get
         {
-            if (creatingVault)
-            {
-                return [new(Loc["Vault.CreateCard.Title"])];
-            }
-
             if (selectedVaultId is not { } vaultId || (Search.Active && !EntryPaneOpen))
             {
                 return [];
             }
 
-            List<KeywardCrumb> trail = [new(SelectedVaultName, [VaultMenu(false), VaultMenu(true)])];
+            List<KeywardCrumb> trail = [new(SelectedVaultName, [VaultMenu(false), VaultMenu(true), NewVaultMenu])];
             for (var folder = SelectedFolder; folder is not null; folder = folders.FirstOrDefault(f => f.Id == folder.ParentFolderId))
             {
                 trail.Insert(1, new(folder.Name, FolderMenu(vaultId)));
@@ -1153,12 +1121,17 @@ else
         }
     }
 
-    // The personal or the team vaults, and a new one of that kind.
+    private KeywardCrumbGroup NewVaultMenu => new(
+        [
+            new(Loc["Vault.New.Personal"], "plus", EventCallback.Factory.Create(this, () => StartNewVault(false))),
+            new(Loc["Vault.New.Team"], "plus", EventCallback.Factory.Create(this, () => StartNewVault(true))),
+        ], Class: "actions");
+
+    // The personal or the team vaults.
     private KeywardCrumbGroup VaultMenu(bool team) => new(
         [
             .. (team ? teamVaults : personalVaults).Select(v => new KeywardCrumbItem(
                 v.Name, team ? "users" : "lock", EventCallback.Factory.Create(this, () => OnVaultClickAsync(v.Id)), v.Id == selectedVaultId)),
-            new(team ? Loc["Vault.New.Team"] : Loc["Vault.New.Personal"], "plus", EventCallback.Factory.Create(this, () => StartNewVault(team))),
         ],
         team ? Loc["Vault.Group.Team"] : Loc["Vault.Group.Personal"],
         team ? "team" : "personal");
@@ -1172,6 +1145,7 @@ else
             .. Flattened(folders).Select(f => new KeywardCrumbItem(
                 f.Folder.Name, "folder", EventCallback.Factory.Create(this, () => OnFolderClick(f.Folder.Id)), f.Folder.Id == SelectedFolder?.Id, FolderItemCount(f.Folder.Id), f.Depth)),
         ]),
+        .. SelectedCanWrite ? [new KeywardCrumbGroup([new(Loc["Vault.Folders.Add"], "plus", EventCallback.Factory.Create(this, StartAddFolder))], Class: "actions")] : Array.Empty<KeywardCrumbGroup>(),
     ];
 
     /// <summary>One level back (the arrow on a phone): form → entry → list or results → parent folder → vault → tree.</summary>
@@ -1302,6 +1276,7 @@ else
         confirmDeleteFolderId = null;
         folderRenameValue = SelectedFolder?.Name ?? "";
         ResetFolderMove();
+        CancelAddFolder();
         // Adding from a folder targets that folder by default.
         ResetItemForm();
     }
@@ -1328,14 +1303,12 @@ else
     }, !string.IsNullOrWhiteSpace(newVaultName));
 
     // Localized name suggestions for new vaults (comma-separated in the resource, e.g. "Privat,Arbeit,…").
-    private string[] SuggestedNames => Loc[newVaultForTeam ? "Vault.Suggest.Team" : "Vault.Suggest.Personal"].Value.Split(',');
+    private string[] SuggestedNames(bool team) => Loc[team ? "Vault.Suggest.Team" : "Vault.Suggest.Personal"].Value.Split(',');
 
-    // The one-click default vault offered in the empty state (first suggestion, e.g. "Privat" / "IT").
-    private string DefaultVaultName => SuggestedNames[0];
-
-    private Task CreateDefaultVaultAsync()
+    private Task CreateDefaultVaultAsync(bool team)
     {
-        newVaultName = DefaultVaultName;
+        newVaultForTeam = team;
+        newVaultName = SuggestedNames(team)[0];
         return CreateVaultAsync();
     }
 
@@ -1374,12 +1347,32 @@ else
         Ok(Loc["Vault.Msg.Deleted"]);
     }, selectedVaultId is not null);
 
+    // From the list's head or the folder menu: the form is at the list, so an open entry makes room for it. A form that is
+    // being filled in stays.
+    private void StartAddFolder()
+    {
+        Search.Clear();
+        vaultTab = "entries";
+        if (itemMode == "view")
+        {
+            BackToList();
+        }
+
+        addingFolder = true;
+    }
+
+    private void CancelAddFolder()
+    {
+        addingFolder = false;
+        newFolderName = "";
+    }
+
     private Task AddFolderAsync() => RunAsync(async () =>
     {
         // Created inside the folder selected in the tree (a subfolder), or at the vault root.
         var parentId = SelectedFolder?.Id;
         await VaultService.AddFolderAsync(new AddVaultFolderCommand(actorUserId!.Value, selectedVaultId!.Value, newFolderName, parentId));
-        newFolderName = "";
+        CancelAddFolder();
         await ReloadContentsAsync();
     }, selectedVaultId is not null && !string.IsNullOrWhiteSpace(newFolderName));
 

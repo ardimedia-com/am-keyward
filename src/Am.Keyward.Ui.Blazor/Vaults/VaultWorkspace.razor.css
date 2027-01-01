@@ -264,15 +264,15 @@ textarea#kw-item-totp {
 .workspace .vault-group button.vault-group-add {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: .35rem;
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
+    padding: .35rem .65rem;
+    border: 1px solid color-mix(in srgb, var(--vault-kind) 45%, transparent);
+    border-radius: var(--kw-radius);
     background: transparent;
     color: var(--vault-kind);
+    font-size: .85rem;
+    font-weight: 600;
 }
 
 .workspace .vault-group button.vault-group-add:hover,
@@ -282,8 +282,7 @@ textarea#kw-item-totp {
 
 @media (max-width: 860px) {
     .workspace .vault-group button.vault-group-add {
-        width: 44px;
-        height: 44px;
+        min-height: 44px;
     }
 }
 
@@ -291,42 +290,6 @@ textarea#kw-item-totp {
     margin: 0;
     padding: .1rem .5rem;
     font-size: .8rem;
-}
-
-.vault-kind {
-    display: inline-flex;
-    margin: .4rem 0 .2rem;
-    border: 1px solid var(--kw-border);
-    border-radius: .4rem;
-    overflow: hidden;
-}
-
-.vault-kind button {
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    padding: .2rem .65rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--kw-muted-text);
-    font-size: .8rem;
-    cursor: pointer;
-}
-
-/* The picked kind in the colour of its area in the tree. */
-.workspace .vault-kind button.active {
-    background: color-mix(in srgb, var(--vault-kind) 16%, transparent);
-    color: var(--vault-kind);
-    font-weight: 600;
-}
-
-.vault-kind button:first-child {
-    --vault-kind: var(--kw-personal);
-}
-
-.vault-kind button:last-child {
-    --vault-kind: var(--kw-team);
 }
 
 /* Framed areas inside a card: «Sharing» (people, then AI agent tokens) and an entry's details. */
@@ -403,10 +366,9 @@ textarea#kw-item-totp {
     font-weight: 400;
 }
 
-/* «Create a vault» card: the name, and the clickable suggestions for it. */
-.new-vault input {
-    flex: 1 1 14rem;
-    max-width: 24rem;
+/* The form for a new vault, in the area of its kind, with clickable suggestions for the name. */
+.new-vault {
+    padding: 0 .3rem .6rem;
 }
 
 .name-suggestions {

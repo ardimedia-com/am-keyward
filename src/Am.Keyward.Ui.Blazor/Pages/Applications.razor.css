@@ -20,11 +20,6 @@
     max-width: 14rem;
 }
 
-/* The «add environment» area sits at the top of the environments card. It is a KeywardArea (a child component),
-   so it is reached with ::deep. */
-.env-list ::deep .env-add {
-    margin-bottom: .75rem;
-}
 
 .list-head .list-title {
     display: flex;
@@ -46,8 +41,3 @@ div.notice.env-confirm {
     margin-top: .5rem;
 }
 
-/* «New application» card: name and button on one line. */
-.new-app input {
-    flex: 1 1 14rem;
-    max-width: 24rem;
-}

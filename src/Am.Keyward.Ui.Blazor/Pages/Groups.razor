@@ -13,7 +13,7 @@
 @* Same master-detail pattern as the vault pages: the groups as a tree on the left, the selected group's
    work areas (settings, add member) and its member list on the right. *@
 <KeywardUi Fill="true">
-    <KeywardPageHeader Section="KeywardSection.Groups" Description="@Loc["Page.Groups.Desc"]" Trail="@(SelectedGroup is { } open ? [new KeywardCrumb(open.Name, GroupMenu())] : [])" OnBack="@(() => selectedGroupId = null)" OnHome="@(() => selectedGroupId = null)" />
+    <KeywardPageHeader Section="KeywardSection.Groups" Trail="@(SelectedGroup is { } open ? [new KeywardCrumb(open.Name, GroupMenu())] : [])" OnBack="LeaveGroup" OnHome="LeaveGroup" />
 
     @if (noAccount)
     {
@@ -25,11 +25,33 @@
     }
     else
     {
-        <div class="workspace @(SelectedGroup is null && groups.Count > 0 ? "level-list" : SelectedGroup is null ? "" : "level-content")">
+        @if (SelectedGroup is null)
+        {
+            <KeywardIntro Section="KeywardSection.Groups" Text="@Loc["Page.Groups.Desc"]" />
+        }
+        <div class="workspace @(SelectedGroup is null ? "level-list" : "level-content")">
             @* ---------- All groups + create, until one is picked ---------- *@
             @if (SelectedGroup is null)
             {
                 <KeywardTreePane Title="@Loc["Page.Groups.Title"]">
+                    <Actions>
+                        @if (canManageGroups && !creating)
+                        {
+                            <button class="btn-sm" @onclick="StartNewGroup" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Groups.Create"]</button>
+                        }
+                    </Actions>
+                    <ChildContent>
+                    @if (canManageGroups && creating)
+                    {
+                        <KeywardInlineAdd @bind-Value="newGroupName" Placeholder="@Loc["Groups.New.Placeholder"]" Action="@Loc["Groups.Create"]" Disabled="@busy" OnAdd="CreateGroupAsync" OnCancel="CancelNewGroup" />
+                    }
+                    @if (groups.Count == 0)
+                    {
+                        <div class="empty-state">
+                            <KeywardIcon Name="users-round" Size="28" />
+                            <p>@Loc["Groups.Empty"]</p>
+                        </div>
+                    }
                     <div class="tree-grid">
 
                         @foreach (var g in groups)
@@ -40,46 +62,47 @@
                             </button>
                         }
 
-                        @if (groups.Count == 0)
-                        {
-                            <p class="muted tree-empty">@Loc["Groups.Empty"]</p>
-                        }
-
                     </div>
-                    @if (canManageGroups)
-                    {
-                        <div class="tree-create">
-                            <input @bind="newGroupName" @bind:event="oninput" placeholder="@(Loc["Groups.New.Placeholder"])" aria-label="@(Loc["Groups.New.Placeholder"])" />
-                            <button class="btn-sm" @onclick="CreateGroupAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newGroupName))" title="@Loc["Groups.Create"]"><KeywardIcon Name="plus" /></button>
-                        </div>
-                    }
+                    </ChildContent>
                 </KeywardTreePane>
             }
 
             @* ---------- The picked one: explanation / areas + member list ---------- *@
             <section class="ws-main">
-                @if (selectedGroupId is null || SelectedGroup is not { } selected)
-                {
-                    <div class="card">
-                        <h3>@Loc["Page.Groups.Title"]</h3>
-                        <p class="muted">@Loc["Page.Groups.Desc"]</p>
-                        @if (groups.Count == 0)
-                        {
-                            <div class="empty-state">
-                                <KeywardIcon Name="users-round" Size="28" />
-                                <p>@Loc["Groups.Empty"]</p>
-                            </div>
-                        }
-                        else
-                        {
-                            <p class="muted select-hint">@Loc["Groups.SelectHint"]</p>
-                        }
-                    </div>
-                }
-                else
+                @if (SelectedGroup is { } selected)
                 {
                     @* What the page is opened for comes first and open; renaming and deleting come last (decision T3540 A). *@
-                    <KeywardArea Title="@MembersTitle" Icon="users-round" RememberKey="keyward.groups.members" InitiallyOpen="true">
+                    <KeywardArea Title="@MembersTitle" Icon="users-round" RememberKey="keyward.groups.members" InitiallyOpen="true" @ref="membersArea">
+                        <Actions>
+                            @if (CanManageMembers && !addingMember)
+                            {
+                                <button class="btn-sm" @onclick="StartAddMemberAsync" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Groups.AddMember.Title"]</button>
+                            }
+                        </Actions>
+                        <ChildContent>
+                        @if (CanManageMembers && addingMember)
+                        {
+                            <div class="add-member">
+                                <p class="muted">@Loc["Groups.Members.Desc"]</p>
+                                <div class="row">
+                                    <select class="user-select" @bind="addUserId" aria-label="@(Loc["Groups.Members.SelectUser"])">
+                                        <option value="">@Loc["Groups.Members.SelectUser"]</option>
+                                        @foreach (var c in candidates.Where(c => members?.All(m => m.UserId != c.UserId) ?? true))
+                                        {
+                                            <option value="@c.UserId">@c.DisplayName</option>
+                                        }
+                                    </select>
+                                    <select class="role-select" @bind="addRole" aria-label="@(Loc["Groups.Role"])">
+                                        @foreach (var r in Enum.GetValues<GroupRole>())
+                                        {
+                                            <option value="@r">@Loc[$"GroupRole.{r}"]</option>
+                                        }
+                                    </select>
+                                    <button @onclick="AddMemberAsync" disabled="@(busy || string.IsNullOrEmpty(addUserId))">@Loc["Groups.Members.Add"]</button>
+                                    <button class="btn-ghost" @onclick="() => addingMember = false">@Loc["Common.Cancel"]</button>
+                                </div>
+                            </div>
+                        }
                         @if (members is null)
                         {
                             <p class="muted">@Loc["Common.Loading"]</p>
@@ -118,30 +141,8 @@
                                 }
                             </div>
                         }
+                        </ChildContent>
                     </KeywardArea>
-
-                    @if (CanManageMembers)
-                    {
-                        <KeywardArea Title="@Loc["Groups.AddMember.Title"]" Icon="plus" RememberKey="keyward.groups.add-member">
-                            <p class="muted">@Loc["Groups.Members.Desc"]</p>
-                            <div class="row">
-                                <select class="user-select" @bind="addUserId" aria-label="@(Loc["Groups.Members.SelectUser"])">
-                                    <option value="">@Loc["Groups.Members.SelectUser"]</option>
-                                    @foreach (var c in candidates.Where(c => members?.All(m => m.UserId != c.UserId) ?? true))
-                                    {
-                                        <option value="@c.UserId">@c.DisplayName</option>
-                                    }
-                                </select>
-                                <select class="role-select" @bind="addRole" aria-label="@(Loc["Groups.Role"])">
-                                    @foreach (var r in Enum.GetValues<GroupRole>())
-                                    {
-                                        <option value="@r">@Loc[$"GroupRole.{r}"]</option>
-                                    }
-                                </select>
-                                <button class="btn-ghost btn-sm" @onclick="AddMemberAsync" disabled="@(busy || string.IsNullOrEmpty(addUserId))">@Loc["Groups.Members.Add"]</button>
-                            </div>
-                        </KeywardArea>
-                    }
 
                     @if (canManageGroups)
                     {
@@ -194,6 +195,9 @@
     private bool canManageGroups;
 
     private string newGroupName = "";
+    private bool creating;
+    private bool addingMember;
+    private KeywardArea? membersArea;
     private string renameValue = "";
     private bool confirmDelete;
     private string addUserId = "";
@@ -202,8 +206,11 @@
     private (string Text, bool IsError)? status;
     private bool busy;
 
-    private IReadOnlyList<KeywardCrumbGroup> GroupMenu() =>
-        [new([.. groups!.Select(g => new KeywardCrumbItem(g.Name, "users-round", EventCallback.Factory.Create(this, () => OnGroupClickAsync(g.Id)), g.Id == selectedGroupId, g.MemberCount))])];
+    private IReadOnlyList<KeywardCrumbGroup> GroupMenu()
+    {
+        KeywardCrumbGroup all = new([.. groups!.Select(g => new KeywardCrumbItem(g.Name, "users-round", EventCallback.Factory.Create(this, () => OnGroupClickAsync(g.Id)), g.Id == selectedGroupId, g.MemberCount))]);
+        return canManageGroups ? [all, new([new(Loc["Groups.Create"], "plus", EventCallback.Factory.Create(this, StartNewGroup))], Class: "actions")] : [all];
+    }
 
     private GroupSummary? SelectedGroup => groups?.FirstOrDefault(g => g.Id == selectedGroupId);
 
@@ -234,6 +241,35 @@
     private async Task ReloadGroupsAsync() =>
         groups = await GroupService.ListGroupsAsync(actorUserId!.Value, tenantId);
 
+    private void LeaveGroup()
+    {
+        selectedGroupId = null;
+        CancelNewGroup();
+    }
+
+    private void StartNewGroup()
+    {
+        LeaveGroup();
+        status = null;
+        creating = true;
+    }
+
+    private void CancelNewGroup()
+    {
+        creating = false;
+        newGroupName = "";
+    }
+
+    // The form is inside the area, which the user may have closed.
+    private async Task StartAddMemberAsync()
+    {
+        addingMember = true;
+        if (membersArea is not null)
+        {
+            await membersArea.OpenAsync();
+        }
+    }
+
     private Task OnGroupClickAsync(Guid groupId) => RunAsync(() => SelectGroupAsync(groupId), true);
 
     /// <summary>Selects a group and loads its members. Unguarded: callers run it inside <see cref="RunAsync"/> (a click,
@@ -241,6 +277,7 @@
     private async Task SelectGroupAsync(Guid groupId)
     {
         selectedGroupId = groupId;
+        creating = addingMember = false;
         confirmDelete = false;
         renameValue = SelectedGroup?.Name ?? "";
         addUserId = "";
@@ -279,6 +316,7 @@
         if (!Guid.TryParse(addUserId, out var userId)) return;
         await GroupService.AddMemberAsync(actorUserId!.Value, tenantId, selectedGroupId!.Value, userId, addRole);
         addUserId = "";
+        addingMember = false;
         await RefreshSelectedAsync();
     }, selectedGroupId is not null && !string.IsNullOrEmpty(addUserId));
 

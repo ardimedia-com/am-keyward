@@ -7,6 +7,7 @@
 @inject IStringLocalizer<SharedResource> Loc
 @inject ILogger<EmergencyCopy> Logger
 @inject IJSRuntime JS
+@inject BrowserTimeService Time
 @inject KeywardUiOptions KeywardOptions
 @implements IAsyncDisposable
 
@@ -17,7 +18,7 @@
    (IEmergencyCopyService repeats the check); every copy is audited and mailed to the tenant admins. Management page:
    not in KeywardNav, the host places it in its administration section. *@
 <KeywardUi>
-    <KeywardPageHeader Section="KeywardSection.EmergencyCopy" Description="@Loc["Page.EmergencyCopy.Desc"]" />
+    <KeywardPageHeader Section="KeywardSection.EmergencyCopy" />
 
     @if (noAccount)
     {
@@ -38,159 +39,134 @@
     }
     else
     {
-        @* ---------- Download now ---------- *@
-        <div class="card">
-            <h2 class="ec-title"><KeywardIcon Name="download" />@Loc["EmergencyCopy.Download.Title"]</h2>
-            <p class="muted">@Loc["EmergencyCopy.Download.Desc", EmergencyCopyPolicy.MinPassphraseLength]</p>
-            <div class="ec-form">
-                <div class="field">
-                    <label for="kw-ec-pass">@Loc["EmergencyCopy.Passphrase"]</label>
-                    <input id="kw-ec-pass" type="@(showDownload ? "text" : "password")" autocomplete="new-password" spellcheck="false"
-                           @bind="downloadPassphrase" @bind:event="oninput" />
-                </div>
-                <div class="field">
-                    <label for="kw-ec-pass2">@Loc["EmergencyCopy.PassphraseRepeat"]</label>
-                    <input id="kw-ec-pass2" type="@(showDownload ? "text" : "password")" autocomplete="new-password" spellcheck="false"
-                           @bind="downloadRepeat" @bind:event="oninput" />
-                </div>
-            </div>
-            <div class="row">
-                <button class="btn-ghost btn-sm" @onclick="() => { downloadPassphrase = downloadRepeat = EmergencyCopyPolicy.Generate(); showDownload = true; }" disabled="@busy">
-                    <KeywardIcon Name="dices" />@Loc["EmergencyCopy.Generate"]
-                </button>
-                <button class="btn-ghost btn-sm" @onclick="() => showDownload = !showDownload" aria-pressed="@showDownload.ToString().ToLowerInvariant()">
-                    <KeywardIcon Name="@(showDownload ? "eye-off" : "eye")" />@Loc[showDownload ? "EmergencyCopy.Hide" : "EmergencyCopy.Show"]
-                </button>
-                <button class="btn-sm" @onclick="DownloadAsync" disabled="@(busy || !Valid(downloadPassphrase, downloadRepeat))">
+        <div class="kw-areas">
+            <KeywardIntro Section="KeywardSection.EmergencyCopy" Text="@Loc["Page.EmergencyCopy.Desc"]">
+                <ol class="kw-steps" role="list">
+                    <KeywardStep Title="@Loc["EmergencyCopy.Steps.Passphrase.Title"]" Text="@Loc["EmergencyCopy.Steps.Passphrase", EmergencyCopyPolicy.MinPassphraseLength, Loc["EmergencyCopy.Generate"].Value]" />
+                    <KeywardStep Title="@Loc["EmergencyCopy.Steps.Copy.Title"]" Text="@Loc["EmergencyCopy.Steps.Copy", Loc["EmergencyCopy.Download.Title"].Value, Loc["EmergencyCopy.Nightly.Title"].Value]" />
+                    <KeywardStep Title="@Loc["EmergencyCopy.Steps.Check.Title"]" Text="@Loc["EmergencyCopy.Steps.Check"]" />
+                </ol>
+            </KeywardIntro>
+
+            @if (status is not null)
+            {
+                <div class="notice @(status.Value.IsError ? "notice-error" : "")" role="@(status.Value.IsError ? "alert" : "status")">@status.Value.Text</div>
+            }
+
+            @* ---------- Download now ---------- *@
+            <KeywardArea Title="@Loc["EmergencyCopy.Download.Title"]" Icon="download" RememberKey="keyward.emergency.download">
+                <p class="muted">@Loc["EmergencyCopy.Download.Desc", EmergencyCopyPolicy.MinPassphraseLength]</p>
+                <EmergencyPassphrase Id="kw-ec-pass" Label="@Loc["EmergencyCopy.Passphrase"]" @bind-Value="downloadPassphrase" @bind-Repeat="downloadRepeat" Disabled="@busy" />
+                <p class="muted ec-paper">@Loc["EmergencyCopy.Download.Paper"]</p>
+                <button @onclick="DownloadAsync" disabled="@(busy || !EmergencyPassphrase.Valid(downloadPassphrase, downloadRepeat))">
                     <KeywardIcon Name="download" />@Loc["EmergencyCopy.Download.Submit"]
                 </button>
-            </div>
-            @if (Hint(downloadPassphrase, downloadRepeat) is { } downloadHint)
-            {
-                <p class="muted ec-hint">@downloadHint</p>
-            }
-            <p class="muted ec-hint">@Loc["EmergencyCopy.Download.Paper"]</p>
-        </div>
+            </KeywardArea>
 
-        @* ---------- Nightly copy ---------- *@
-        <div class="card">
-            <h2 class="ec-title"><KeywardIcon Name="hard-drive" />@Loc["EmergencyCopy.Nightly.Title"]</h2>
-            <dl class="ec-facts">
-                <dt>@Loc["EmergencyCopy.Nightly.Job"]</dt>
-                <dd>
-                    @if (state.NightlyEnabled && !string.IsNullOrWhiteSpace(state.Directory))
-                    {
-                        <span class="badge badge-success">@Loc["EmergencyCopy.Nightly.On"]</span>
-                        <span> @Loc["EmergencyCopy.Nightly.Schedule", state.Hour, state.KeepCopies]</span>
-                    }
-                    else
-                    {
-                        <span class="badge badge-warning">@Loc["EmergencyCopy.Nightly.Off"]</span>
-                        <span class="muted"> @Loc["EmergencyCopy.Nightly.OffHint"]</span>
-                    }
-                </dd>
-                @if (!string.IsNullOrWhiteSpace(state.Directory))
-                {
-                    <dt>@Loc["EmergencyCopy.Nightly.Directory"]</dt>
-                    <dd><code>@state.Directory</code></dd>
-                }
-                <dt>@Loc["EmergencyCopy.Nightly.Contents"]</dt>
-                <dd>@Loc["EmergencyCopy.Nightly.Environments", state.Environments.Count == 0 ? Loc["EmergencyCopy.AllEnvironments"].Value : string.Join(", ", state.Environments)]</dd>
-                <dt>@Loc["EmergencyCopy.Nightly.Passphrase"]</dt>
-                <dd>
-                    @if (state.PassphraseStored)
-                    {
-                        <span class="badge badge-success">@Loc["EmergencyCopy.Nightly.Stored"]</span>
-                        @if (state.PassphraseUpdatedAt is { } at)
+            @* ---------- Nightly copy: closed, it still says whether it runs ---------- *@
+            <KeywardArea Title="@Loc["EmergencyCopy.Nightly.Title"]" Icon="hard-drive" RememberKey="keyward.emergency.nightly"
+                         Notice="@(!NightlyOn ? Loc["EmergencyCopy.Nightly.Off"] : state.PassphraseStored ? Loc["EmergencyCopy.Nightly.On"] : Loc["EmergencyCopy.Nightly.NotStored"])"
+                         NoticeVariant="@(NightlyOn && state.PassphraseStored ? KeywardAreaNoticeVariant.Success : KeywardAreaNoticeVariant.Warning)">
+                <dl class="ec-facts">
+                    <dt>@Loc["EmergencyCopy.Nightly.Job"]</dt>
+                    <dd>
+                        @if (NightlyOn)
                         {
-                            <span class="muted"> @Loc["EmergencyCopy.Nightly.StoredBy", state.PassphraseUpdatedBy ?? "—"] <LocalTime Utc="at" /></span>
+                            <span class="badge badge-success">@Loc["EmergencyCopy.Nightly.On"]</span>
+                            <span> @Loc["EmergencyCopy.Nightly.Schedule", state.Hour, state.KeepCopies]</span>
                         }
-                    }
-                    else
+                        else
+                        {
+                            <span class="badge badge-warning">@Loc["EmergencyCopy.Nightly.Off"]</span>
+                            <span class="muted"> @Loc["EmergencyCopy.Nightly.OffHint"]</span>
+                        }
+                    </dd>
+                    @if (!string.IsNullOrWhiteSpace(state.Directory))
                     {
-                        <span class="badge badge-warning">@Loc["EmergencyCopy.Nightly.NotStored"]</span>
+                        <dt>@Loc["EmergencyCopy.Nightly.Directory"]</dt>
+                        <dd><code>@state.Directory</code></dd>
                     }
-                </dd>
-            </dl>
-            <p class="muted">@Loc["EmergencyCopy.Nightly.Desc"]</p>
-            <div class="ec-form">
-                <div class="field">
-                    <label for="kw-ec-night">@Loc[state.PassphraseStored ? "EmergencyCopy.Nightly.NewPassphrase" : "EmergencyCopy.Passphrase"]</label>
-                    <input id="kw-ec-night" type="@(showNightly ? "text" : "password")" autocomplete="new-password" spellcheck="false"
-                           @bind="nightlyPassphrase" @bind:event="oninput" />
-                </div>
-                <div class="field">
-                    <label for="kw-ec-night2">@Loc["EmergencyCopy.PassphraseRepeat"]</label>
-                    <input id="kw-ec-night2" type="@(showNightly ? "text" : "password")" autocomplete="new-password" spellcheck="false"
-                           @bind="nightlyRepeat" @bind:event="oninput" />
-                </div>
-            </div>
-            <div class="row">
-                <button class="btn-ghost btn-sm" @onclick="() => { nightlyPassphrase = nightlyRepeat = EmergencyCopyPolicy.Generate(); showNightly = true; }" disabled="@busy">
-                    <KeywardIcon Name="dices" />@Loc["EmergencyCopy.Generate"]
-                </button>
-                <button class="btn-ghost btn-sm" @onclick="() => showNightly = !showNightly" aria-pressed="@showNightly.ToString().ToLowerInvariant()">
-                    <KeywardIcon Name="@(showNightly ? "eye-off" : "eye")" />@Loc[showNightly ? "EmergencyCopy.Hide" : "EmergencyCopy.Show"]
-                </button>
-                <button class="btn-sm" @onclick="() => SetNightlyAsync(remove: false)" disabled="@(busy || !Valid(nightlyPassphrase, nightlyRepeat))">
-                    <KeywardIcon Name="check" />@Loc["EmergencyCopy.Nightly.Save"]
-                </button>
-                @if (state.PassphraseStored)
-                {
-                    @if (confirmRemove)
-                    {
-                        <button class="btn-danger btn-sm" @onclick="() => SetNightlyAsync(remove: true)" disabled="@busy">@Loc["EmergencyCopy.Nightly.RemoveConfirm"]</button>
-                        <button class="btn-ghost btn-sm" @onclick="() => confirmRemove = false">@Loc["Common.Cancel"]</button>
-                    }
-                    else
-                    {
-                        <button class="btn-ghost btn-sm" @onclick="() => confirmRemove = true" disabled="@busy">@Loc["EmergencyCopy.Nightly.Remove"]</button>
-                    }
-                }
-            </div>
-            @if (Hint(nightlyPassphrase, nightlyRepeat) is { } nightlyHint)
-            {
-                <p class="muted ec-hint">@nightlyHint</p>
-            }
-        </div>
-
-        @if (status is not null)
-        {
-            <div class="notice @(status.Value.IsError ? "notice-error" : "")" role="@(status.Value.IsError ? "alert" : "status")">@status.Value.Text</div>
-        }
-
-        @* ---------- Recent copies (from the audit trail) ---------- *@
-        <div class="card">
-            <h2 class="ec-title"><KeywardIcon Name="history" />@Loc["EmergencyCopy.Runs.Title"]</h2>
-            @if (state.RecentRuns.Count == 0)
-            {
-                <p class="muted">@Loc["EmergencyCopy.Runs.Empty"]</p>
-            }
-            else
-            {
-                <div class="table-scroll">
-                    <table class="kw-stack">
-                        <thead>
-                            <tr>
-                                <th>@Loc["Audit.Col.Time"]</th>
-                                <th>@Loc["EmergencyCopy.Runs.Kind"]</th>
-                                <th>@Loc["Audit.Col.Detail"]</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var run in state.RecentRuns)
+                    <dt>@Loc["EmergencyCopy.Nightly.Contents"]</dt>
+                    <dd>@Loc["EmergencyCopy.Nightly.Environments", state.Environments.Count == 0 ? Loc["EmergencyCopy.AllEnvironments"].Value : string.Join(", ", state.Environments)]</dd>
+                    <dt>@Loc["EmergencyCopy.Nightly.Passphrase"]</dt>
+                    <dd>
+                        @if (state.PassphraseStored)
+                        {
+                            <span class="badge badge-success">@Loc["EmergencyCopy.Nightly.Stored"]</span>
+                            @if (state.PassphraseUpdatedAt is { } at)
                             {
-                                <tr>
-                                    <td class="ec-time"><LocalTime Utc="run.At" /></td>
-                                    <td>@Loc[run.Nightly ? "EmergencyCopy.Runs.Nightly" : "EmergencyCopy.Runs.Download"]</td>
-                                    <td class="kw-stack-wide">@(EmergencyCopyDetail.Describe(run.Detail, Loc) ?? run.Detail)</td>
-                                </tr>
+                                <span class="muted"> @Loc["EmergencyCopy.Nightly.StoredBy", state.PassphraseUpdatedBy ?? "—"] <LocalTime Utc="at" /></span>
                             }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            <p class="muted ec-hint">@Loc["EmergencyCopy.Runs.Probe"]</p>
+                        }
+                        else
+                        {
+                            <span class="badge badge-warning">@Loc["EmergencyCopy.Nightly.NotStored"]</span>
+                        }
+                    </dd>
+                </dl>
+                <p class="muted">@Loc["EmergencyCopy.Nightly.Desc"]</p>
+                @if (state.PassphraseStored && !changingNightly)
+                {
+                    <div class="row">
+                        @if (confirmRemove)
+                        {
+                            <button class="btn-danger btn-sm" @onclick="() => SetNightlyAsync(remove: true)" disabled="@busy">@Loc["EmergencyCopy.Nightly.RemoveConfirm"]</button>
+                            <button class="btn-ghost btn-sm" @onclick="() => confirmRemove = false">@Loc["Common.Cancel"]</button>
+                        }
+                        else
+                        {
+                            <button class="btn-ghost btn-sm" @onclick="() => changingNightly = true" disabled="@busy"><KeywardIcon Name="pencil" />@Loc["EmergencyCopy.Nightly.NewPassphrase"]</button>
+                            <button class="btn-danger btn-sm" @onclick="() => confirmRemove = true" disabled="@busy">@Loc["EmergencyCopy.Nightly.Remove"]</button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <EmergencyPassphrase Id="kw-ec-night" Label="@Loc[state.PassphraseStored ? "EmergencyCopy.Nightly.NewPassphrase" : "EmergencyCopy.Passphrase"]" @bind-Value="nightlyPassphrase" @bind-Repeat="nightlyRepeat" Disabled="@busy" />
+                    <div class="row ec-submit">
+                        <button @onclick="() => SetNightlyAsync(remove: false)" disabled="@(busy || !EmergencyPassphrase.Valid(nightlyPassphrase, nightlyRepeat))">
+                            <KeywardIcon Name="check" />@Loc["EmergencyCopy.Nightly.Save"]
+                        </button>
+                        @if (changingNightly)
+                        {
+                            <button class="btn-ghost" @onclick="CancelNightly">@Loc["Common.Cancel"]</button>
+                        }
+                    </div>
+                }
+            </KeywardArea>
+
+            @* ---------- Recent copies (from the audit trail) ---------- *@
+            <KeywardArea Title="@Loc["EmergencyCopy.Runs.Title"]" Icon="history" RememberKey="keyward.emergency.runs"
+                         Hint="@(state.RecentRuns.Count > 0 ? Loc["EmergencyCopy.Runs.Last", Time.Format(state.RecentRuns.Max(r => r.At), "yyyy-MM-dd HH:mm")].Value : null)">
+                @if (state.RecentRuns.Count == 0)
+                {
+                    <p class="muted">@Loc["EmergencyCopy.Runs.Empty"]</p>
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="kw-stack">
+                            <thead>
+                                <tr>
+                                    <th>@Loc["Audit.Col.Time"]</th>
+                                    <th>@Loc["EmergencyCopy.Runs.Kind"]</th>
+                                    <th>@Loc["Audit.Col.Detail"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var run in state.RecentRuns)
+                                {
+                                    <tr>
+                                        <td class="ec-time"><LocalTime Utc="run.At" /></td>
+                                        <td>@Loc[run.Nightly ? "EmergencyCopy.Runs.Nightly" : "EmergencyCopy.Runs.Download"]</td>
+                                        <td class="kw-stack-wide">@(EmergencyCopyDetail.Describe(run.Detail, Loc) ?? run.Detail)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </KeywardArea>
         </div>
     }
 </KeywardUi>
@@ -206,10 +182,9 @@
 
     private string downloadPassphrase = "";
     private string downloadRepeat = "";
-    private bool showDownload;
     private string nightlyPassphrase = "";
     private string nightlyRepeat = "";
-    private bool showNightly;
+    private bool changingNightly;
     private bool confirmRemove;
 
     private (string Text, bool IsError)? status;
@@ -217,6 +192,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Time.Changed += OnTimeZoneResolved;
         actorUserId = CurrentUser.UserId;
         if (actorUserId is null)
         {
@@ -228,6 +204,8 @@
         await LoadAsync();
         loaded = true;
     }
+
+    private void OnTimeZoneResolved() => InvokeAsync(StateHasChanged);
 
     private async Task LoadAsync()
     {
@@ -246,20 +224,19 @@
         }
     }
 
-    private static bool Valid(string passphrase, string repeat) =>
-        passphrase.Trim().Length >= EmergencyCopyPolicy.MinPassphraseLength && passphrase == repeat;
+    private bool NightlyOn => state is { NightlyEnabled: true } && !string.IsNullOrWhiteSpace(state.Directory);
 
-    private string? Hint(string passphrase, string repeat) =>
-        passphrase.Length == 0 ? null
-        : passphrase.Trim().Length < EmergencyCopyPolicy.MinPassphraseLength ? Loc["EmergencyCopy.TooShort", EmergencyCopyPolicy.MinPassphraseLength, passphrase.Trim().Length].Value
-        : passphrase != repeat ? Loc["EmergencyCopy.Mismatch"].Value
-        : null;
+    private void CancelNightly()
+    {
+        changingNightly = false;
+        nightlyPassphrase = nightlyRepeat = "";
+    }
 
     // The file goes to the browser as a stream (a Blob whose object URL is revoked right after the click); it is never
     // kept on the server.
     private async Task DownloadAsync()
     {
-        if (busy || actorUserId is null || !Valid(downloadPassphrase, downloadRepeat))
+        if (busy || actorUserId is null || !EmergencyPassphrase.Valid(downloadPassphrase, downloadRepeat))
         {
             return;
         }
@@ -278,7 +255,6 @@
 
             status = (Loc["EmergencyCopy.Download.Done", file.FileName, file.Entries, file.Values], false);
             downloadPassphrase = downloadRepeat = "";
-            showDownload = false;
             await LoadAsync();
         }
         catch (Exception ex)
@@ -293,7 +269,7 @@
 
     private async Task SetNightlyAsync(bool remove)
     {
-        if (busy || actorUserId is null || (!remove && !Valid(nightlyPassphrase, nightlyRepeat)))
+        if (busy || actorUserId is null || (!remove && !EmergencyPassphrase.Valid(nightlyPassphrase, nightlyRepeat)))
         {
             return;
         }
@@ -305,7 +281,7 @@
             await EmergencyCopies.SetNightlyPassphraseAsync(actorUserId.Value, tenantId, remove ? null : nightlyPassphrase);
             status = (Loc[remove ? "EmergencyCopy.Nightly.Removed" : "EmergencyCopy.Nightly.Saved"], false);
             nightlyPassphrase = nightlyRepeat = "";
-            showNightly = false;
+            changingNightly = false;
             confirmRemove = false;
             await LoadAsync();
         }
@@ -321,6 +297,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        Time.Changed -= OnTimeZoneResolved;
         if (module is not null)
         {
             try

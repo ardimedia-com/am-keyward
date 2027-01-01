@@ -175,16 +175,16 @@ else
                                         <ChildContent>
                                             <div class="token-use-head">
                                                 <span class="muted">@(useTab == CliUse ? Loc["Token.Cli.Desc"] : Loc["Token.Use.Server.Desc"])</span>
-                                                <button class="btn-ghost btn-sm" @onclick="CopyScriptAsync"><KeywardIcon Name="@(scriptCopied ? "check" : "copy")" Size="14" /> @Loc["Common.Copy"]</button>
                                             </div>
                                             @if (useTab == CliUse)
                                             {
-                                                <pre class="kw-script">@CliSnippet()</pre>
+                                                <KeywardCommand Text="@CliSnippet()" Wrap="false" />
                                                 <p class="muted token-use-hint">@Loc["Token.Cli.Hint", Loc["Token.AuditReads"]]</p>
                                             }
                                             else
                                             {
-                                                <pre class="kw-script">@PowerShellSnippet(token)</pre>
+                                                @* Carries the token itself. *@
+                                                <KeywardCommand Text="@PowerShellSnippet(token)" Wrap="false" Secret="true" />
                                                 <p class="muted token-use-hint">@Loc["Token.Ps.Hint", KeywardOptions.TokenVariableFor(ApplicationName)]</p>
                                             }
                                         </ChildContent>
@@ -232,7 +232,6 @@ else
     // The issued value is shown once and leaves the page again after SecretExposure.IssuedTokenVisible.
     private readonly DelayedAction issuedAutoClear = new();
     private bool issuedCopied;
-    private bool scriptCopied;
 
     // The tab of the hand-over block next to a freshly issued token (server/service, or keyward on a computer).
     private const string ServerUse = "server";
@@ -467,7 +466,6 @@ else
         issuedToken = null;
         issuedForTokenId = null;
         issuedCopied = false;
-        scriptCopied = false;
     }
 
     private async Task CopyIssuedAsync()
@@ -539,22 +537,6 @@ else
         var profile = new string(applicationName.Trim().ToLowerInvariant()
             .Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.' ? c : '-').ToArray()).Trim('-', '.');
         return profile.Length == 0 ? "app" : profile;
-    }
-
-    private async Task CopyScriptAsync()
-    {
-        var token = tokens?.FirstOrDefault(t => t.Id == issuedForTokenId);
-        if (issuedToken is null || token is null) return;
-        // The PowerShell block carries the token itself, so it is copied (and later cleared) like a secret; the
-        // keyward block deliberately does not contain it.
-        var copied = useTab == CliUse
-            ? await JS.TryCopyToClipboardAsync(CliSnippet())
-            : await JS.TryCopySecretToClipboardAsync(PowerShellSnippet(token));
-        if (!copied) return;
-        scriptCopied = true;
-        StateHasChanged();
-        await Task.Delay(1500);
-        scriptCopied = false;
     }
 
     private string StatusOf(SoftwareClientTokenInfo token) =>

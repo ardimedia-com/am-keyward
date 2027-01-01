@@ -5,6 +5,30 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+- **The pages that are not opened every day start with a description** of what they are for: emergency copy, default
+  environments, emergency access, audit trail, groups and AI agent tokens. It is open at first; closed once, it stays closed
+  in that browser. It replaces the «?» in the page head there.
+- «Add folder» beside «Add entry» in a vault, and in the folder menu; until now only in the vault's settings.
+- A group can be created from the group menu too.
+
+### Changed
+- **What makes something new is a captioned button in the head of its list**, no longer a tile among the vaults, applications
+  and groups. A new vault, folder, application, group or environment asks for its name right there: Enter creates it, Escape
+  cancels. A member is added from the head of the member list.
+- **Emergency copy**: below the description, download, nightly copy and recent copies start closed; closed, they still say
+  whether the nightly copy runs and when the last one was made. A stored passphrase is replaced on request instead of by
+  always open fields.
+- **Default environments**: the list starts closed and names the environments in its title; «Customize» and «Add environment»
+  are in its head.
+- **Setting up an AI agent**: numbered steps with a title each, every command in a box of its own with its copy button; .NET
+  is the first step. The scripts for an app token look the same.
+- A page without any group, application or vault says so once instead of twice.
+
+### Fixed
+- The numbers of the set-up steps were missing in hosts whose CSS reset removes list numbers (Tailwind).
+- The distance between the areas of the AI agent token page was twice that of the other pages.
+
 ## [0.43.1-preview] - 2027-01-01
 
 ### Changed

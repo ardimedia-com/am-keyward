@@ -1,0 +1,18 @@
+@inject IStringLocalizer<SharedResource> Loc
+
+@* What a page is for — the first area of every page that is not opened every day. It starts open while the working areas
+   start closed; someone who knows the page closes it once, and the browser remembers that. The everyday pages (vaults,
+   applications) keep their help behind the «?» of the page head instead. *@
+<KeywardArea Title="@Loc["Common.Description"]" Icon="info" InitiallyOpen="true" RememberKey="@($"keyward.intro.{Section.ToString().ToLowerInvariant()}")" Class="kw-intro">
+    <p>@Text</p>
+    @ChildContent
+</KeywardArea>
+
+@code {
+    [Parameter, EditorRequired] public KeywardSection Section { get; set; }
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>More than the one paragraph, e.g. the steps.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,31 @@
+/* The two fields share the line; the helpers stand beside them, at the height of the inputs. */
+.ec-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: .5rem .75rem;
+}
+
+.ec-form > .field {
+    flex: 1 1 18rem;
+    margin-bottom: 0;
+}
+
+.ec-form input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* A generated passphrase has to be readable to the last character, to be written on paper. */
+@media (max-width: 860px) {
+    .ec-form input {
+        letter-spacing: -.06em;
+    }
+}
+
+.ec-helpers {
+    min-height: 2.4rem;
+}
+
+.ec-hint {
+    margin: .5rem 0 0;
+}

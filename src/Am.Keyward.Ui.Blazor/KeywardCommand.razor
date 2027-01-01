@@ -1,0 +1,30 @@
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> Loc
+
+@* A command or script to run elsewhere: a framed box with its copy button inside. *@
+<div class="kw-command">
+    <pre class="@(Wrap ? "wrap" : null)">@Text</pre>
+    <button type="button" class="btn-ghost btn-sm" title="@Loc["Common.Copy"]" aria-label="@Loc["Common.Copy"]" @onclick="CopyAsync"><KeywardIcon Name="@(copied == Text ? "check" : "copy")" Size="14" /><span>@Loc["Common.Copy"]</span></button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>Long lines wrap, so a command is readable as a whole; off for a script, which scrolls inside the box.</summary>
+    [Parameter] public bool Wrap { get; set; } = true;
+
+    /// <summary>The text carries a secret: the clipboard is cleared again later.</summary>
+    [Parameter] public bool Secret { get; set; }
+
+    // What was copied, not that something was: another text in the same box (other tab, other system) is not copied yet.
+    private string? copied;
+
+    private async Task CopyAsync()
+    {
+        var text = Text;
+        if (Secret ? await JS.TryCopySecretToClipboardAsync(text) : await JS.TryCopyToClipboardAsync(text))
+        {
+            copied = text;
+        }
+    }
+}

@@ -122,19 +122,84 @@
 
 /* Copy-and-run script block (the PowerShell that puts a freshly issued app token on the target host).
    Long URLs and the token itself scroll INSIDE the block, so a wide line never widens the page. */
-.keyward-ui ::deep pre.kw-script {
-    margin: .35rem 0 0;
-    padding: .6rem .75rem;
+.keyward-ui ::deep .kw-command {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    margin: .5rem 0 0;
+    padding: .4rem .4rem .4rem .75rem;
     background: var(--kw-muted);
     color: var(--kw-text);
     border: 1px solid var(--kw-border);
     border-radius: var(--kw-radius);
+}
+.keyward-ui ::deep .kw-command > pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: .3rem 0;
     font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
     font-size: .8rem;
-    line-height: 1.45;
+    line-height: 1.5;
     white-space: pre;
     overflow-x: auto;
 }
+.keyward-ui ::deep .kw-command > pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.keyward-ui ::deep .kw-command > button { flex: none; }
+@media (max-width: 860px) {
+    .keyward-ui ::deep .kw-command > button > span { display: none; }
+    .keyward-ui ::deep .list-row-meta > .badge { white-space: normal; }
+}
+
+/* The steps of an instruction: drawn numbers on a line — a host's reset (Tailwind) removes the native ones. */
+.keyward-ui ::deep .kw-steps {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: kw-step;
+}
+.keyward-ui ::deep .kw-steps > li {
+    position: relative;
+    margin: 0;
+    padding: .15rem 0 1.25rem 2.6rem;
+    counter-increment: kw-step;
+}
+.keyward-ui ::deep .kw-steps > li:last-child { padding-bottom: 0; }
+.keyward-ui ::deep .kw-steps > li::before {
+    content: counter(kw-step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    box-sizing: border-box;
+    border: 1px solid var(--kw-border);
+    border-radius: 50%;
+    background: var(--kw-muted);
+    font-size: .85rem;
+    font-weight: 600;
+}
+.keyward-ui ::deep .kw-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: .875rem;
+    top: 2rem;
+    bottom: .25rem;
+    width: 1px;
+    background: var(--kw-border);
+}
+.keyward-ui ::deep .kw-step-title { font-weight: 600; }
+.keyward-ui ::deep .kw-steps > li > p { margin: .15rem 0 0; }
+.keyward-ui ::deep .kw-steps > li > .kw-command + p { margin-top: .4rem; }
+
+/* The areas of a page, one distance between them all. */
+.keyward-ui ::deep .kw-areas { display: flex; flex-direction: column; gap: 1rem; }
+.keyward-ui ::deep .kw-areas > *, .keyward-ui ::deep .kw-areas > .kw-area + .kw-area { margin: 0; }
+.keyward-ui ::deep .kw-intro p:last-child { margin-bottom: 0; }
+.keyward-ui ::deep .kw-intro + * { margin-top: 1rem; }
+.keyward-ui ::deep .kw-areas > .kw-intro + * { margin-top: 0; }
 
 .keyward-ui ::deep p { margin: .25rem 0 .75rem; }
 .keyward-ui ::deep .muted { color: var(--kw-muted-text); }
@@ -502,18 +567,21 @@
     box-shadow: var(--kw-shadow);
     padding: .6rem;
 }
-.keyward-ui ::deep .ws-tree-title {
-    font-size: .72rem;
-    font-weight: 600;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: var(--kw-muted-text);
-    padding: .25rem .5rem .5rem;
-    user-select: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.keyward-ui ::deep .ws-tree-head { padding: .25rem .4rem .7rem; }
+.keyward-ui ::deep h2.ws-tree-title { margin: 0; font-size: 1rem; font-weight: 600; }
+
+/* What makes new ones: at the right of a list's title, on a phone below it when the line is too short. */
+.keyward-ui ::deep .list-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* A caption with a short form, for two buttons on the line of a phone. */
+.keyward-ui ::deep .list-actions .short { display: none; }
+@media (max-width: 860px) {
+    .keyward-ui ::deep .list-actions .long { display: none; }
+    .keyward-ui ::deep .list-actions .short { display: inline; }
 }
+.keyward-ui ::deep .tree-intro { margin: 0 .4rem .8rem; }
+.keyward-ui ::deep .inline-add { margin: .6rem 0 .2rem; }
+.keyward-ui ::deep .ws-tree > .inline-add { margin: 0 .4rem .8rem; }
+.keyward-ui ::deep .inline-add > input { flex: 1 1 14rem; max-width: 28rem; }
 
 /* Applications and groups: as many columns as fit. */
 .keyward-ui ::deep .tree-grid {
@@ -544,14 +612,6 @@
 .keyward-ui ::deep .tree-label, .keyward-ui ::deep .list-row-name { line-height: 1.4; }
 .keyward-ui ::deep .tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .keyward-ui ::deep .tree-count { margin-left: auto; font-size: .75rem; color: var(--kw-muted-text); display: inline-flex; align-items: center; }
-.keyward-ui ::deep .tree-create {
-    display: flex;
-    gap: .4rem;
-    margin-top: .75rem;
-    padding-top: .75rem;
-    border-top: 1px solid var(--kw-border);
-}
-.keyward-ui ::deep .tree-create input { font-size: .85rem; }
 .keyward-ui ::deep .ws-main { min-width: 0; }
 
 /* Password-manager style item rows */

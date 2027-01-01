@@ -248,6 +248,11 @@
     line-height: 1.4;
 }
 
+/* What makes new ones, below a line and quieter than what can be picked. */
+.kw-head .kw-menu-group.actions > button {
+    color: var(--kw-muted-text);
+}
+
 .kw-menu-count {
     margin-left: auto;
     color: var(--kw-muted-text);

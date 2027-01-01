@@ -20,11 +20,3 @@
 .row.confirm-actions {
     margin-top: .5rem;
 }
-
-.row.add-row {
-    margin-top: .75rem;
-}
-
-.add-row > input.new-name {
-    max-width: 16rem;
-}

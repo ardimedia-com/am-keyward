@@ -1,0 +1,46 @@
+@* The one-line form behind an «Add …» button at the head of a list: a name, create, cancel. Enter creates, Escape cancels.
+   Every list adds the same way: a button with its caption at the right of the list's head, never an entry of the list. *@
+<div class="row inline-add">
+    <input @ref="input" @onkeydown="OnKeyAsync" value="@Value" @oninput="@(e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? ""))" placeholder="@Placeholder" aria-label="@Placeholder" autocomplete="off" />
+    <button type="button" @onclick="OnAdd" disabled="@(Disabled || string.IsNullOrWhiteSpace(Value))">@Action</button>
+    <button type="button" class="btn-ghost" @onclick="OnCancel">@Loc["Common.Cancel"]</button>
+</div>
+
+@inject IStringLocalizer<SharedResource> Loc
+
+@code {
+    private ElementReference input;
+
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>What the field asks for; its accessible name as well.</summary>
+    [Parameter, EditorRequired] public string? Placeholder { get; set; }
+
+    /// <summary>Caption of the button that creates it.</summary>
+    [Parameter, EditorRequired] public string? Action { get; set; }
+
+    /// <summary>The page is busy.</summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Creates it; the page guards against a second call while the first one runs.</summary>
+    [Parameter] public EventCallback OnAdd { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await input.FocusAsync();
+        }
+    }
+
+    private Task OnKeyAsync(KeyboardEventArgs e) => e.Key switch
+    {
+        "Enter" when !Disabled && !string.IsNullOrWhiteSpace(Value) => OnAdd.InvokeAsync(),
+        "Escape" => OnCancel.InvokeAsync(),
+        _ => Task.CompletedTask,
+    };
+}

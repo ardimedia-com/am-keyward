@@ -43,9 +43,29 @@
             {
                 <KeywardSearchPane OnOpen="OpenSearchHitAsync" Disabled="@busy" HitOpen="@HitOpen" />
             }
-            else if (!creating && !importing && SelectedApp is null)
+            else if (!importing && SelectedApp is null)
             {
                 <KeywardTreePane Title="@Loc["Page.Apps.Title"]">
+                    <Actions>
+                        @if (canManage && !creating)
+                        {
+                            <button class="btn-ghost btn-sm" @onclick="StartImport"><KeywardIcon Name="upload" />@Loc["Import.Open"]</button>
+                            <button class="btn-sm" @onclick="StartNewApp"><KeywardIcon Name="plus" />@Loc["App.New.Title"]</button>
+                        }
+                    </Actions>
+                    <ChildContent>
+                    @if (creating)
+                    {
+                        <KeywardInlineAdd @bind-Value="newAppName" Placeholder="@Loc["Common.Name"]" Action="@Loc["App.Create"]" Disabled="@busy" OnAdd="CreateAppAsync" OnCancel="LeaveApp" />
+                    }
+                    @if (apps.Count == 0)
+                    {
+                        <p class="muted tree-intro">@Loc["Page.Apps.Desc"]</p>
+                        <div class="empty-state">
+                            <KeywardIcon Name="package" Size="28" />
+                            <p>@Loc["App.Empty"]</p>
+                        </div>
+                    }
                     <div class="tree-grid">
 
                         @foreach (var a in apps)
@@ -56,21 +76,8 @@
                             </button>
                         }
 
-                        @if (apps.Count == 0)
-                        {
-                            <p class="muted tree-empty">@Loc["App.Empty"]</p>
-                        }
-
-                        @if (canManage)
-                        {
-                            <button class="tree-node tree-new" title="@Loc["App.New.Title"]" @onclick="StartNewApp">
-                                <KeywardIcon Name="plus" /><span class="tree-label">@Loc["App.New.Title"]</span>
-                            </button>
-                            <button class="tree-node" title="@Loc["Import.Open"]" @onclick="StartImport">
-                                <KeywardIcon Name="upload" /><span class="tree-label">@Loc["Import.Open"]</span>
-                            </button>
-                        }
                     </div>
+                    </ChildContent>
                 </KeywardTreePane>
             }
 
@@ -85,54 +92,24 @@
                     <ImportPanel TenantId="@tenantId" ActorUserId="@actorUserId"
                                  OnImported="OnImportedAsync" OnClose="@(() => importing = false)" />
                 }
-                else if (creating)
-                {
-                    <div class="card">
-                        <h3>@Loc["App.New.Title"]</h3>
-                        <p class="muted">@Loc["Page.Apps.Desc"]</p>
-                        <div class="row new-app">
-                            <input @bind="newAppName" @bind:event="oninput" placeholder="@(Loc["Common.Name"])" aria-label="@(Loc["Common.Name"])" />
-                            <button @onclick="CreateAppAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newAppName))">@Loc["App.Create"]</button>
-                        </div>
-                    </div>
-                }
-                else if (selectedAppId is null || SelectedApp is not { } selected)
-                {
-                    <div class="card">
-                        <h3>@Loc["Page.Apps.Title"]</h3>
-                        <p class="muted">@Loc["Page.Apps.Desc"]</p>
-                        @if (apps.Count == 0)
-                        {
-                            <div class="empty-state">
-                                <KeywardIcon Name="package" Size="28" />
-                                <p>@Loc["App.Empty"]</p>
-                            </div>
-                        }
-                        else
-                        {
-                            <p class="muted select-hint">@Loc["App.SelectHint"]</p>
-                        }
-                    </div>
-                }
-                else
+                else if (SelectedApp is { } selected)
                 {
                     @* The Umgebungen content renders in both worlds — inside the tab area for managers, bare
                        for a read-only user (no tab bar) — so it lives in ONE local fragment. *@
                     RenderFragment environmentsArea = @<text>
-                        @* The only titled area of this view, so it stays a plain card (decision T87 Q3 B); the
-                           «add» form inside it is a collapsible area of its own. *@
                         <div class="card list-card env-list">
-                            @if (canManage)
-                            {
-                                <KeywardArea Title="@Loc["Secret.Envs.Add"]" Icon="plus" Class="env-add" RememberKey="keyward.applications.environments-add">
-                                    <div class="row">
-                                        <input class="env-name-input" @bind="newEnvName" @bind:event="oninput" placeholder="@(Loc["Secret.Envs.NewName"])" aria-label="@(Loc["Secret.Envs.NewName"])" />
-                                        <button @onclick="AddEnvAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newEnvName))"><KeywardIcon Name="plus" />@Loc["Secret.Envs.Add"]</button>
-                                    </div>
-                                </KeywardArea>
-                            }
                             <div class="list-head">
-                                <h3 class="list-title"><KeywardIcon Name="layers" Size="18" />@Loc["Secret.Envs.Title"]</h3>
+                                <div class="list-head-row">
+                                    <h3 class="list-title"><KeywardIcon Name="layers" Size="18" />@Loc["Secret.Envs.Title"]</h3>
+                                    @if (canManage && !addingEnv)
+                                    {
+                                        <button class="btn-sm" @onclick="() => addingEnv = true" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Secret.Envs.Add"]</button>
+                                    }
+                                </div>
+                                @if (canManage && addingEnv)
+                                {
+                                    <KeywardInlineAdd @bind-Value="newEnvName" Placeholder="@Loc["Secret.Envs.NewName"]" Action="@Loc["Common.Add"]" Disabled="@busy" OnAdd="AddEnvAsync" OnCancel="CancelAddEnv" />
+                                }
                             </div>
                             <p class="muted env-desc">@Loc["Secret.Envs.Desc"]</p>
                             @if (environments is null)
@@ -283,11 +260,12 @@
     private IReadOnlyList<EnvironmentInfo>? environments;
 
     private string newAppName = "";
-    private bool creating; // «New application» was asked for: its card shows
+    private bool creating; // «New application» was asked for: its form shows at the list
     private string renameValue = "";
     private bool confirmDelete;
 
     private string newEnvName = "";
+    private bool addingEnv;
     private Guid? renamingEnvId;
     private string renameEnvValue = "";
     private Guid? confirmDeleteEnvId;
@@ -315,7 +293,7 @@
     // Which level a phone shows (KeywardUi.razor.css): the applications, the picked one, or one of its keys.
     private string LevelClass =>
         (Search.Active ? "searching level-content"
-            : creating || importing || SelectedApp is not null ? "level-content"
+            : importing || SelectedApp is not null ? "level-content"
             : apps is { Count: > 0 } || canManage ? "level-list" : "")
         + (KeyOpen ? " level-entry" : "");
 
@@ -331,9 +309,9 @@
                 return [];
             }
 
-            if (creating || importing)
+            if (importing)
             {
-                return [new(creating ? Loc["App.New.Title"] : Loc["Import.Title"])];
+                return [new(Loc["Import.Title"])];
             }
 
             if (SelectedApp is not { } app)
@@ -358,13 +336,14 @@
             [
                 new(Loc["App.New.Title"], "plus", EventCallback.Factory.Create(this, StartNewApp)),
                 new(Loc["Import.Open"], "upload", EventCallback.Factory.Create(this, StartImport)),
-            ]),
+            ], Class: "actions"),
         ];
     }
 
     private void LeaveApp()
     {
         creating = importing = false;
+        newAppName = "";
         selectedAppId = null;
         UiState.SelectedProjectId = null;
         openKey = null;
@@ -378,7 +357,7 @@
         {
             Search.Opened = null;
         }
-        else if (creating || importing)
+        else if (importing)
         {
             creating = importing = false;
         }
@@ -395,7 +374,7 @@
     private void StartNewApp()
     {
         Search.Clear();
-        importing = false;
+        LeaveApp(); // the form is at the list of all applications
         creating = true;
         status = null;
     }
@@ -679,10 +658,16 @@
         confirmDeleteEnvId = null;
     }
 
+    private void CancelAddEnv()
+    {
+        addingEnv = false;
+        newEnvName = "";
+    }
+
     private Task AddEnvAsync() => RunAsync(async () =>
     {
         await SecretService.AddEnvironmentAsync(tenantId, selectedAppId!.Value, newEnvName, actorUserId);
-        newEnvName = "";
+        CancelAddEnv();
         await RefreshEnvironmentsAsync();
         status = (Loc["Secret.Envs.Msg.Added"], false);
     }, selectedAppId is not null && !string.IsNullOrWhiteSpace(newEnvName));

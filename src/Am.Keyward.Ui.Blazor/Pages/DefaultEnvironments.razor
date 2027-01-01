@@ -15,7 +15,7 @@
    means the built-in set applies (shown read-only); "Customize" copies it into editable rows, and deleting
    all rows returns to the built-in set. Existing applications keep their own environments untouched. *@
 <KeywardUi>
-    <KeywardPageHeader Section="KeywardSection.DefaultEnvironments" Description="@Loc["Page.DefaultEnvs.Desc"]" />
+    <KeywardPageHeader Section="KeywardSection.DefaultEnvironments" />
 
     @if (noAccount)
     {
@@ -27,8 +27,36 @@
     }
     else
     {
-        <div class="card">
-            <h3>@Loc["Page.DefaultEnvs.Title"] (@EffectiveNames.Count)</h3>
+        <div class="kw-areas">
+        <KeywardIntro Section="KeywardSection.DefaultEnvironments" Text="@Loc["Page.DefaultEnvs.Desc"]">
+            @if (rows.Count == 0)
+            {
+                <p class="muted">@Loc["DefaultEnvs.BuiltInHint"]</p>
+            }
+        </KeywardIntro>
+
+        @if (status is not null)
+        {
+            <div class="notice @(status.Value.IsError ? "notice-error" : "")" role="@(status.Value.IsError ? "alert" : "status")">@status.Value.Text</div>
+        }
+
+        @* Closed, the area still names the environments. *@
+        <KeywardArea Title="@($"{Loc["Page.DefaultEnvs.Title"]} ({EffectiveNames.Count})")" Icon="layers" Hint="@string.Join(" · ", EffectiveNames)" RememberKey="keyward.default-environments.list" @ref="listArea">
+            <Actions>
+                @if (canManage && rows.Count == 0)
+                {
+                    <button class="btn-sm" @onclick="CustomizeAsync" disabled="@busy"><KeywardIcon Name="settings" />@Loc["DefaultEnvs.Customize"]</button>
+                }
+                else if (canManage && !adding)
+                {
+                    <button class="btn-sm" @onclick="StartAddAsync" disabled="@busy"><KeywardIcon Name="plus" />@Loc["Secret.Envs.Add"]</button>
+                }
+            </Actions>
+            <ChildContent>
+            @if (canManage && rows.Count > 0 && adding)
+            {
+                <KeywardInlineAdd @bind-Value="newName" Placeholder="@Loc["Secret.Envs.NewName"]" Action="@Loc["Common.Add"]" Disabled="@busy" OnAdd="AddAsync" OnCancel="CancelAdd" />
+            }
 
             @if (rows.Count == 0)
             {
@@ -42,11 +70,6 @@
                         </div>
                     }
                 </div>
-                <p class="muted builtin-hint">@Loc["DefaultEnvs.BuiltInHint"]</p>
-                @if (canManage)
-                {
-                    <button @onclick="CustomizeAsync" disabled="@busy"><KeywardIcon Name="settings" />@Loc["DefaultEnvs.Customize"]</button>
-                }
             }
             else
             {
@@ -85,20 +108,10 @@
                         }
                     }
                 </div>
-
-                @if (canManage)
-                {
-                    <div class="row add-row">
-                        <input @bind="newName" @bind:event="oninput" placeholder="@(Loc["Secret.Envs.NewName"])" aria-label="@(Loc["Secret.Envs.NewName"])" class="new-name" />
-                        <button @onclick="AddAsync" disabled="@(busy || string.IsNullOrWhiteSpace(newName))"><KeywardIcon Name="plus" />@Loc["Secret.Envs.Add"]</button>
-                    </div>
-                }
             }
 
-            @if (status is not null)
-            {
-                <div class="notice @(status.Value.IsError ? "notice-error" : "")" role="@(status.Value.IsError ? "alert" : "status")">@status.Value.Text</div>
-            }
+            </ChildContent>
+        </KeywardArea>
         </div>
     }
 </KeywardUi>
@@ -114,6 +127,8 @@
     private bool canManage;
 
     private string newName = "";
+    private bool adding;
+    private KeywardArea? listArea;
     private Guid? renamingId;
     private string renameValue = "";
     private Guid? confirmDeleteId;
@@ -150,13 +165,28 @@
     {
         await DefaultEnvService.CustomizeAsync(Workspace.TenantId, actorUserId);
         await ReloadAsync();
+        await OpenListAsync();
         status = (Loc["DefaultEnvs.Msg.Customized"], false);
     }, true);
+
+    private async Task StartAddAsync()
+    {
+        adding = true;
+        await OpenListAsync();
+    }
+
+    private Task OpenListAsync() => listArea?.OpenAsync() ?? Task.CompletedTask;
+
+    private void CancelAdd()
+    {
+        adding = false;
+        newName = "";
+    }
 
     private Task AddAsync() => RunAsync(async () =>
     {
         await DefaultEnvService.AddAsync(Workspace.TenantId, newName, actorUserId);
-        newName = "";
+        CancelAdd();
         await ReloadAsync();
         status = (Loc["DefaultEnvs.Msg.Added"], false);
     }, !string.IsNullOrWhiteSpace(newName));

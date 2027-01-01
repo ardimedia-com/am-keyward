@@ -350,9 +350,6 @@
   <data name="Common.Open" xml:space="preserve">
     <value>Apri</value>
   </data>
-  <data name="Vault.SelectHint" xml:space="preserve">
-    <value>Oppure scegli una cassaforte a sinistra per vedere le sue voci.</value>
-  </data>
   <data name="Vault.Folders.Properties" xml:space="preserve">
     <value>Proprietà della cartella</value>
   </data>
@@ -464,9 +461,6 @@
   <data name="Vault.Msg.Revoked" xml:space="preserve">
     <value>Accesso revocato.</value>
   </data>
-  <data name="Groups.SelectHint" xml:space="preserve">
-    <value>Scegli un gruppo a sinistra per vedere i suoi membri.</value>
-  </data>
   <data name="Groups.Settings.Title" xml:space="preserve">
     <value>Impostazioni del gruppo</value>
   </data>
@@ -538,8 +532,7 @@
   <data name="Page.Apps.Title" xml:space="preserve"><value>Applicazioni</value></data>
   <data name="Page.Apps.Desc" xml:space="preserve"><value>Un'applicazione rappresenta UN software distribuito e raggruppa i suoi ambienti, i segreti software e i token dell'app. Così ogni token legge solo i segreti della propria applicazione.</value></data>
   <data name="Page.Apps.Help" xml:space="preserve"><value>Crea un'applicazione per ogni software distribuito (ad es. «webshop», «backend»). Ogni applicazione ha i propri ambienti (come Development/Test/Production), i propri segreti software e i propri token dell'app. Questa separazione è il confine di sicurezza: un token appartiene sempre a esattamente un'applicazione e un ambiente — non può mai leggere i segreti di un'altra applicazione o di un altro ambiente. Ogni ambiente riceve automaticamente un token dell'app SENZA valore; il valore lo generi nella pagina dei token dell'app quando ti serve davvero — fino ad allora il segnaposto non può autenticarsi. Eliminare un'applicazione rimuove anche i suoi ambienti, segreti e token.</value></data>
-  <data name="App.Empty" xml:space="preserve"><value>Ancora nessuna applicazione — un admin del tenant ne crea una a sinistra.</value></data>
-  <data name="App.SelectHint" xml:space="preserve"><value>Seleziona un'applicazione a sinistra.</value></data>
+  <data name="App.Empty" xml:space="preserve"><value>Ancora nessuna applicazione — un admin del tenant crea la prima.</value></data>
   <data name="App.NoneHint" xml:space="preserve"><value>Non c'è ancora nessuna applicazione. Creane prima una nella pagina «Applicazioni» — raggruppa ambienti, segreti software e token dell'app di un software distribuito.</value></data>
   <data name="App.GoToApps" xml:space="preserve"><value>Vai alle applicazioni</value></data>
   <data name="App.Create" xml:space="preserve"><value>Crea applicazione</value></data>
@@ -862,7 +855,7 @@
     <value>Genera una password robusta</value>
   </data>
   <data name="AgentTokens.Usage.Next" xml:space="preserve">
-    <value>Poi esegui questo sul computer dell'agente — in PowerShell su Windows, nel Terminale su Mac. Il secondo comando chiede il token — incollalo lì; il terzo mostra se tutto funziona.</value>
+    <value>In PowerShell su Windows, nel Terminale su Mac. Il secondo comando chiede il token — incollalo lì; il terzo mostra se tutto funziona.</value>
   </data>
   <data name="AgentTokens.Usage.Title" xml:space="preserve">
     <value>Come usare un token agente IA</value>
@@ -871,19 +864,16 @@
     <value>Un agente IA raggiunge KEYWARD tramite il piccolo programma «amkeyward-mcp» sul tuo computer. Lo configuri una volta per computer; poi dici semplicemente all'agente cosa fare.</value>
   </data>
   <data name="AgentTokens.Usage.Install" xml:space="preserve">
-    <value>Installa o aggiorna il programma (una volta per computer). Il comando chiude prima un amkeyward-mcp in esecuzione — gli agenti IA aperti perdono KEYWARD finché non li riavvii:</value>
+    <value>Una volta per computer. Un amkeyward-mcp in esecuzione viene prima chiuso: gli agenti IA aperti perdono KEYWARD finché non li riavvii.</value>
   </data>
   <data name="AgentTokens.Usage.Store" xml:space="preserve">
-    <value>Salva il token in modo sicuro — incollalo quando richiesto:</value>
-  </data>
-  <data name="AgentTokens.Usage.Check" xml:space="preserve">
-    <value>Verifica che tutto funzioni:</value>
+    <value>Incolla il token quando viene richiesto.</value>
   </data>
   <data name="AgentTokens.Usage.Register" xml:space="preserve">
-    <value>Registralo nell'agente IA — qui per Claude Code (altri agenti: registra il programma «amkeyward-mcp» con Keyward__ServiceUri nelle impostazioni MCP):</value>
+    <value>Qui per Claude Code. Altri agenti: registra il programma «amkeyward-mcp» con Keyward__ServiceUri nelle impostazioni MCP.</value>
   </data>
   <data name="AgentTokens.Usage.Ask" xml:space="preserve">
-    <value>Fatto. Di' all'agente cosa fare, ad es. «Salva i dati di accesso di questa e-mail in KEYWARD e dammi il link».</value>
+    <value>Ad esempio: «Salva i dati di accesso di questa e-mail in KEYWARD e dammi il link».</value>
   </data>
   <data name="AgentTokens.Usage.Scope" xml:space="preserve">
     <value>Il token vale per tutti gli agenti IA del tuo account utente su quel computer. Agiscono come te, ma solo con ciò che hai spuntato — modificabile in qualsiasi momento con «Modifica». Se il computer va perso, revoca il token.</value>
@@ -955,16 +945,13 @@
     <value>Per togliere KEYWARD agli agenti IA di un computer, esegui questi comandi su quel computer (Windows: PowerShell, Mac: Terminale). Ogni passo funziona da solo — fai quelli che ti servono.</value>
   </data>
   <data name="AgentTokens.Uninstall.Unregister" xml:space="preserve">
-    <value>Toglierlo dall'agente IA — qui per Claude Code (altri agenti: eliminare la voce «{0}» nelle impostazioni MCP):</value>
-  </data>
-  <data name="AgentTokens.Uninstall.Forget" xml:space="preserve">
-    <value>Eliminare il token salvato da questo computer:</value>
+    <value>Qui per Claude Code. Altri agenti: elimina la voce «{0}» nelle impostazioni MCP.</value>
   </data>
   <data name="AgentTokens.Uninstall.Tool" xml:space="preserve">
-    <value>Disinstallare il programma — solo se nessun altro KEYWARD lo usa su questo computer (un amkeyward-mcp in esecuzione viene prima chiuso):</value>
+    <value>Solo se nessun altro KEYWARD lo usa su questo computer. Un amkeyward-mcp in esecuzione viene prima chiuso.</value>
   </data>
   <data name="AgentTokens.Uninstall.Revoke" xml:space="preserve">
-    <value>Qui sotto «I tuoi token agente IA»: «Revoca» il token — smette subito di funzionare ovunque. Poi «Elimina» lo toglie dall'elenco.</value>
+    <value>Qui sotto «I tuoi token agente IA» con «Revoca»: smette subito di funzionare ovunque. Poi «Elimina» lo toglie dall'elenco.</value>
   </data>
   <data name="AgentTokens.Uninstall.Lost" xml:space="preserve">
     <value>Computer perso o non raggiungibile? Basta l'ultimo passo: un token revocato non serve più a nulla, anche dove è ancora salvato.</value>
@@ -979,7 +966,7 @@
     <value>Sistema operativo</value>
   </data>
   <data name="AgentTokens.Usage.DotNet" xml:space="preserve">
-    <value>Serve una volta per computer: l'SDK .NET 10. Se «dotnet --version» mostra 10 o superiore, c'è già. Altrimenti installalo, poi apri una nuova finestra di PowerShell o del Terminale:</value>
+    <value>Una volta per computer. Se «dotnet --version» mostra 10 o superiore, c'è già. Altrimenti installalo, poi apri una nuova finestra di PowerShell o del Terminale.</value>
   </data>
   <data name="AgentTokens.Usage.DotNet.NoBrew" xml:space="preserve">
     <value>(Serve Homebrew; senza, usa il programma di installazione da dotnet.microsoft.com/download.)</value>
@@ -1274,7 +1261,6 @@
   <data name="EmergencyCopy.Runs.Kind" xml:space="preserve"><value>Tipo</value></data>
   <data name="EmergencyCopy.Runs.Nightly" xml:space="preserve"><value>Notturna</value></data>
   <data name="EmergencyCopy.Runs.Download" xml:space="preserve"><value>Download</value></data>
-  <data name="EmergencyCopy.Runs.Probe" xml:space="preserve"><value>Due volte l'anno apri una copia su un computer senza Keyward e verifica alcune voci (runbook, «Emergency copy»).</value></data>
   <data name="EmergencyCopy.Detail.Contents" xml:space="preserve"><value>{0} voci, {1} valori</value></data>
   <data name="EmergencyCopy.Detail.PassphraseSet" xml:space="preserve"><value>Passphrase della copia notturna salvata</value></data>
   <data name="EmergencyCopy.Detail.PassphraseRemoved" xml:space="preserve"><value>Passphrase della copia notturna rimossa</value></data>
@@ -1324,4 +1310,61 @@
   <data name="Start.Fact.Audit" xml:space="preserve"><value>Chi ha aperto cosa e quando</value></data>
   <data name="App.New.Title" xml:space="preserve"><value>Nuova applicazione</value></data>
   <data name="Vault.Field.Vault" xml:space="preserve"><value>Cassaforte</value></data>
+  <data name="Common.Description" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="AgentTokens.Usage.DotNet.Title" xml:space="preserve">
+    <value>Preparare .NET 10</value>
+  </data>
+  <data name="AgentTokens.Usage.Install.Title" xml:space="preserve">
+    <value>Installare o aggiornare il programma</value>
+  </data>
+  <data name="AgentTokens.Usage.Store.Title" xml:space="preserve">
+    <value>Salvare il token in modo sicuro</value>
+  </data>
+  <data name="AgentTokens.Usage.Check.Title" xml:space="preserve">
+    <value>Verificare che tutto funzioni</value>
+  </data>
+  <data name="AgentTokens.Usage.Register.Title" xml:space="preserve">
+    <value>Registrarlo nell'agente IA</value>
+  </data>
+  <data name="AgentTokens.Usage.Ask.Title" xml:space="preserve">
+    <value>Dire all'agente cosa fare</value>
+  </data>
+  <data name="AgentTokens.Usage.Run.Title" xml:space="preserve">
+    <value>Eseguire i comandi sul computer dell'agente</value>
+  </data>
+  <data name="AgentTokens.Uninstall.Unregister.Title" xml:space="preserve">
+    <value>Toglierlo dall'agente IA</value>
+  </data>
+  <data name="AgentTokens.Uninstall.Forget.Title" xml:space="preserve">
+    <value>Eliminare il token salvato da questo computer</value>
+  </data>
+  <data name="AgentTokens.Uninstall.Tool.Title" xml:space="preserve">
+    <value>Disinstallare il programma</value>
+  </data>
+  <data name="AgentTokens.Uninstall.Revoke.Title" xml:space="preserve">
+    <value>Revocare il token</value>
+  </data>
+  <data name="EmergencyCopy.Steps.Passphrase.Title" xml:space="preserve">
+    <value>Scegliere la passphrase</value>
+  </data>
+  <data name="EmergencyCopy.Steps.Passphrase" xml:space="preserve">
+    <value>Almeno {0} caratteri, più semplice con «{1}». Scrivila su carta e conservala in una busta sigillata, separata dal file.</value>
+  </data>
+  <data name="EmergencyCopy.Steps.Copy.Title" xml:space="preserve">
+    <value>Creare la copia</value>
+  </data>
+  <data name="EmergencyCopy.Steps.Copy" xml:space="preserve">
+    <value>Una volta a mano con «{0}» oppure ogni notte da sola con «{1}». Le casseforti personali non sono mai incluse.</value>
+  </data>
+  <data name="EmergencyCopy.Steps.Check.Title" xml:space="preserve">
+    <value>Verificare due volte l'anno</value>
+  </data>
+  <data name="EmergencyCopy.Steps.Check" xml:space="preserve">
+    <value>Apri una copia con KeePassXC su un computer senza Keyward e guarda alcune voci (runbook, «Emergency copy»).</value>
+  </data>
+  <data name="EmergencyCopy.Runs.Last" xml:space="preserve">
+    <value>ultima {0}</value>
+  </data>
 </root>

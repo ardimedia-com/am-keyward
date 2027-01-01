@@ -23,7 +23,7 @@
    entries as this user — only on the vaults and with the permissions picked here — and, for a user who may manage
    the software side, to set up applications (write-only, never app tokens). The plaintext is shown once. *@
 <KeywardUi>
-    <KeywardPageHeader Section="KeywardSection.AgentTokens" Description="@Loc["Page.AgentTokens.Desc"]" />
+    <KeywardPageHeader Section="KeywardSection.AgentTokens" />
 
     @if (noAccount)
     {
@@ -35,7 +35,9 @@
     }
     else
     {
-        <div class="agent-tokens">
+        <div class="agent-tokens kw-areas">
+            <KeywardIntro Section="KeywardSection.AgentTokens" Text="@Loc["Page.AgentTokens.Desc"]" />
+
             @if (issuedToken is not null)
             {
                 @* Shown once, then gone: «Close» drops it, and it leaves the page by itself after a few minutes or when the
@@ -52,13 +54,13 @@
                     </div>
                     @* Right where the token is copied: everything to run on the agent's computer, as one PowerShell block.
                        «setup» asks for the token (hidden input), so it never lands in the shell history. *@
-                    <p class="issued-next">@Loc["AgentTokens.Usage.Next"]</p>
                     @OsSwitch
-                    @DotNetPrerequisite
-                    <div class="usage-script">
-                        <pre><code>@SetupScript</code></pre>
-                        <button class="icon-btn" title="@Loc["Common.Copy"]" aria-label="@Loc["Common.Copy"]" @onclick="() => CopyCommandAsync(SetupScript)"><KeywardIcon Name="@(copiedCommand == SetupScript ? "check" : "copy")" Size="15" /></button>
-                    </div>
+                    <ol class="kw-steps" role="list">
+                        @DotNetStep
+                        <KeywardStep Title="@Loc["AgentTokens.Usage.Run.Title"]" Text="@Loc["AgentTokens.Usage.Next"]">
+                            <KeywardCommand Text="@SetupScript" />
+                        </KeywardStep>
+                    </ol>
                 </div>
             }
 
@@ -407,15 +409,19 @@
                 <p class="muted">@Loc["AgentTokens.Usage.Intro"]</p>
                 <p class="muted">@Loc["AgentTokens.Usage.Scope"]</p>
                 @OsSwitch
-                @DotNetPrerequisite
-                @StepList(UsageSteps)
+                <ol class="kw-steps" role="list">
+                    @DotNetStep
+                    @Steps(UsageSteps)
+                </ol>
             </KeywardArea>
 
             @* The way back: what was set up on a computer, removed in reverse, and the token revoked and deleted here. *@
             <KeywardArea Title="@Loc["AgentTokens.Uninstall.Title"]" RememberKey="keyward.agent-tokens.uninstall">
                 <p class="muted">@Loc["AgentTokens.Uninstall.Intro"]</p>
                 @OsSwitch
-                @StepList(UninstallSteps)
+                <ol class="kw-steps" role="list">
+                    @Steps(UninstallSteps)
+                </ol>
                 <p class="muted">@Loc["AgentTokens.Uninstall.Lost"]</p>
             </KeywardArea>
 
@@ -428,25 +434,18 @@
 </KeywardUi>
 
 @code {
-    // Numbered steps, each with its copyable command (or text only): setup in «How to use» and inside the notice of a
-    // freshly issued token, and the way back in «Remove again».
-    private RenderFragment StepList(IReadOnlyList<(string Label, string? Command)> steps) => __builder =>
+    // The steps of an instruction, each with its copyable command (or text only).
+    private RenderFragment Steps(IReadOnlyList<(string Title, string? Text, string? Command)> steps) => __builder =>
     {
-        <ol class="usage-steps">
-            @foreach (var (label, command) in steps)
-            {
-                <li>
-                    <span>@label</span>
-                    @if (command is not null)
-                    {
-                        <div class="usage-command">
-                            <code>@command</code>
-                            <button class="icon-btn" title="@Loc["Common.Copy"]" aria-label="@Loc["Common.Copy"]" @onclick="() => CopyCommandAsync(command)"><KeywardIcon Name="@(copiedCommand == command ? "check" : "copy")" Size="15" /></button>
-                        </div>
-                    }
-                </li>
-            }
-        </ol>
+        @foreach (var (title, text, command) in steps)
+        {
+            <KeywardStep Title="@title" Text="@text">
+                @if (command is not null)
+                {
+                    <KeywardCommand Text="@command" />
+                }
+            </KeywardStep>
+        }
     };
 
     // The commands for Windows (PowerShell) or macOS (Terminal); one switch for every place they appear.
@@ -458,21 +457,13 @@
         </div>
     };
 
-    // The .NET SDK the program installs with; kept out of the copy-all block, because a new window is needed after it.
-    private RenderFragment DotNetPrerequisite => __builder =>
+    // The .NET SDK the program installs with; a step of its own, because a new window is needed after it.
+    private RenderFragment DotNetStep => __builder =>
     {
-        <div class="usage-prereq">
-            <span>@Loc["AgentTokens.Usage.DotNet"]</span>
-            <div class="usage-command">
-                <code>@DotNetCommand</code>
-                <button class="icon-btn" title="@Loc["Common.Copy"]" aria-label="@Loc["Common.Copy"]" @onclick="() => CopyCommandAsync(DotNetCommand)"><KeywardIcon Name="@(copiedCommand == DotNetCommand ? "check" : "copy")" Size="15" /></button>
-            </div>
-            @if (mac)
-            {
-                <span class="muted">@Loc["AgentTokens.Usage.DotNet.NoBrew"]</span>
-            }
-            <span class="muted">@Loc["AgentTokens.Usage.NoDotNet"] <a href="@NoDotNetGuide" target="_blank" rel="noopener">@Loc["AgentTokens.Usage.NoDotNet.Link"]</a></span>
-        </div>
+        <KeywardStep Title="@Loc["AgentTokens.Usage.DotNet.Title"]" Text="@Loc["AgentTokens.Usage.DotNet"]">
+            <KeywardCommand Text="@DotNetCommand" />
+            <p class="muted">@(mac ? Loc["AgentTokens.Usage.DotNet.NoBrew"] : "") @Loc["AgentTokens.Usage.NoDotNet"] <a href="@NoDotNetGuide" target="_blank" rel="noopener">@Loc["AgentTokens.Usage.NoDotNet.Link"]</a></p>
+        </KeywardStep>
     };
 
     private static readonly AgentScopes[] OfferedScopes = [AgentScopes.VaultList, AgentScopes.VaultRead, AgentScopes.VaultWrite, AgentScopes.VaultReveal, AgentScopes.TotpCodes];
@@ -516,7 +507,6 @@
     private enum PendingFocus { None, Name, IssuedToken }
 
     private PendingFocus pendingFocus;
-    private string? copiedCommand;
 
     // The address the MCP server talks to: the configured public address, else the one this page was opened on.
     private string ServiceUri => (KeywardOptions.PublicBaseUrl is { Length: > 0 } configured ? configured : Nav.BaseUri).TrimEnd('/');
@@ -543,26 +533,26 @@
     // The single-file program on GitHub Releases, for computers without .NET (decision T10 A).
     private const string NoDotNetGuide = "https://github.com/ardimedia-com/am-keyward/blob/main/docs/agent-api.md#without-net";
 
-    private IReadOnlyList<(string Label, string? Command)> UsageSteps =>
+    private IReadOnlyList<(string Title, string? Text, string? Command)> UsageSteps =>
     [
-        (Loc["AgentTokens.Usage.Install"], $"{StopRunning}dotnet tool install --global Am.Keyward.Mcp --prerelease"),
-        (Loc["AgentTokens.Usage.Store"], $"{Tool} setup {ServiceUri}"),
-        (Loc["AgentTokens.Usage.Check"], mac
+        (Loc["AgentTokens.Usage.Install.Title"], Loc["AgentTokens.Usage.Install"], $"{StopRunning}dotnet tool install --global Am.Keyward.Mcp --prerelease"),
+        (Loc["AgentTokens.Usage.Store.Title"], Loc["AgentTokens.Usage.Store"], $"{Tool} setup {ServiceUri}"),
+        (Loc["AgentTokens.Usage.Check.Title"], null, mac
             ? $"Keyward__ServiceUri={ServiceUri} {Tool} check"
             : $"$env:Keyward__ServiceUri = \"{ServiceUri}\"; {Tool} check"),
         // Options first, then name and program — no «--»: in PowerShell «claude» is a script (claude.ps1), and
         // PowerShell swallows a bare «--», so the program would go missing («missing required argument»).
-        (Loc["AgentTokens.Usage.Register"], $"claude mcp add --env Keyward__ServiceUri={ServiceUri} --scope user {McpServerName} {Tool}"),
-        (Loc["AgentTokens.Usage.Ask"], null),
+        (Loc["AgentTokens.Usage.Register.Title"], Loc["AgentTokens.Usage.Register"], $"claude mcp add --env Keyward__ServiceUri={ServiceUri} --scope user {McpServerName} {Tool}"),
+        (Loc["AgentTokens.Usage.Ask.Title"], Loc["AgentTokens.Usage.Ask"], null),
     ];
 
     // The setup in reverse; each step stands on its own (a lost computer needs only the last one).
-    private IReadOnlyList<(string Label, string? Command)> UninstallSteps =>
+    private IReadOnlyList<(string Title, string? Text, string? Command)> UninstallSteps =>
     [
-        (Loc["AgentTokens.Uninstall.Unregister", McpServerName], $"claude mcp remove {McpServerName} --scope user"),
-        (Loc["AgentTokens.Uninstall.Forget"], $"{Tool} remove {ServiceUri}"),
-        (Loc["AgentTokens.Uninstall.Tool"], $"{StopRunning}dotnet tool uninstall --global Am.Keyward.Mcp"),
-        (Loc["AgentTokens.Uninstall.Revoke"], null),
+        (Loc["AgentTokens.Uninstall.Unregister.Title"], Loc["AgentTokens.Uninstall.Unregister", McpServerName], $"claude mcp remove {McpServerName} --scope user"),
+        (Loc["AgentTokens.Uninstall.Forget.Title"], null, $"{Tool} remove {ServiceUri}"),
+        (Loc["AgentTokens.Uninstall.Tool.Title"], Loc["AgentTokens.Uninstall.Tool"], $"{StopRunning}dotnet tool uninstall --global Am.Keyward.Mcp"),
+        (Loc["AgentTokens.Uninstall.Revoke.Title"], Loc["AgentTokens.Uninstall.Revoke"], null),
     ];
     private Guid? confirmRevokeId;
     private Guid? confirmDeleteId;
@@ -973,12 +963,6 @@
         issuedTimer.Cancel();
         issuedToken = null;
         issuedCopied = false;
-    }
-
-    private async Task CopyCommandAsync(string command)
-    {
-        if (!await JS.TryCopyToClipboardAsync(command)) return;
-        copiedCommand = command;
     }
 
     private async Task CopyIssuedAsync()

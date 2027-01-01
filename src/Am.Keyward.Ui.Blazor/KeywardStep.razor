@@ -1,0 +1,18 @@
+@* One step of an instruction, inside <ol class="kw-steps">: a drawn number, what to do, the explanation, then e.g. the
+   command (KeywardCommand). The number comes from a CSS counter, because a host's reset removes the native ones. *@
+<li>
+    <div class="kw-step-title">@Title</div>
+    @if (!string.IsNullOrWhiteSpace(Text))
+    {
+        <p class="muted">@Text</p>
+    }
+    @ChildContent
+</li>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string? Text { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

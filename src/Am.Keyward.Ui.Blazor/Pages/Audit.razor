@@ -20,7 +20,7 @@
    person open?») and verify the chain. Every check is repeated by IAuditViewService. Deep links: ?item=, ?vault=,
    ?person=, ?scope=tenant|personal. *@
 <KeywardUi>
-    <KeywardPageHeader Section="KeywardSection.Audit" Description="@Loc["Page.Audit.Desc"]" />
+    <KeywardPageHeader Section="KeywardSection.Audit" />
 
     @if (noAccount)
     {
@@ -32,6 +32,7 @@
     }
     else
     {
+        <KeywardIntro Section="KeywardSection.Audit" Text="@Loc["Page.Audit.Desc"]" />
         <div class="card">
             <div class="audit-filters">
                 <div class="field">

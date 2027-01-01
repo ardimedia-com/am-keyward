@@ -1,21 +1,10 @@
-/* Outweighs the shared h2 margin of KeywardUi.razor.css. */
-.card > h2.ec-title {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    font-size: 1.05rem;
-    margin: 0 0 .5rem;
+.ec-paper {
+    margin: .75rem 0;
 }
 
-.ec-form {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: .25rem .75rem;
+.ec-submit {
+    margin-top: .75rem;
 }
-
-.ec-form input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-
-.ec-hint { margin: .5rem 0 0; }
 
 .ec-facts {
     display: grid;

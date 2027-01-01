@@ -1,12 +1,21 @@
 @* The first level of a page with several vaults, applications or groups: all of them, to pick one. What was picked takes its
    place, on every screen width; from there the page head's menus lead to the others. *@
 <aside class="ws-tree">
-    <div class="ws-tree-title">@Title</div>
+    <div class="list-head-row ws-tree-head">
+        <h2 class="ws-tree-title">@Title</h2>
+        @if (Actions is not null)
+        {
+            <div class="list-actions">@Actions</div>
+        }
+    </div>
     @ChildContent
 </aside>
 
 @code {
     [Parameter, EditorRequired] public string? Title { get; set; }
+
+    /// <summary>What makes new ones: buttons at the right of the title, never among what can be picked.</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }
