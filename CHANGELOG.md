@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.43.1-preview] - 2027-01-01
+
 ### Changed
 - The section menu is in the head of the start page too, at the same place as on every other page.
 
