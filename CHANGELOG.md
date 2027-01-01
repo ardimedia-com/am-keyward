@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.44.1-preview] - 2027-01-01
+
 ### Added
 - `--kw-field-border` and `--kw-field-bg`: a host that styles every field by element selectors sets them, so that Keyward's
   selects and text boxes match the inputs (README, Theming).
