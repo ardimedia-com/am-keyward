@@ -15,7 +15,7 @@ All notable changes to this project are documented here, following
 ### Changed
 - **What makes something new is a captioned button in the head of its list**, no longer a tile among the vaults, applications
   and groups. A new vault, folder, application, group or environment asks for its name right there: Enter creates it, Escape
-  cancels. A member is added from the head of the member list.
+  cancels. A member is added from the head of the member list, an emergency access requested from the head of the open requests.
 - **Emergency copy**: below the description, download, nightly copy and recent copies start closed; closed, they still say
   whether the nightly copy runs and when the last one was made. A stored passphrase is replaced on request instead of by
   always open fields.
@@ -26,7 +26,8 @@ All notable changes to this project are documented here, following
 - A page without any group, application or vault says so once instead of twice.
 
 ### Fixed
-- The numbers of the set-up steps were missing in hosts whose CSS reset removes list numbers (Tailwind).
+- The numbers of the set-up steps and the bullets of the import errors were missing in hosts whose CSS reset removes them
+  (Tailwind).
 - The distance between the areas of the AI agent token page was twice that of the other pages.
 
 ## [0.43.1-preview] - 2027-01-01

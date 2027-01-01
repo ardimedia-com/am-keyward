@@ -41,7 +41,33 @@
 
         @* ---------- Pending requests (dual control) — first and open: they wait for someone (decision T3540 A) ---------- *@
         <KeywardArea Title="@Loc["BreakGlass.Pending.Title"]" Icon="shield" RememberKey="keyward.breakglass.pending" InitiallyOpen="true"
-                     Notice="@(Pending.Count > 0 ? Loc["Common.Area.Pending", Pending.Count].Value : null)">
+                     Notice="@(Pending.Count > 0 ? Loc["Common.Area.Pending", Pending.Count].Value : null)" @ref="pendingArea">
+            <Actions>
+                @if (!requesting)
+                {
+                    <button class="btn-sm" @onclick="StartRequestAsync" disabled="@busy"><KeywardIcon Name="plus" />@Loc["BreakGlass.Request.Title"]</button>
+                }
+            </Actions>
+            <ChildContent>
+            @if (requesting)
+            {
+                <div class="request-form">
+                    <p class="muted">@Loc["BreakGlass.Request.Desc"]</p>
+                    <select class="vault-select" @bind="requestVaultId" aria-label="@(Loc["BreakGlass.SelectVault"])">
+                        <option value="">@Loc["BreakGlass.SelectVault"]</option>
+                        @foreach (var v in targetVaults)
+                        {
+                            <option value="@v.VaultId">@v.Name</option>
+                        }
+                    </select>
+                    <textarea class="kw-grow" rows="3" maxlength="1024" @bind="requestReason" @bind:event="oninput"
+                              placeholder="@(Loc["BreakGlass.Reason.Placeholder"])" aria-label="@(Loc["BreakGlass.Reason.Placeholder"])"></textarea>
+                    <div class="row">
+                        <button @onclick="RequestAsync" disabled="@(busy || string.IsNullOrEmpty(requestVaultId) || string.IsNullOrWhiteSpace(requestReason))">@Loc["BreakGlass.Request.Submit"]</button>
+                        <button class="btn-ghost" @onclick="CancelRequest">@Loc["Common.Cancel"]</button>
+                    </div>
+                </div>
+            }
             @if (Pending.Count == 0)
             {
                 <div class="empty-state">
@@ -74,28 +100,7 @@
                     }
                 </div>
             }
-        </KeywardArea>
-
-        @* ---------- New request ---------- *@
-        <KeywardArea Title="@Loc["BreakGlass.Request.Title"]" Icon="shield" RememberKey="keyward.breakglass.request">
-            <p class="muted">@Loc["BreakGlass.Request.Desc"]</p>
-            <div class="row">
-                <select class="vault-select" @bind="requestVaultId" aria-label="@(Loc["BreakGlass.SelectVault"])">
-                    <option value="">@Loc["BreakGlass.SelectVault"]</option>
-                    @foreach (var v in targetVaults)
-                    {
-                        <option value="@v.VaultId">@v.Name</option>
-                    }
-                </select>
-            </div>
-            <div class="row">
-                <textarea class="kw-grow reason-input" rows="3" maxlength="1024" @bind="requestReason" @bind:event="oninput"
-                          placeholder="@(Loc["BreakGlass.Reason.Placeholder"])" aria-label="@(Loc["BreakGlass.Reason.Placeholder"])"></textarea>
-                <button class="btn-sm" @onclick="RequestAsync"
-                        disabled="@(busy || string.IsNullOrEmpty(requestVaultId) || string.IsNullOrWhiteSpace(requestReason))">
-                    @Loc["BreakGlass.Request.Submit"]
-                </button>
-            </div>
+            </ChildContent>
         </KeywardArea>
 
         @* ---------- History (all states; consume action on usable grants) ---------- *@
@@ -148,6 +153,8 @@
 
     private string requestVaultId = "";
     private string requestReason = "";
+    private bool requesting;
+    private KeywardArea? pendingArea;
 
     private (string Text, bool IsError)? status;
     private bool busy;
@@ -205,13 +212,25 @@
         _ => "",
     };
 
+    private async Task StartRequestAsync()
+    {
+        requesting = true;
+        if (pendingArea is not null) await pendingArea.OpenAsync();
+    }
+
+    private void CancelRequest()
+    {
+        requesting = false;
+        requestVaultId = "";
+        requestReason = "";
+    }
+
     private Task RequestAsync() => RunAsync(async () =>
     {
         if (!Guid.TryParse(requestVaultId, out var vaultId)) return;
         await BreakGlassService.RequestAsync(new RequestBreakGlassCommand(
             tenantId, new GrantScope(GrantScopeKind.Vault, vaultId), actorUserId!.Value, requestReason));
-        requestVaultId = "";
-        requestReason = "";
+        CancelRequest();
         await ReloadAsync();
         status = (Loc["BreakGlass.Msg.Requested"], false);
     }, !string.IsNullOrEmpty(requestVaultId) && !string.IsNullOrWhiteSpace(requestReason));

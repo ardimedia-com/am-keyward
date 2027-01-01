@@ -45,6 +45,7 @@ textarea.source-input {
 }
 
 ul.error-list {
+    list-style: disc; /* a host's reset removes the bullets */
     margin: .35rem 0 0;
     padding-left: 1.25rem;
 }

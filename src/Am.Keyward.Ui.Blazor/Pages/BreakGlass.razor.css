@@ -4,14 +4,14 @@
     max-width: 20rem;
 }
 
-/* The reason takes the row's free width beside the submit button, up to a readable line length. */
-.reason-input {
-    flex: 1 1 18rem;
-    max-width: 44rem;
+/* A new request, above the open ones: the vault, the reason over the full width, the buttons. */
+.request-form {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    margin-bottom: 1rem;
 }
 
-/* The vault, then the reason with its button: two lines with room between them. */
-.row + .row {
-    margin-top: .6rem;
-    align-items: flex-end;
+.request-form > p {
+    margin: 0;
 }
