@@ -19,7 +19,7 @@
 }
 
 .kw-trail ::deep > .kw-icon {
-    opacity: .6;
+    opacity: .8;
 }
 
 /* The section and the start link always stay readable; the names behind them shorten. */

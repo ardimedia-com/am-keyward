@@ -5,6 +5,9 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+- The icons in the head of a page are less pale; they had 2.6:1 in some colour themes.
+
 ## [0.44.4-preview] - 2027-01-02
 
 ### Changed
