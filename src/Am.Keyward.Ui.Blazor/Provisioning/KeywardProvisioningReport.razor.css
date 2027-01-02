@@ -26,7 +26,7 @@
 .kwp-head p {
     margin: 0.4rem 0 0;
     font-size: 0.85rem;
-    color: color-mix(in oklch, currentColor 85%, transparent);
+    color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor);
 }
 
 .kwp-version {
@@ -36,14 +36,14 @@
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 500;
-    color: color-mix(in oklch, currentColor 85%, transparent);
+    color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor);
     white-space: nowrap;
 }
 
 .kwp-loading {
     margin-top: 1.5rem;
     font-size: 0.85rem;
-    color: color-mix(in oklch, currentColor 85%, transparent);
+    color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor);
 }
 
 .kwp-banner {
@@ -62,7 +62,7 @@
         margin: 0.25rem 0 0;
         font-size: 0.82rem;
         line-height: 1.5;
-        color: color-mix(in oklch, currentColor 70%, transparent);
+        color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor);
     }
 
 .kwp-banner-icon { flex-shrink: 0; margin-top: 0.1rem; }
@@ -76,7 +76,7 @@
 .kwp-banner-error .kwp-banner-icon { color: var(--kw-danger, var(--destructive, #ef4444)); }
 /* Calm and neutral — «off on purpose» is not a defect. */
 .kwp-banner-info { background: color-mix(in oklch, currentColor 5%, transparent); }
-.kwp-banner-info .kwp-banner-icon { color: color-mix(in oklch, currentColor 60%, transparent); }
+.kwp-banner-info .kwp-banner-icon { color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor); }
 
 .kwp-checks {
     display: flex;
@@ -129,12 +129,12 @@
 
 .kwp-check-title { font-weight: 600; font-size: 0.88rem; }
 
-.kwp-check-detail { font-size: 0.8rem; line-height: 1.45; color: color-mix(in oklch, currentColor 70%, transparent); }
+.kwp-check-detail { font-size: 0.8rem; line-height: 1.45; color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor); }
 
 /* Always-visible "what this point needs" line — the answer to "how do I make it green?". */
 .kwp-check-req { font-size: 0.78rem; line-height: 1.45; }
 
-.kwp-check-loc { font-size: 0.78rem; line-height: 1.45; color: color-mix(in oklch, currentColor 85%, transparent); }
+.kwp-check-loc { font-size: 0.78rem; line-height: 1.45; color: color-mix(in oklab, var(--kw-muted-text, var(--muted-foreground, currentColor)) 60%, currentColor); }
 
 /* The provider's own message on a failed probe — verbatim, because that is what an operator needs. Mixed
    with currentColor so it stays legible on a dark surface instead of sitting at a fixed dark red. */

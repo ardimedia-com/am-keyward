@@ -39,12 +39,13 @@
     --kw-info: var(--info, #0369a1);
 
     /* The same colours as small text, often on a tint of themselves. A theme's accent is made for a filled button; as text
-       it can be too pale, so it takes some of the text colour: darker in the light mode, lighter in the dark one. */
-    --kw-primary-text: color-mix(in oklab, var(--kw-primary) 75%, var(--kw-text));
-    --kw-success-text: color-mix(in oklab, var(--kw-success) 82%, var(--kw-text));
-    --kw-danger-text: color-mix(in oklab, var(--kw-danger) 82%, var(--kw-text));
-    --kw-warning-text: color-mix(in oklab, var(--kw-warning) 82%, var(--kw-text));
-    --kw-info-text: color-mix(in oklab, var(--kw-info) 82%, var(--kw-text));
+       it can be too pale, so it takes some of the text colour: darker in the light mode, lighter in the dark one. A host that
+       has its own text tones (--primary-text, --success-text, --destructive-text, …) is asked first. */
+    --kw-primary-text: var(--primary-text, color-mix(in oklab, var(--kw-primary) 75%, var(--kw-text)));
+    --kw-success-text: var(--success-text, color-mix(in oklab, var(--kw-success) 82%, var(--kw-text)));
+    --kw-danger-text: var(--destructive-text, color-mix(in oklab, var(--kw-danger) 82%, var(--kw-text)));
+    --kw-warning-text: var(--warning-text, color-mix(in oklab, var(--kw-warning) 82%, var(--kw-text)));
+    --kw-info-text: var(--info-text, color-mix(in oklab, var(--kw-info) 82%, var(--kw-text)));
 
     /* Whose vault it is. Keyward's own pair, not taken from the host: a theme's accent can be any colour, and these two
        must always differ from each other. */
@@ -74,7 +75,7 @@
     --kw-muted-text: color-mix(in oklab, var(--muted-foreground, #98a1ad) 85%, var(--kw-text));
     --kw-border: var(--border, #2d3541);
 
-    --kw-primary: var(--primary, #6366f1);
+    --kw-primary: var(--primary, #6063ee);
     --kw-primary-hover: var(--primary-hover, color-mix(in srgb, var(--kw-primary) 80%, #fff));
 
     --kw-success: var(--success, #34d399);
@@ -98,13 +99,13 @@
 [data-theme="midnight"] .keyward-ui { --kw-primary: var(--primary, #18181b); }
 .dark[data-theme="midnight"] .keyward-ui { --kw-primary: var(--primary, #e4e4e7); --kw-primary-foreground: var(--primary-foreground, #18181b); }
 
-[data-theme="pastel"] .keyward-ui { --kw-primary: var(--primary, #a78bfa); }
+[data-theme="pastel"] .keyward-ui { --kw-primary: var(--primary, #7c3aed); }
 .dark[data-theme="pastel"] .keyward-ui { --kw-primary: var(--primary, #c4b5fd); --kw-primary-foreground: var(--primary-foreground, #312e81); }
 
-[data-theme="amber"] .keyward-ui { --kw-primary: var(--primary, #d97706); }
+[data-theme="amber"] .keyward-ui { --kw-primary: var(--primary, #b45309); }
 .dark[data-theme="amber"] .keyward-ui { --kw-primary: var(--primary, #f59e0b); --kw-primary-foreground: var(--primary-foreground, #451a03); }
 
-[data-theme="ocean"] .keyward-ui { --kw-primary: var(--primary, #0284c7); }
+[data-theme="ocean"] .keyward-ui { --kw-primary: var(--primary, #0369a1); }
 .dark[data-theme="ocean"] .keyward-ui { --kw-primary: var(--primary, #38bdf8); --kw-primary-foreground: var(--primary-foreground, #082f49); }
 
 .keyward-ui ::deep h1, .keyward-ui ::deep h2, .keyward-ui ::deep h3 {

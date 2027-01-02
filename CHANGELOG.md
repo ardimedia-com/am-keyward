@@ -5,6 +5,12 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Changed
+- Every colour theme is readable, light and dark: text on buttons, links, secondary text and the two vault colours reach 4.5:1. The
+  sample themes Pastel, Amber and Ocean of the reference shell have a darker button colour.
+- A host that has its own text tones (`--primary-text`, `--success-text`, `--destructive-text`, `--warning-text`, `--info-text`) is
+  asked for them first.
+
 ## [0.44.3-preview] - 2027-01-01
 
 ### Changed

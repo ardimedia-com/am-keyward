@@ -240,7 +240,7 @@ textarea#kw-item-totp {
     padding: .4rem;
     border-radius: .45rem;
     background: color-mix(in srgb, var(--vault-kind) 18%, transparent);
-    color: var(--vault-kind);
+    color: color-mix(in oklab, var(--vault-kind) 65%, var(--kw-text));
 }
 
 .vault-group-text {
@@ -270,7 +270,7 @@ textarea#kw-item-totp {
     border: 1px solid color-mix(in srgb, var(--vault-kind) 45%, transparent);
     border-radius: var(--kw-radius);
     background: transparent;
-    color: var(--vault-kind);
+    color: color-mix(in oklab, var(--vault-kind) 65%, var(--kw-text));
     font-size: .85rem;
     font-weight: 600;
 }

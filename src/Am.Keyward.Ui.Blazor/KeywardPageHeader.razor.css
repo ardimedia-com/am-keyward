@@ -223,7 +223,7 @@
 
 .kw-menu-title {
     padding: .3rem .7rem;
-    color: var(--kw-group, var(--kw-muted-text));
+    color: color-mix(in oklab, var(--kw-group, var(--kw-muted-text)) 65%, var(--kw-text));
     font-size: .78rem;
     font-weight: 700;
 }
