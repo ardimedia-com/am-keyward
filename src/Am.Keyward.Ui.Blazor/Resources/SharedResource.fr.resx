@@ -819,14 +819,12 @@
   <data name="Vault.Agent.Msg.Opened" xml:space="preserve"><value>Coffre ouvert aux jetons d'agent IA.</value></data>
   <data name="Vault.Agent.Msg.Closed" xml:space="preserve"><value>Coffre fermé aux jetons d'agent IA.</value></data>
   <data name="AgentTokens.Scope.VaultReveal" xml:space="preserve"><value>Demander un mot de passe — vous approuvez chaque demande</value></data>
-  <data name="AgentTokens.Reveal.Title" xml:space="preserve"><value>Demandes d'affichage</value></data>
+  <data name="AgentTokens.Reveal.Title" xml:space="preserve"><value>Autorisations pour les agents IA</value></data>
   <data name="AgentTokens.Reveal.Desc" xml:space="preserve"><value>Un agent demande à voir un secret. Il n'obtient la valeur que si vous approuvez — une seule fois, dans la minute. La raison est le texte de l'agent : décidez selon ce que vous savez, pas selon ce qu'il écrit.</value></data>
   <data name="AgentTokens.Reveal.By" xml:space="preserve"><value>par « {0} »</value></data>
   <data name="AgentTokens.Reveal.Until" xml:space="preserve"><value>décider avant</value></data>
   <data name="AgentTokens.Reveal.Approve" xml:space="preserve"><value>Approuver</value></data>
   <data name="AgentTokens.Reveal.Reject" xml:space="preserve"><value>Refuser</value></data>
-  <data name="AgentTokens.Reveal.Msg.Approved" xml:space="preserve"><value>Approuvé — l'agent peut récupérer la valeur une seule fois dans la minute.</value></data>
-  <data name="AgentTokens.Reveal.Msg.Rejected" xml:space="preserve"><value>Refusé.</value></data>
   <data name="AgentTokens.Field.Password" xml:space="preserve"><value>Mot de passe</value></data>
   <data name="AgentTokens.Field.Note" xml:space="preserve"><value>Note</value></data>
   <data name="AgentTokens.Field.Value" xml:space="preserve"><value>Valeur</value></data>
@@ -1090,6 +1088,24 @@
   <data name="Email.SecretExpiry.LineExpired" xml:space="preserve"><value>«{0}» ({1} / {2}) - expiré le {3}.</value></data>
   <data name="AgentTokens.Reveal.RenamedByAgent" xml:space="preserve"><value>Renommé par cet agent — auparavant « {0} »</value></data>
   <data name="AgentTokens.Reveal.ChangedSince" xml:space="preserve"><value>Modifié depuis la demande (maintenant : « {0} »)</value></data>
+  <data name="AgentTokens.Reveal.Asked" xml:space="preserve"><value>demandé à {0}</value></data>
+  <data name="AgentTokens.Reveal.Left" xml:space="preserve"><value>encore {0}</value></data>
+  <data name="AgentTokens.Reveal.Now.Approved" xml:space="preserve"><value>Approuvé à {0} — l'agent peut récupérer la valeur une seule fois.</value></data>
+  <data name="AgentTokens.Reveal.Now.Fetched" xml:space="preserve"><value>Approuvé à {0}, récupéré par l'agent à {1}.</value></data>
+  <data name="AgentTokens.Reveal.Now.NotFetched" xml:space="preserve"><value>Approuvé à {0}, pas récupéré à temps. L'agent doit redemander.</value></data>
+  <data name="AgentTokens.Reveal.Now.Rejected" xml:space="preserve"><value>Refusé à {0}.</value></data>
+  <data name="AgentTokens.Reveal.Now.Expired" xml:space="preserve"><value>Pas de décision avant {0}. L'agent doit redemander.</value></data>
+  <data name="AgentTokens.Reveal.Log.Title" xml:space="preserve"><value>Autorisations des {0} derniers jours</value></data>
+  <data name="AgentTokens.Reveal.Log.Empty" xml:space="preserve"><value>Aucun agent IA n'a demandé à voir un secret ces {0} derniers jours.</value></data>
+  <data name="AgentTokens.Reveal.Log.Decided" xml:space="preserve"><value>décidé à {0}</value></data>
+  <data name="AgentTokens.Reveal.Log.Fetched" xml:space="preserve"><value>récupéré à {0}</value></data>
+  <data name="AgentTokens.Reveal.Log.More" xml:space="preserve"><value>Afficher plus ({0})</value></data>
+  <data name="AgentTokens.Reveal.Result.Approved" xml:space="preserve"><value>Approuvé</value></data>
+  <data name="AgentTokens.Reveal.Result.Consumed" xml:space="preserve"><value>Approuvé, récupéré</value></data>
+  <data name="AgentTokens.Reveal.Result.NotFetched" xml:space="preserve"><value>Approuvé, non récupéré</value></data>
+  <data name="AgentTokens.Reveal.Result.Rejected" xml:space="preserve"><value>Refusé</value></data>
+  <data name="AgentTokens.Reveal.Result.Expired" xml:space="preserve"><value>Expiré</value></data>
+  <data name="AgentTokens.Reveal.Result.Voided" xml:space="preserve"><value>Retiré</value></data>
   <data name="AgentTokens.LastUsed" xml:space="preserve"><value>Dernière utilisation</value></data>
   <data name="AgentTokens.LastUsed.From" xml:space="preserve"><value>depuis {0}</value></data>
   <data name="AgentTokens.LastUsed.Never" xml:space="preserve"><value>Pas encore utilisé</value></data>

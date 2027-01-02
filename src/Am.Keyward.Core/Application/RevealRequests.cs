@@ -30,6 +30,27 @@ public sealed record PendingRevealRequest(
     string? CurrentItemName = null);
 
 /// <summary>
+/// What became of an earlier request, for the person who decided it — or let it pass. Never carries a value.
+/// <see cref="Status"/> is the one at the time of reading: an approved request nobody fetched in time reads as
+/// <see cref="RevealRequestStatus.Expired"/> with <see cref="DecidedAt"/> set, one nobody decided as expired without it.
+/// <see cref="VaultName"/> and <see cref="ItemPublicId"/> are null when the entry is out of reach now.
+/// </summary>
+public sealed record RevealHistoryEntry(
+    Guid Id,
+    string TokenName,
+    string? VaultName,
+    string ItemName,
+    RevealField Field,
+    string Reason,
+    RevealRequestStatus Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset ExpiresAt,
+    DateTimeOffset? DecidedAt,
+    DateTimeOffset? ConsumeBy,
+    DateTimeOffset? ConsumedAt,
+    Guid? ItemPublicId);
+
+/// <summary>
 /// The agent token already has <see cref="Domain.Agent.RevealRequestLimits.MaxPendingPerToken"/> undecided requests; it
 /// must wait for a decision (or expiry) before asking again. Protects the person from approval fatigue.
 /// </summary>
@@ -67,6 +88,12 @@ public interface IRevealRequestService
 
     /// <summary>The user's undecided, unexpired requests across their agent tokens.</summary>
     Task<IReadOnlyList<PendingRevealRequest>> ListPendingAsync(Guid userId, Guid tenantId, CancellationToken ct = default);
+
+    /// <summary>
+    /// The user's requests made since <paramref name="since"/> that no longer wait for a decision, newest first, at most
+    /// <paramref name="max"/>. Requests are kept for a limited time (retention); the audit trail has the rest.
+    /// </summary>
+    Task<IReadOnlyList<RevealHistoryEntry>> ListHistoryAsync(Guid userId, Guid tenantId, DateTimeOffset since, int max, CancellationToken ct = default);
 
     Task ApproveAsync(Guid userId, Guid tenantId, Guid requestId, CancellationToken ct = default);
 

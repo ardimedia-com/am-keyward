@@ -1,0 +1,99 @@
+/* Requests of AI agents to see a secret: the open ones with their buttons, below them what was decided a moment ago. */
+.reveal-row {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: .7rem 0;
+    border-bottom: 1px solid var(--kw-border);
+}
+
+.reveal-row:first-child {
+    padding-top: .1rem;
+}
+
+.reveal-row:last-child {
+    border-bottom: 0;
+}
+
+.reveal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .5rem;
+}
+
+.reveal-name {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* The digits keep their width, so the badge does not jump while it counts. */
+.reveal-left {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+/* In line with the name, right of its icon (17px + .5rem gap). */
+.reveal-facts,
+.reveal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: 1.6rem;
+}
+
+.reveal-facts {
+    gap: .1rem .9rem;
+    color: var(--kw-muted-text);
+    font-size: .85rem;
+}
+
+.reveal-actions {
+    gap: .5rem;
+}
+
+.reveal-reason {
+    margin: 0 0 0 1.6rem;
+    padding: .4rem .6rem;
+    border-left: 3px solid var(--kw-border);
+    background: var(--kw-muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.reveal-rows > p.reveal-hint {
+    margin: 0 0 .5rem;
+    color: var(--kw-muted-text);
+    font-size: .85rem;
+}
+
+/* A rename by the requesting agent, or a change after the request: must stand out before anyone approves. */
+.reveal-row > p.reveal-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: .4rem;
+    margin: 0 0 0 1.6rem;
+    color: var(--kw-warning-text);
+    font-size: .85rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.reveal-warning span {
+    color: var(--kw-text);
+}
+
+@media (max-width: 860px) {
+    .reveal-facts,
+    .reveal-actions,
+    .reveal-reason,
+    .reveal-row > p.reveal-warning {
+        margin-left: 0;
+    }
+
+    /* Two wide buttons for the thumb. */
+    .reveal-actions > button {
+        flex: 1 1 8rem;
+        justify-content: center;
+    }
+}

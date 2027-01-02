@@ -1,0 +1,125 @@
+@using Am.Keyward.Core.Domain.Agent
+@implements IDisposable
+@inject IRevealRequestService RevealRequests
+@inject BrowserTimeService Time
+@inject IStringLocalizer<SharedResource> Loc
+@inject ILogger<RevealLog> Logger
+
+@* What became of the requests of this user's AI agents (decision T3618 A): when, which agent, which entry and field, why, and
+   whether the value was fetched. Names and times only, never a value. The audit trail goes back further. *@
+<KeywardArea Title="@Loc["AgentTokens.Reveal.Log.Title", RevealRequestLimits.HistoryDays]" RememberKey="keyward.agent-tokens.reveal-log" InitiallyOpen="true">
+    @if (error is not null)
+    {
+        <div class="notice notice-error" role="alert">@error</div>
+    }
+    else if (entries is null)
+    {
+        <p class="muted">@Loc["Common.Loading"]</p>
+    }
+    else if (entries.Count == 0)
+    {
+        <p class="muted">@Loc["AgentTokens.Reveal.Log.Empty", RevealRequestLimits.HistoryDays]</p>
+    }
+    else
+    {
+        <ul class="reveal-log" role="list">
+            @foreach (var entry in entries.Take(visible))
+            {
+                <li class="reveal-entry" @key="entry.Id">
+                    <span class="reveal-when">@Time.Format(entry.CreatedAt, "dd.MM. HH:mm")</span>
+                    <div class="reveal-what">
+                        <div class="reveal-title">
+                            @if (entry.ItemPublicId is { } publicId)
+                            {
+                                <a class="reveal-item" href="@KeywardRoutes.EntryLinkFor(Base62Guid.Encode(publicId))">@entry.ItemName</a>
+                            }
+                            else
+                            {
+                                <span class="reveal-item">@entry.ItemName</span>
+                            }
+                            <span class="badge">@Loc[$"AgentTokens.Field.{entry.Field}"]</span>
+                        </div>
+                        <div class="reveal-meta">
+                            @if (entry.VaultName is not null)
+                            {
+                                <span>@entry.VaultName</span>
+                            }
+                            <span>@Loc["AgentTokens.Reveal.By", entry.TokenName]</span>
+                            @if (entry.DecidedAt is { } decidedAt)
+                            {
+                                <span>@Loc["AgentTokens.Reveal.Log.Decided", Time.Format(decidedAt, "HH:mm")]</span>
+                            }
+                            @if (entry.ConsumedAt is { } consumedAt)
+                            {
+                                <span>@Loc["AgentTokens.Reveal.Log.Fetched", Time.Format(consumedAt, "HH:mm")]</span>
+                            }
+                        </div>
+                        <div class="reveal-why">@entry.Reason</div>
+                    </div>
+                    <span class="badge reveal-result @ResultClass(entry)">@Result(entry)</span>
+                </li>
+            }
+        </ul>
+        @if (entries.Count > visible)
+        {
+            <button type="button" class="btn-ghost btn-sm" @onclick="() => visible += Step">@Loc["AgentTokens.Reveal.Log.More", entries.Count - visible]</button>
+        }
+    }
+</KeywardArea>
+
+@code {
+    [Parameter, EditorRequired] public Guid UserId { get; set; }
+
+    [Parameter, EditorRequired] public Guid TenantId { get; set; }
+
+    private const int Step = 10;
+    private const int Max = 200;
+
+    private IReadOnlyList<RevealHistoryEntry>? entries;
+    private int visible = Step;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Time.Changed += OnTimeZoneResolved;
+        await LoadAsync();
+    }
+
+    public void Dispose() => Time.Changed -= OnTimeZoneResolved;
+
+    private void OnTimeZoneResolved() => InvokeAsync(StateHasChanged);
+
+    /// <summary>Reads the list again, e.g. after a request was decided.</summary>
+    public async Task ReloadAsync()
+    {
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            entries = await RevealRequests.ListHistoryAsync(UserId, TenantId, DateTimeOffset.UtcNow.AddDays(-RevealRequestLimits.HistoryDays), Max);
+            error = null;
+        }
+        catch (Exception ex)
+        {
+            error = UserFacingError.Describe(ex, Loc, Logger);
+        }
+    }
+
+    private string Result(RevealHistoryEntry entry) => Loc["AgentTokens.Reveal.Result." + entry switch
+    {
+        { Status: RevealRequestStatus.Expired, DecidedAt: not null } => "NotFetched",
+        _ => entry.Status.ToString(),
+    }];
+
+    private static string ResultClass(RevealHistoryEntry entry) => entry.Status switch
+    {
+        RevealRequestStatus.Consumed => "badge-success",
+        RevealRequestStatus.Approved => "badge-info",
+        RevealRequestStatus.Rejected => "badge-danger",
+        _ => "",
+    };
+}

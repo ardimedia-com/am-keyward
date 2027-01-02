@@ -39,6 +39,9 @@ public static class RevealRequestLimits
 {
     /// <summary>At most this many undecided, unexpired requests per agent token.</summary>
     public const int MaxPendingPerToken = 3;
+
+    /// <summary>How many days back the UI lists decided requests — as long as they are kept by default.</summary>
+    public const int HistoryDays = 30;
 }
 
 /// <summary>How long each step of a reveal may take.</summary>

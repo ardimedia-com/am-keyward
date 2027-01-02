@@ -179,6 +179,45 @@ public sealed class RevealRequestService(
             .ToList();
     }
 
+    public async Task<IReadOnlyList<RevealHistoryEntry>> ListHistoryAsync(
+        Guid userId, Guid tenantId, DateTimeOffset since, int max, CancellationToken ct = default)
+    {
+        EnsureScope(userId, tenantId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(max);
+        var now = clock.UtcNow;
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var requests = await db.RevealRequests.AsNoTracking()
+            .Where(r => r.UserId == userId && r.CreatedAt >= since && (r.Status != RevealRequestStatus.Pending || r.ExpiresAt <= now))
+            .OrderByDescending(r => r.CreatedAt)
+            .Take(max)
+            .ToListAsync(ct).ConfigureAwait(false);
+        if (requests.Count == 0)
+        {
+            return [];
+        }
+
+        var tokenIds = requests.Select(r => r.TokenId).Distinct().ToList();
+        var itemIds = requests.Select(r => r.ItemId).Distinct().ToList();
+        var tokenNames = await db.AgentTokens.AsNoTracking()
+            .Where(t => tokenIds.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id, t => t.Name, ct).ConfigureAwait(false);
+        var items = await db.VaultItems.AsNoTracking()
+            .Where(i => itemIds.Contains(i.Id))
+            .Join(db.Vaults, i => i.VaultId, v => v.Id, (i, v) => new { i.Id, VaultName = v.Name, i.PublicId })
+            .ToDictionaryAsync(x => x.Id, ct).ConfigureAwait(false);
+
+        return requests
+            .Select(r =>
+            {
+                var item = items.GetValueOrDefault(r.ItemId);
+                return new RevealHistoryEntry(
+                    r.Id, tokenNames.GetValueOrDefault(r.TokenId, "?"), item?.VaultName, r.ItemNameAtRequest, r.Field, r.Reason,
+                    r.StatusAt(now), r.CreatedAt, r.ExpiresAt, r.DecidedAt, r.ConsumeBy, r.ConsumedAt, item?.PublicId);
+            })
+            .ToList();
+    }
+
     public Task ApproveAsync(Guid userId, Guid tenantId, Guid requestId, CancellationToken ct = default) =>
         DecideAsync(userId, tenantId, requestId, approve: true, ct);
 

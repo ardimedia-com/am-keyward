@@ -161,6 +161,68 @@ public class RevealFlowTests
         Assert.AreEqual(4, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
     }
 
+    [TestMethod, TestCategory("Integration")]
+    public async Task The_history_says_what_became_of_every_request_and_never_lists_an_open_one()
+    {
+        await using var app = await StartAsync();
+        if (app is null)
+        {
+            Assert.Inconclusive("SQL Server not reachable — skipping integration test.");
+            return;
+        }
+
+        var (tenantId, owner, vault, login, note) = await SeedAsync(app);
+        var client = await ClientAsync(app, tenantId, owner, vault, AgentScopes.VaultReveal);
+        var since = DateTimeOffset.UtcNow.AddMinutes(-1);
+
+        async Task<Guid> AskAsync(Guid item, string field, string reason) =>
+            (await (await client.PostAsJsonAsync($"/keyward/api/v1/agent/items/{item}/reveal-requests", new AgentRevealRequestBody(field, reason)))
+                .Content.ReadFromJsonAsync<AgentRevealStateResponse>())!.Id;
+
+        using var scope = ScopeFor(app.Services, tenantId, owner);
+        var reveals = scope.ServiceProvider.GetRequiredService<IRevealRequestService>();
+        var db = scope.ServiceProvider.GetRequiredService<KeywardDbContext>();
+
+        var fetched = await AskAsync(login, "Password", "fetched");
+        await reveals.ApproveAsync(owner, tenantId, fetched);
+        Assert.AreEqual(HttpStatusCode.OK, (await client.PostAsync($"/keyward/api/v1/agent/reveal-requests/{fetched}/consume", null)).StatusCode);
+
+        var rejected = await AskAsync(note, "Value", "rejected");
+        await reveals.RejectAsync(owner, tenantId, rejected);
+
+        var notFetched = await AskAsync(login, "Password", "approved, never fetched");
+        await reveals.ApproveAsync(owner, tenantId, notFetched);
+        await db.RevealRequests.Where(r => r.Id == notFetched)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ConsumeBy, DateTimeOffset.UtcNow.AddSeconds(-1)));
+
+        var missed = await AskAsync(note, "Value", "nobody decided");
+        await db.RevealRequests.Where(r => r.Id == missed)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ExpiresAt, DateTimeOffset.UtcNow.AddSeconds(-1)));
+
+        var open = await AskAsync(login, "Note", "still open");
+
+        var history = await reveals.ListHistoryAsync(owner, tenantId, since, 50);
+
+        CollectionAssert.AreEqual(new[] { missed, notFetched, rejected, fetched }, history.Select(h => h.Id).ToList(), "newest first, without the open one");
+        Assert.AreEqual(open, (await reveals.ListPendingAsync(owner, tenantId)).Single().Id);
+
+        var first = history.Single(h => h.Id == fetched);
+        Assert.AreEqual(("CH-Post API", "Integrations", RevealField.Password, "fetched"), (first.ItemName, first.VaultName, first.Field, first.Reason));
+        Assert.AreEqual(RevealRequestStatus.Consumed, first.Status);
+        Assert.IsTrue(first.DecidedAt >= first.CreatedAt && first.ConsumedAt >= first.DecidedAt);
+        Assert.IsNotNull(first.ItemPublicId);
+        Assert.AreEqual(RevealRequestStatus.Rejected, history.Single(h => h.Id == rejected).Status);
+
+        // Both ran out, but only one of them was approved.
+        Assert.IsTrue(history.Single(h => h.Id == notFetched) is { Status: RevealRequestStatus.Expired, DecidedAt: not null, ConsumedAt: null });
+        Assert.IsTrue(history.Single(h => h.Id == missed) is { Status: RevealRequestStatus.Expired, DecidedAt: null });
+
+        // Bounded in time and number, and nobody else's business.
+        Assert.IsEmpty(await reveals.ListHistoryAsync(owner, tenantId, DateTimeOffset.UtcNow.AddMinutes(1), 50));
+        Assert.AreEqual(missed, (await reveals.ListHistoryAsync(owner, tenantId, since, 1)).Single().Id);
+        await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => reveals.ListHistoryAsync(Guid.NewGuid(), tenantId, since, 50));
+    }
+
     [TestMethod, TestCategory("Unit")]
     public void Deadlines_expire_undecided_and_unfetched_requests()
     {

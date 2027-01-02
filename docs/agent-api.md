@@ -32,7 +32,7 @@ Both can be limited to given networks.
 - **The entry link first.** Wherever an agent needs a value it hands the person the entry's deep link (every item
   and every reveal request carries it): the person opens the entry and copies the value there.
 - **Revealing a vault secret needs a human, every time.** An agent asks to see one field with a reason; the
-  token's user approves or rejects it on the «AI agent tokens» page within 5 minutes; an approved value can be fetched
+  token's user approves or rejects it on the start page or on «AI agent tokens» within 5 minutes; an approved value can be fetched
   **once**, within 60 seconds. The MCP server puts it on the clipboard of Windows (excluded from clipboard history and
   cloud sync) or macOS, cleared after 30 seconds or when the server stops, whichever comes first — never into the
   assistant's context. It checks that the clipboard is usable before it fetches the value, so a busy clipboard does

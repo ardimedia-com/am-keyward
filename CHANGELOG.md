@@ -5,6 +5,17 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+### Added
+- Start page: when an AI agent asks to see a secret, the request stands first under «Needs attention», with the time it was asked,
+  the time left, «Approve» and «Reject».
+- AI agent tokens: «Approvals of the last 30 days» lists every request — when, which agent, vault, entry and field, the reason,
+  and whether it was approved, fetched, rejected or ran out.
+
+### Changed
+- AI agent tokens: requests and what was just decided stand on top of the page and count down; before, the confirmation appeared
+  below everything else. A decided request stays there for five minutes and says whether the agent fetched the value.
+- **BREAKING:** `IRevealRequestService` has a new member, `ListHistoryAsync`. Only who implements the interface has to add it.
+
 ## [0.44.5-preview] - 2027-01-02
 
 ### Fixed

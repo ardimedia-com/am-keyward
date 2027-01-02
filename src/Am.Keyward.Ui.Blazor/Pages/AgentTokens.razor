@@ -4,7 +4,6 @@
 @using Am.Keyward.Core.Domain.Agent
 @implements IAsyncDisposable
 @inject IAgentTokenService AgentTokenService
-@inject IRevealRequestService RevealRequests
 @inject IVaultService VaultService
 @inject IProjectService ProjectService
 @inject ICurrentUser CurrentUser
@@ -36,6 +35,9 @@
     else
     {
         <div class="agent-tokens kw-areas">
+            @* First on the page: a request waits only minutes for its decision, and what was just decided belongs beside it. *@
+            <RevealDecisions UserId="actorUserId" TenantId="tenantId" Framed="true" Decided="OnRevealDecidedAsync" />
+
             <KeywardIntro Section="KeywardSection.AgentTokens" Text="@Loc["Page.AgentTokens.Desc"]" />
 
             @if (issuedToken is not null)
@@ -62,57 +64,6 @@
                         </KeywardStep>
                     </ol>
                 </div>
-            }
-
-            @* Pending reveal requests of this user's agents. Only this user can decide them, and they expire within
-               minutes, so the list refreshes itself while the page is open. The reason is the agent's own text:
-               Razor encodes it, so it is shown as plain text. The area appears BECAUSE something waits for a
-               decision, so it starts open and is not remembered (decision T87 Q3 B). *@
-            @if (pending is { Count: > 0 })
-            {
-                <KeywardArea Title="@Loc["AgentTokens.Reveal.Title"]" Class="reveal-requests" InitiallyOpen="true"
-                             Notice="@Loc["Common.Area.Pending", pending.Count]">
-                    <p class="muted">@Loc["AgentTokens.Reveal.Desc"]</p>
-                    <div aria-live="polite">
-                        @foreach (var request in pending)
-                        {
-                            <div class="reveal-row">
-                                <div class="token-main">
-                                    <KeywardIcon Name="eye" Size="17" />
-                                    @* The person can also open the entry and copy the value there instead of approving. *@
-                                    <a class="token-name" href="@KeywardRoutes.EntryLinkFor(Base62Guid.Encode(request.ItemPublicId))">@request.ItemName</a>
-                                    <span class="badge">@FieldLabel(request.Field)</span>
-                                </div>
-                                <div class="token-facts muted">
-                                    <span>@request.VaultName</span>
-                                    <span>@Loc["AgentTokens.Reveal.By", request.TokenName]</span>
-                                    <span>@Loc["AgentTokens.Reveal.Until"] <LocalTime Utc="request.ExpiresAt" /></span>
-                                </div>
-                                @* The name above is the snapshot taken when the agent asked. An agent that renamed the entry
-                                   itself, or a change after the request, must be visible before anyone approves. *@
-                                @if (!string.IsNullOrEmpty(request.ItemNameBeforeAgentRename))
-                                {
-                                    <p class="reveal-warning">
-                                        <KeywardIcon Name="alert" Size="15" />
-                                        <span>@Loc["AgentTokens.Reveal.RenamedByAgent", request.ItemNameBeforeAgentRename]</span>
-                                    </p>
-                                }
-                                @if (request.ItemChangedSinceRequest)
-                                {
-                                    <p class="reveal-warning">
-                                        <KeywardIcon Name="alert" Size="15" />
-                                        <span>@Loc["AgentTokens.Reveal.ChangedSince", request.CurrentItemName ?? request.ItemName]</span>
-                                    </p>
-                                }
-                                <blockquote class="reveal-reason">@request.Reason</blockquote>
-                                <div class="token-actions">
-                                    <button class="btn-sm" @onclick="() => ApproveAsync(request.Id)" disabled="@busy">@Loc["AgentTokens.Reveal.Approve"]</button>
-                                    <button class="btn-danger btn-sm" @onclick="() => RejectAsync(request.Id)" disabled="@busy">@Loc["AgentTokens.Reveal.Reject"]</button>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </KeywardArea>
             }
 
             @* The user's tokens: the list, or — while a token is issued or edited — the form in its place. «Issue token»
@@ -344,6 +295,8 @@
                 </ChildContent>
             </KeywardArea>
 
+            <RevealLog @ref="revealLog" UserId="actorUserId" TenantId="tenantId" />
+
             @* Administrators see every token of the organisation and can revoke one (a lost computer, someone who
                left) — never change or issue one for someone else. *@
             @if (canAdminister && adminTokens is not null)
@@ -470,11 +423,6 @@
 
     private static readonly AgentScopes[] AllScopes = [.. OfferedScopes, AgentScopes.ManageApplications];
 
-    private static readonly TimeSpan PendingRefresh = TimeSpan.FromSeconds(5);
-
-    // After a failed refresh the next attempt waits longer (doubling up to this), so a database outage is not hammered.
-    private static readonly TimeSpan PendingRefreshMaxBackoff = TimeSpan.FromMinutes(1);
-
     private static readonly int MaxDays = (int)AgentTokenLifetime.Maximum.TotalDays;
 
     private bool noAccount;
@@ -482,8 +430,6 @@
     private Guid tenantId;
 
     private IReadOnlyList<AgentTokenSummary>? tokens;
-    private IReadOnlyList<PendingRevealRequest>? pending;
-    private PeriodicTimer? refreshTimer;
     private IReadOnlyList<VaultSummary>? openVaults;
     private Dictionary<Guid, string> vaultNames = [];
     private bool canManageApplications;
@@ -566,6 +512,7 @@
     // «Your AI agent tokens» the form («Issue token», «Edit») replaces the list while it is open; opening the form
     // opens the area.
     private KeywardArea? tokensArea;
+    private RevealLog? revealLog;
     private bool canAdminister;
     private IReadOnlyList<AgentTokenAdminSummary>? adminTokens;
     private Guid? adminConfirmRevokeId;
@@ -616,8 +563,6 @@
         canAdminister = await AgentTokenService.CanAdministerAsync(actorUserId, tenantId);
         await ReloadAsync();
 
-        refreshTimer = new PeriodicTimer(PendingRefresh);
-        _ = RefreshPendingLoopAsync(refreshTimer);
         Nav.LocationChanged += OnLocationChanged;
         Navigation.NewRequested += OnNewRequested;
     }
@@ -666,48 +611,7 @@
         }
     }
 
-    /// <summary>
-    /// Keeps the pending reveal requests current while the page is open. A failed refresh is logged and retried with a
-    /// growing pause; the loop ends only when the page is left (the timer is disposed).
-    /// </summary>
-    private async Task RefreshPendingLoopAsync(PeriodicTimer timer)
-    {
-        var backoff = TimeSpan.Zero;
-        try
-        {
-            while (await timer.WaitForNextTickAsync())
-            {
-                if (backoff > TimeSpan.Zero)
-                {
-                    await Task.Delay(backoff);
-                }
-
-                if (busy) continue;
-                try
-                {
-                    var fresh = await RevealRequests.ListPendingAsync(actorUserId, tenantId);
-                    backoff = TimeSpan.Zero;
-                    // Whole records, not only ids: a pending request whose entry changes meanwhile must show it.
-                    if (!fresh.SequenceEqual(pending ?? []))
-                    {
-                        pending = fresh;
-                        await InvokeAsync(StateHasChanged);
-                    }
-                }
-                catch (Exception ex) when (ex is not ObjectDisposedException)
-                {
-                    backoff = backoff == TimeSpan.Zero
-                        ? PendingRefresh
-                        : TimeSpan.FromTicks(Math.Min(backoff.Ticks * 2, PendingRefreshMaxBackoff.Ticks));
-                    Logger.LogWarning(ex, "Refreshing the pending reveal requests failed; retrying in {Backoff}", backoff + PendingRefresh);
-                }
-            }
-        }
-        catch (ObjectDisposedException)
-        {
-            // The page was left.
-        }
-    }
+    private Task OnRevealDecidedAsync() => revealLog?.ReloadAsync() ?? Task.CompletedTask;
 
     // Leaving the page (or changing its address) takes an issued token off it.
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
@@ -724,7 +628,6 @@
     {
         Nav.LocationChanged -= OnLocationChanged;
         Navigation.NewRequested -= OnNewRequested;
-        refreshTimer?.Dispose();
         issuedTimer.Dispose();
         issuedToken = null;
         return ValueTask.CompletedTask;
@@ -747,24 +650,7 @@
         {
             adminTokens = await AgentTokenService.ListForTenantAsync(actorUserId, tenantId);
         }
-        pending = await RevealRequests.ListPendingAsync(actorUserId, tenantId);
     }
-
-    private string FieldLabel(RevealField field) => Loc[$"AgentTokens.Field.{field}"];
-
-    private Task ApproveAsync(Guid requestId) => RunAsync(async () =>
-    {
-        await RevealRequests.ApproveAsync(actorUserId, tenantId, requestId);
-        await ReloadAsync();
-        status = (Loc["AgentTokens.Reveal.Msg.Approved"], false);
-    }, true);
-
-    private Task RejectAsync(Guid requestId) => RunAsync(async () =>
-    {
-        await RevealRequests.RejectAsync(actorUserId, tenantId, requestId);
-        await ReloadAsync();
-        status = (Loc["AgentTokens.Reveal.Msg.Rejected"], false);
-    }, true);
 
     private string VaultName(Guid id) => vaultNames.GetValueOrDefault(id, "?");
 

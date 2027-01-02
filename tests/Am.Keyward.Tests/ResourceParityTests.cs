@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Am.Keyward.Core.Application;
 using Am.Keyward.Core.Domain;
+using Am.Keyward.Core.Domain.Agent;
 
 namespace Am.Keyward.Tests;
 
@@ -13,7 +14,7 @@ namespace Am.Keyward.Tests;
 public partial class ResourceParityTests
 {
     private static readonly string[] FeaturePrefixes =
-        ["Audit.", "Page.Audit.", "Nav.Audit", "Vault.AuditTrail", "History.", "EmergencyCopy.", "Page.EmergencyCopy.", "Nav.EmergencyCopy", "Email.EmergencyCopy.", "Start.", "Search.", "Head.", "Common.Back", "Common.Add", "App.New.Title", "Vault.Field.Vault", "Vault.Group.", "Vault.New."];
+        ["Audit.", "Page.Audit.", "Nav.Audit", "Vault.AuditTrail", "History.", "EmergencyCopy.", "Page.EmergencyCopy.", "Nav.EmergencyCopy", "Email.EmergencyCopy.", "Start.", "Search.", "Head.", "Common.Back", "Common.Add", "App.New.Title", "Vault.Field.Vault", "Vault.Group.", "Vault.New.", "AgentTokens.Reveal."];
 
     private static readonly string[] Cultures = ["de", "fr", "it", "es", "pt"];
 
@@ -51,7 +52,8 @@ public partial class ResourceParityTests
         var expected = Enum.GetNames<AuditAction>().Select(n => $"Audit.Action.{n}")
             .Concat(Enum.GetNames<ActorKind>().Select(n => $"Audit.ActorKind.{n}"))
             .Concat(Enum.GetNames<AuditResourceCategory>().Select(n => $"Audit.Category.{n}"))
-            .Concat(AuditedField.All.Select(f => $"Audit.Field.{f}"));
+            .Concat(AuditedField.All.Select(f => $"Audit.Field.{f}"))
+            .Concat(Enum.GetNames<RevealRequestStatus>().Where(n => n != nameof(RevealRequestStatus.Pending)).Select(n => $"AgentTokens.Reveal.Result.{n}"));
 
         var missing = expected.Where(k => !neutral.ContainsKey(k)).ToList();
 

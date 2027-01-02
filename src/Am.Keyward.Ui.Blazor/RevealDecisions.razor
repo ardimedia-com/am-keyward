@@ -1,0 +1,265 @@
+@using Am.Keyward.Core.Domain.Agent
+@implements IDisposable
+@inject IRevealRequestService RevealRequests
+@inject BrowserTimeService Time
+@inject IStringLocalizer<SharedResource> Loc
+@inject ILogger<RevealDecisions> Logger
+
+@* The one place a human decides whether an agent may see a secret (decision T3618 A): on the start page and on top of the
+   AI-agent tokens. Requests expire within minutes, so the list refreshes itself and counts down while the page is open. What was
+   decided stays for a few minutes with its time and what became of it. Nothing is rendered while there is nothing to show. *@
+@if (Framed && shown)
+{
+    @* Appears BECAUSE something waits for a decision, so it starts open and is not remembered (decision T87 Q3 B). *@
+    <KeywardArea Title="@Loc["AgentTokens.Reveal.Title"]" Icon="bot" Class="@(pending.Count > 0 ? "reveal-requests" : null)" InitiallyOpen="true"
+                 Notice="@(pending.Count > 0 ? Loc["Common.Area.Pending", pending.Count].Value : null)">
+        @Rows
+    </KeywardArea>
+}
+else if (shown)
+{
+    @Rows
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid UserId { get; set; }
+
+    [Parameter, EditorRequired] public Guid TenantId { get; set; }
+
+    /// <summary>In an area of its own with a title; without it the rows go into the host's card.</summary>
+    [Parameter] public bool Framed { get; set; }
+
+    /// <summary>Raised when the rows appear or disappear, so a card can drop its «nothing to do» line.</summary>
+    [Parameter] public EventCallback<bool> ShownChanged { get; set; }
+
+    /// <summary>Raised when a request was decided, fetched or expired, so a list of earlier ones can follow.</summary>
+    [Parameter] public EventCallback Decided { get; set; }
+
+    private static readonly TimeSpan Tick = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan Refresh = TimeSpan.FromSeconds(5);
+
+    // After a failed refresh the next attempt waits longer (doubling up to this), so a database outage is not hammered.
+    private static readonly TimeSpan MaxBackoff = TimeSpan.FromMinutes(1);
+
+    // How long a decided (or missed) request stays in sight here.
+    private static readonly TimeSpan RecentFor = TimeSpan.FromMinutes(5);
+
+    private const int MaxRecent = 5;
+
+    private readonly PeriodicTimer timer = new(Tick);
+    private IReadOnlyList<PendingRevealRequest> pending = [];
+    private IReadOnlyList<RevealHistoryEntry> history = [];
+    private IReadOnlyList<RevealHistoryEntry> recent = [];
+    private DateTimeOffset now = DateTimeOffset.UtcNow;
+    private DateTimeOffset nextLoad;
+    private TimeSpan backoff;
+    private bool shown;
+    private bool busy;
+    private string? error;
+    private DateTimeOffset errorUntil;
+
+    private RenderFragment Rows => __builder =>
+    {
+        <div class="reveal-rows" aria-live="polite">
+            @if (error is not null)
+            {
+                <div class="notice notice-error" role="alert">@error</div>
+            }
+            @if (pending.Count > 0)
+            {
+                <p class="reveal-hint">@Loc["AgentTokens.Reveal.Desc"]</p>
+            }
+            @foreach (var request in pending)
+            {
+                <div class="reveal-row" @key="request.Id">
+                    <div class="reveal-head">
+                        <KeywardIcon Name="eye" Size="17" />
+                        @* The person can also open the entry and copy the value there instead of approving. *@
+                        <a class="reveal-name" href="@KeywardRoutes.EntryLinkFor(Base62Guid.Encode(request.ItemPublicId))">@request.ItemName</a>
+                        <span class="badge">@Loc[$"AgentTokens.Field.{request.Field}"]</span>
+                        @TimeLeft(request.ExpiresAt, "badge-warning")
+                    </div>
+                    <div class="reveal-facts">
+                        <span>@request.VaultName</span>
+                        <span>@Loc["AgentTokens.Reveal.By", request.TokenName]</span>
+                        <span>@Loc["AgentTokens.Reveal.Asked", Clock(request.CreatedAt)]</span>
+                        <span>@Loc["AgentTokens.Reveal.Until"] @Clock(request.ExpiresAt)</span>
+                    </div>
+                    @* The name above is the snapshot taken when the agent asked. An agent that renamed the entry itself, or a change
+                       after the request, must be visible before anyone approves. *@
+                    @if (!string.IsNullOrEmpty(request.ItemNameBeforeAgentRename))
+                    {
+                        <p class="reveal-warning">
+                            <KeywardIcon Name="alert" Size="15" />
+                            <span>@Loc["AgentTokens.Reveal.RenamedByAgent", request.ItemNameBeforeAgentRename]</span>
+                        </p>
+                    }
+                    @if (request.ItemChangedSinceRequest)
+                    {
+                        <p class="reveal-warning">
+                            <KeywardIcon Name="alert" Size="15" />
+                            <span>@Loc["AgentTokens.Reveal.ChangedSince", request.CurrentItemName ?? request.ItemName]</span>
+                        </p>
+                    }
+                    @* The agent's own text: Razor encodes it, so it is shown as plain text. *@
+                    <blockquote class="reveal-reason">@request.Reason</blockquote>
+                    <div class="reveal-actions">
+                        <button class="btn-sm" @onclick="() => DecideAsync(request.Id, approve: true)" disabled="@busy"><KeywardIcon Name="check" Size="15" />@Loc["AgentTokens.Reveal.Approve"]</button>
+                        <button class="btn-danger btn-sm" @onclick="() => DecideAsync(request.Id, approve: false)" disabled="@busy">@Loc["AgentTokens.Reveal.Reject"]</button>
+                    </div>
+                </div>
+            }
+            @foreach (var entry in recent)
+            {
+                <div class="reveal-row reveal-decided" @key="entry.Id">
+                    <div class="reveal-head">
+                        <KeywardIcon Name="@(entry.Status is RevealRequestStatus.Approved or RevealRequestStatus.Consumed ? "check" : "x")" Size="17" />
+                        <span class="reveal-name">@entry.ItemName</span>
+                        <span class="badge">@Loc[$"AgentTokens.Field.{entry.Field}"]</span>
+                        @if (entry is { Status: RevealRequestStatus.Approved, ConsumeBy: { } consumeBy })
+                        {
+                            @TimeLeft(consumeBy, "badge-info")
+                        }
+                    </div>
+                    <div class="reveal-facts"><span>@Outcome(entry)</span></div>
+                </div>
+            }
+        </div>
+    };
+
+    // Counts every second: a screen reader must not read each of them out.
+    private RenderFragment TimeLeft(DateTimeOffset until, string variant) => __builder =>
+    {
+        <span class="badge @variant reveal-left" role="timer" aria-live="off">@Loc["AgentTokens.Reveal.Left", RevealTime.Left(until - now)]</span>
+    };
+
+    private string Outcome(RevealHistoryEntry entry) => entry switch
+    {
+        { Status: RevealRequestStatus.Approved } => Loc["AgentTokens.Reveal.Now.Approved", Clock(entry.DecidedAt)],
+        { Status: RevealRequestStatus.Consumed } => Loc["AgentTokens.Reveal.Now.Fetched", Clock(entry.DecidedAt), Clock(entry.ConsumedAt)],
+        { Status: RevealRequestStatus.Rejected } => Loc["AgentTokens.Reveal.Now.Rejected", Clock(entry.DecidedAt)],
+        { DecidedAt: not null } => Loc["AgentTokens.Reveal.Now.NotFetched", Clock(entry.DecidedAt)],
+        _ => Loc["AgentTokens.Reveal.Now.Expired", Clock(entry.ExpiresAt)],
+    };
+
+    private string Clock(DateTimeOffset? at) => at is { } value ? Time.Format(value, "HH:mm") : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Time.Changed += OnTimeZoneResolved;
+        await LoadAsync();
+        _ = RunClockAsync();
+    }
+
+    public void Dispose()
+    {
+        Time.Changed -= OnTimeZoneResolved;
+        timer.Dispose();
+    }
+
+    private void OnTimeZoneResolved() => InvokeAsync(StateHasChanged);
+
+    /// <summary>One step a second while the page is open; it ends when the timer is disposed with the component.</summary>
+    private async Task RunClockAsync()
+    {
+        try
+        {
+            while (await timer.WaitForNextTickAsync())
+            {
+                await InvokeAsync(StepAsync);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            // The page was left.
+        }
+    }
+
+    private async Task StepAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        now = DateTimeOffset.UtcNow;
+        if (now >= nextLoad || pending.Any(r => r.ExpiresAt <= now) && backoff == TimeSpan.Zero)
+        {
+            await LoadAsync();
+        }
+
+        var before = shown;
+        await ArrangeAsync();
+        if (shown || before)
+        {
+            StateHasChanged();
+        }
+    }
+
+    // A failed refresh is logged and retried with a growing pause; what is on screen stays.
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var open = await RevealRequests.ListPendingAsync(UserId, TenantId);
+            var since = DateTimeOffset.UtcNow - RecentFor - RevealRequestLifetime.Pending - RevealRequestLifetime.ConsumeWindow;
+            var earlier = await RevealRequests.ListHistoryAsync(UserId, TenantId, since, MaxRecent);
+            var changed = nextLoad != default && !earlier.SequenceEqual(history);
+            (pending, history) = (open, earlier);
+            backoff = TimeSpan.Zero;
+            nextLoad = DateTimeOffset.UtcNow + Refresh;
+            await ArrangeAsync();
+            if (changed)
+            {
+                await Decided.InvokeAsync();
+            }
+        }
+        catch (Exception ex) when (ex is not ObjectDisposedException)
+        {
+            backoff = backoff == TimeSpan.Zero ? Refresh : TimeSpan.FromTicks(Math.Min(backoff.Ticks * 2, MaxBackoff.Ticks));
+            nextLoad = DateTimeOffset.UtcNow + backoff;
+            Logger.LogWarning(ex, "Refreshing the reveal requests failed; retrying in {Backoff}", backoff);
+        }
+    }
+
+    // What is in sight now: open requests with time left, and those decided or missed in the last minutes.
+    private async Task ArrangeAsync()
+    {
+        now = DateTimeOffset.UtcNow;
+        pending = pending.Any(r => r.ExpiresAt <= now) ? [.. pending.Where(r => r.ExpiresAt > now)] : pending;
+        recent = [.. history.Where(h => h.Status != RevealRequestStatus.Voided && (h.DecidedAt ?? h.ExpiresAt) > now - RecentFor)];
+        error = errorUntil > now ? error : null;
+        var any = pending.Count + recent.Count > 0 || error is not null;
+        if (any != shown)
+        {
+            shown = any;
+            await ShownChanged.InvokeAsync(any);
+        }
+    }
+
+    private async Task DecideAsync(Guid requestId, bool approve)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        error = null;
+        try
+        {
+            await (approve ? RevealRequests.ApproveAsync(UserId, TenantId, requestId) : RevealRequests.RejectAsync(UserId, TenantId, requestId));
+        }
+        catch (Exception ex)
+        {
+            error = UserFacingError.Describe(ex, Loc, Logger);
+            errorUntil = DateTimeOffset.UtcNow + MaxBackoff;
+        }
+        finally
+        {
+            await LoadAsync();
+            await ArrangeAsync(); // an error counts as something to show even when the list could not be read
+            busy = false;
+        }
+    }
+}

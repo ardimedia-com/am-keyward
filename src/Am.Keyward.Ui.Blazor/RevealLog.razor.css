@@ -1,0 +1,76 @@
+/* Earlier requests: time on the left, result on the right, in between what it was about. */
+.reveal-log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reveal-entry {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    gap: .2rem .9rem;
+    align-items: start;
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--kw-border);
+}
+
+.reveal-entry:first-child {
+    padding-top: .1rem;
+}
+
+.reveal-entry:last-child {
+    border-bottom: 0;
+}
+
+.reveal-when {
+    color: var(--kw-muted-text);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+}
+
+.reveal-what {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+}
+
+.reveal-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+}
+
+.reveal-item {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.reveal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .1rem .9rem;
+    color: var(--kw-muted-text);
+    font-size: .85rem;
+}
+
+.reveal-why {
+    font-size: .85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* On a phone the time and the result share the first line. */
+@media (max-width: 860px) {
+    .reveal-entry {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .reveal-what {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}

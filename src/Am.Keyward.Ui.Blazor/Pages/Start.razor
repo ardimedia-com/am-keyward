@@ -69,6 +69,11 @@
             {
                 <section class="card start-card start-list">
                     <h2 class="start-heading"><KeywardIcon Name="bell" Size="18" />@Loc["Start.Attention"]</h2>
+                    @* An agent waits minutes for an approval, everything else here days: it comes first (decision T3618 A). *@
+                    @if (offer.Has(KeywardSection.AgentTokens))
+                    {
+                        <RevealDecisions UserId="userId" TenantId="Workspace.TenantId" ShownChanged="shown => revealsShown = shown" />
+                    }
                     @if (Attention(start).ToList() is { Count: > 0 } attention)
                     {
                         <div class="list-rows">
@@ -86,7 +91,7 @@
                             }
                         </div>
                     }
-                    else
+                    else if (!revealsShown)
                     {
                         <p class="muted">@Loc["Start.Attention.Empty", IStartPageService.AttentionDays]</p>
                     }
@@ -150,6 +155,8 @@
 
 @code {
     private bool noAccount;
+    private Guid userId;
+    private bool revealsShown;
     private KeywardOffer offer = KeywardOffer.Nothing;
     private StartPageData? data;
     private string? error;
@@ -159,11 +166,13 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (CurrentUser.UserId is not { } userId)
+        if (CurrentUser.UserId is not { } signedIn)
         {
             noAccount = true;
             return;
         }
+
+        userId = signedIn;
 
         Time.Changed += OnTimeZoneResolved;
         try
