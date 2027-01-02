@@ -5,6 +5,8 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.45.0-preview] - 2027-01-02
+
 ### Added
 - Start page: when an AI agent asks to see a secret, the request stands first under «Needs attention», with the time it was asked,
   the time left, «Approve» and «Reject».
